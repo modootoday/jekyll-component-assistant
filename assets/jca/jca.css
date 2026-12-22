@@ -11,6 +11,8 @@
 @media screen and (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .jca-theme-chatgpt:not([data-jca-scheme="light"]) { --jca-bg: #1f1f1f; --jca-side: #090909; --jca-fg: #f2f2f2; --jca-sub: #a8a8a8; --jca-line: #3a3a3a; --jca-panel: #2c2c2c; --jca-soft: #3a3a3a; --jca-focus: #3a93f0; --jca-solid: #f2f2f2; --jca-on-solid: #141414; --jca-mark: #ff7a45; } }
 @media screen { :root[data-theme="dark"] .jca-theme-chatgpt:not([data-jca-scheme="light"]), .jca-theme-chatgpt[data-jca-scheme="dark"].jca-theme-chatgpt { --jca-bg: #1f1f1f; --jca-side: #090909; --jca-fg: #f2f2f2; --jca-sub: #a8a8a8; --jca-line: #3a3a3a; --jca-panel: #2c2c2c; --jca-soft: #3a3a3a; --jca-focus: #3a93f0; --jca-solid: #f2f2f2; --jca-on-solid: #141414; --jca-mark: #ff7a45; } }
 
+/* 정지 화면의 값. 재생할 때는 jca.js가 요소마다 바꾼다. 장면마다 다른 값은 scenes.css에 있다. */
+.jca { --click: 0; --open: 1; --hl: 1; }
 .jca { --u: .7px; box-sizing: border-box; max-width: 35rem; margin: 1.5rem auto; padding: 0; color: inherit; }
 .jca *, .jca *::before, .jca *::after { box-sizing: border-box; }
 .jca [hidden] { display: none !important; }

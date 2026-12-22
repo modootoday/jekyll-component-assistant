@@ -22,7 +22,9 @@ It currently has one scene, `new-project`, and two themes: `default` (modootoday
 | `scheme` | `light` or `dark` to fix the colour scheme; follows the page when left out |
 | `steps` | `false` hides the step list below the screen |
 
-Link `assets/jca/jca.css` on the page. For playback, add `assets/jca/jca.js` as `<script type="module">`. To use the kit in another site, copy `_data/jca`, `_includes/jca` and `assets/jca`. A remote theme does not pass on `_data`.
+Link `assets/jca/jca.css` and `assets/jca/scenes.css` on the page. Jekyll fills in `scenes.css` from the scene data; without it the screen has no size. For playback, add `assets/jca/jca.js` as `<script type="module">`. To use the kit in another site, copy `_data/jca`, `_includes/jca` and `assets/jca`. A remote theme does not pass on `_data`.
+
+The kit runs under a strict Content Security Policy (`script-src 'self'; style-src 'self'`): it has no inline styles or scripts, and the checks run with that policy on.
 
 ## Folders
 

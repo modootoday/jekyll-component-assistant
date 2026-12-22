@@ -10,7 +10,7 @@ const LONG_OK = {
   "assets/jca/jca.js": "one file that sites copy and load without a bundler",
 };
 // Measured gzip size plus 10 %, rounded up to 128 bytes. Move a cap in the commit that changes the file.
-const GZIP_CAPS = { "assets/jca/jca.css": 3328, "assets/jca/jca.js": 3712 };
+const GZIP_CAPS = { "assets/jca/jca.css": 3456, "assets/jca/jca.js": 3712, "assets/jca/scenes.css": 768 };
 
 const limit = (f) => (/\.test\.mjs$|^test\/check\.mjs$/.test(f) ? MAX_TEST_LINES : MAX_LINES);
 const code = files.filter((f) => /^(script|assets|test)\//.test(f) && /\.(m?js|css)$|^script\/hooks\//.test(f));

@@ -45,4 +45,4 @@ Left out until there is something to guard: RubyGems publishing and its environm
 
 - A contributor who knows the theme finds the same files and rules here.
 - When the theme changes a rule listed as adopted, this repository follows with a new ADR; nothing syncs it.
-- The theme's strict CSP rule is not met: `_includes/jca/scene.html` sets custom properties in `style` attributes, which `style-src 'self'` blocks. A site with that policy cannot show the still correctly. Closing the gap changes how the still gets its numbers and needs its own ADR.
+- The theme's strict CSP rule is met by adr:jca/20261222234218.

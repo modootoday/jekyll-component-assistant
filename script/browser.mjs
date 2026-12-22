@@ -15,6 +15,8 @@ export function buildSite() {
 }
 
 const TYPES = { ".html": "text/html; charset=utf-8", ".css": "text/css", ".js": "text/javascript", ".json": "application/json", ".svg": "image/svg+xml", ".webp": "image/webp", ".png": "image/png" };
+// 엄격한 CSP를 쓰는 사이트처럼 연다. 검사와 뽑기가 모두 이 정책 아래에서 돈다.
+export const CSP = "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'; require-trusted-types-for 'script'";
 export async function serve(dir) {
   const base = resolve(dir);
   const server = createServer((req, res) => {
@@ -22,7 +24,7 @@ export async function serve(dir) {
     if (!file.startsWith(base)) return res.writeHead(403).end();
     if (existsSync(file) && statSync(file).isDirectory()) file = join(file, "index.html");
     if (!existsSync(file)) return res.writeHead(404).end();
-    res.writeHead(200, { "content-type": TYPES[extname(file)] ?? "application/octet-stream" }).end(readFileSync(file));
+    res.writeHead(200, { "content-type": TYPES[extname(file)] ?? "application/octet-stream", "content-security-policy": CSP }).end(readFileSync(file));
   });
   await new Promise((ok) => server.listen(0, "127.0.0.1", ok));
   return { url: `http://127.0.0.1:${server.address().port}`, close: () => server.close() };
@@ -64,8 +66,10 @@ export async function launch() {
     const { targetId } = await send("Target.createTarget", { url: "about:blank" });
     const { sessionId } = await send("Target.attachToTarget", { targetId, flatten: true });
     const call = (m, p) => send(m, p, sessionId);
-    const errors = [];
+    const errors = [], blocked = []; // blocked: CSP가 막은 것
     listeners.add((m) => { if (m.sessionId === sessionId && m.method === "Runtime.exceptionThrown") errors.push(m.params.exceptionDetails.exception?.description ?? m.params.exceptionDetails.text); });
+    listeners.add((m) => { if (m.sessionId === sessionId && m.method === "Audits.issueAdded" && m.params.issue.code === "ContentSecurityPolicyIssue") blocked.push(m.params.issue.details.contentSecurityPolicyIssueDetails.violatedDirective); });
+    await call("Audits.enable");
     await call("Page.enable");
     await call("Runtime.enable");
     await call("Emulation.setDeviceMetricsOverride", { width, height, deviceScaleFactor: scale, mobile: false });
@@ -81,7 +85,7 @@ export async function launch() {
       return r.result.value;
     };
     const shot = async (clip, full = false) => Buffer.from((await call("Page.captureScreenshot", { format: "png", optimizeForSpeed: true, captureBeyondViewport: full, ...(clip && { clip: { ...clip, scale: 1 } }) })).data, "base64");
-    return { call, evaluate, shot, errors, close: () => send("Target.closeTarget", { targetId }) };
+    return { call, evaluate, shot, errors, blocked, close: () => send("Target.closeTarget", { targetId }) };
   }
   async function close() {
     await send("Browser.close").catch(() => {});
@@ -98,10 +102,10 @@ export async function stage(page, scene, theme) {
     const fig = document.querySelector('figure[data-jca-scene="${scene}"][data-jca-theme="${theme}"]');
     if (!fig) return null;
     const p = (window.__jca = getPlayer(fig));
-    const w = +fig.style.getPropertyValue("--w"), h = +fig.style.getPropertyValue("--h");
-    const s = document.createElement("style");
-    s.textContent = 'body > * { visibility: hidden } .jca-export { visibility: visible; position: fixed; z-index: 9999; inset: 0 auto auto 0; width: ' + w + 'px; border: 0; border-radius: 0 }';
-    document.head.append(s);
+    const css = getComputedStyle(fig), w = +css.getPropertyValue("--w"), h = +css.getPropertyValue("--h");
+    const s = new CSSStyleSheet(); // CSP는 <style>을 막지만 이 방식은 막지 않는다
+    s.replaceSync('body > * { visibility: hidden } .jca-export { visibility: visible; position: fixed; z-index: 9999; inset: 0 auto auto 0; width: ' + w + 'px; border: 0; border-radius: 0 }');
+    document.adoptedStyleSheets.push(s);
     fig.querySelector(".jca-frame").classList.add("jca-export");
     await document.fonts.ready;
     return { w, h, total: p.total, fps: p.scene.fps, still: p.stillFrame, ranges: p.ranges };
