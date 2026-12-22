@@ -1,0 +1,14 @@
+_site/
+dist/
+.jekyll-cache/
+.sass-cache/
+.jekyll-metadata
+vendor/
+.bundle/
+
+node_modules/
+.DS_Store
+
+# spec CLI local-only drafts, cache and trash
+.spec.local/
+.specfold/

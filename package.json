@@ -1,0 +1,14 @@
+{
+  "name": "jekyll-component-assistant",
+  "version": "0.1.0",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "render": "node script/render.mjs",
+    "test": "node test/check.mjs",
+    "test:project": "node --test \"test/project/*.test.mjs\"",
+    "changelog": "npx --yes git-cliff@2.14.2 --config cliff.toml --output CHANGELOG.md"
+  }
+}

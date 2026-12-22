@@ -1,0 +1,52 @@
+title: 프로젝트 메뉴에서 +를 누릅니다
+description: 왼쪽 메뉴의 프로젝트 옆 더하기 버튼을 누르면 프로젝트 만들기 창이 열리고, 이름 칸에 블로그 도우미를 입력하는 화면
+screen: app
+width: 480
+height: 360
+fps: 30
+still: type-name          # 자바스크립트가 없거나 인쇄할 때 보일 단계
+cursor: {x: 380, y: 236}  # 커서의 첫 위치
+zoom: narrow              # 확대는 화면이 좁을 때(400px 이하)만 한다. always면 늘 한다
+
+ui:
+  sidebar:
+    items:
+      - {icon: compose, label: 새 채팅}
+      - {icon: layers, label: 스페이스, add: true}
+      - {icon: plug, label: 플러그인}
+      - {icon: grid, label: 더 보기}
+    section: 프로젝트
+    entries: [독서 기록, 여행 준비]
+  main:
+    greeting: 무엇을 도와드릴까요?
+    composer: 무엇이든 물어보세요
+  dialog:
+    title: 프로젝트 만들기
+    label: 프로젝트 이름
+    placeholder: "예: 독서 모임"
+    hint: 대화와 파일, 지침을 한곳에 모아 둡니다. 이어서 할 일을 정리할 때 쓰기 좋습니다.
+    option: 기본 메모리
+    submit: 프로젝트 만들기
+
+# 단계마다 fromFrame은 그 단계의 첫 프레임을 0으로 센다.
+sequences:
+  - name: press-add
+    label: 왼쪽 메뉴에서 프로젝트 옆 +를 누릅니다.
+    durationInFrames: 66
+    actions:
+      - {action: move, target: section-add, fromFrame: 6, durationInFrames: 28}
+      - {action: zoom, target: menu, fromFrame: 6, durationInFrames: 24}
+      - {action: highlight, target: section-add, fromFrame: 30, durationInFrames: 8}
+      - {action: click, target: section-add, fromFrame: 42, durationInFrames: 14}
+  - name: open-dialog
+    label: 프로젝트 만들기 창이 열립니다.
+    durationInFrames: 42
+    actions:
+      - {action: open, target: dialog, fromFrame: 0, durationInFrames: 9}
+      - {action: zoom, target: form, fromFrame: 0, durationInFrames: 14}
+      - {action: move, target: dialog-field, fromFrame: 14, durationInFrames: 20}
+  - name: type-name
+    label: 이름 칸에 “블로그 도우미”를 입력합니다.
+    durationInFrames: 84
+    actions:
+      - {action: type, target: dialog-field, text: 블로그 도우미, fromFrame: 6, durationInFrames: 54}

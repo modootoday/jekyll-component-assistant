@@ -1,0 +1,10 @@
+:root { color-scheme: light dark; }
+body { margin: 0; background: #fff; color: #171717; font: 1rem/1.7 "Pretendard Variable", Pretendard, system-ui, "Noto Sans KR", "Malgun Gothic", sans-serif; word-break: keep-all; }
+main { max-width: 72rem; margin: 0 auto; padding: 2rem 1rem 4rem; }
+h1 { font-size: 1.5rem; line-height: 1.3; }
+h2 { font-size: 1.125rem; }
+.demo-pair { display: grid; gap: 2rem; }
+.demo-pair > section { min-width: 0; }
+@media (min-width: 56rem) { .demo-pair { grid-template-columns: 1fr 1fr; } }
+@media screen and (prefers-color-scheme: dark) { body { background: #0a0a0a; color: #fafafa; } }
+@media print { @page { size: A4; margin: 16mm 18mm; } main { padding: 0; } .demo-pair { display: block; } }
