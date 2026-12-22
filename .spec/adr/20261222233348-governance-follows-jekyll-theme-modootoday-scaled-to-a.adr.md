@@ -34,6 +34,7 @@ Changed to fit:
 | git-cliff from `npm ci` | the same version through `npx`, at release only | the repository keeps no npm dependencies |
 | The maintainer pushes to `main` | everyone opens pull requests (adr:jca/20261222234021) | sites copy the kit from `main`, and there is no release gate behind it |
 | Dependabot merged by a workflow that polls runs | GitHub's auto-merge behind a ruleset | the ruleset already waits for the check |
+| Decisions settled first, by agreement | CI requires the reference (adr:jca/20261222234527) | pull requests merge without a reviewer |
 | Conventional subject required on shipped files | required on every commit | simpler, and every contributor is asked for it anyway |
 | Slow browser jobs apart from the fast ones | one set of checks on every pull request | they take under a minute, not 35 |
 | `Gemfile.lock` ignored | committed, with the Windows and Linux platforms | the site is an application, not a gem, and its lock proves the Pages versions |

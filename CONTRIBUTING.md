@@ -62,7 +62,7 @@ Footers, in the last paragraph of the message:
 | --- | --- |
 | `Changelog: <text>` | the line to show instead of the subject; puts a skipped type in Changed |
 | `Changelog: none` | leaves the commit out |
-| `Refs: adr:jca/<id>` | the ids after the line |
+| `Refs: adr:jca/<id>` | the ids after the line; required on `feat`, `type!` and changes to `.github/rulesets/` |
 | `Migration: <text>` | "Upgrade: …" after the line, for sites that copied the kit |
 | `Deprecated: <text>`, `Removed: <text>` | the line, in that section |
 | `BREAKING CHANGE: <text>` | Changed, with the "Breaking" mark |
@@ -82,6 +82,8 @@ A decision lives in an ADR under `.spec/adr/`, not in a commit message or a chat
 spec new adr --governs <path> --title "<the decision, as a sentence>" --write
 spec check
 ```
+
+The decision comes before the code. The commit check refuses a `feat`, a breaking change or a ruleset change without a `Refs:` footer, and a reference to an ADR that is not in the tree at that commit (adr:jca/20261222234527).
 
 An ADR for upcoming work starts as `draft` and becomes `active` with the change that implements it. When the code shows the draft was wrong, correct the draft first. Never name a `.spec/` file by hand. Everything in `.spec/` is public.
 
