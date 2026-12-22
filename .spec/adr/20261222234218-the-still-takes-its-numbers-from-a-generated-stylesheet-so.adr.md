@@ -1,9 +1,9 @@
 ---
 id: adr:jca/20261222234218
 title: "The still takes its numbers from a generated stylesheet, so the kit runs under a strict CSP"
-status: draft
+status: active
 created: 2026-12-22T23:42:18Z
-updated: 2026-12-22T23:42:18Z
+updated: 2026-12-22T23:43:25Z
 rel:
   governs: [_includes/jca, _layouts, assets, script/browser.mjs, test/check.mjs]
 ---

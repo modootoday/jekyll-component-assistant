@@ -28,8 +28,9 @@ script/hooks/pre-push
 
 - Liquid only in `_includes/` and `_layouts/`: no custom Ruby plugins, no other gems.
 - No npm dependencies, in the kit or in its tools.
-- A frame is a function of its number: `stateAt` reads no clock, no earlier frame and no randomness. `_includes/jca/scene.html` folds the actions by the same rules, so a new action changes both in one commit.
+- A frame is a function of its number: `stateAt` reads no clock, no earlier frame and no randomness. `_includes/jca/scene.html` and `assets/jca/scenes.css` fold the actions by the same rules, so a new action changes both sides in one commit.
 - Without JavaScript the still is complete.
+- The kit runs under `script-src 'self'; style-src 'self'`: no `style` attributes, inline scripts or HTML string sinks.
 - No company logos, brand fonts, official icons, service code or CSS. Service names only say which service is explained.
 - `assets/jca/` files have gzip caps in `test/project/layout.test.mjs`, changed in the same diff.
 - Caps: code at most 150 lines, tests 300, directories 12 files, `README*.md` 150 lines, this file 4096 bytes.

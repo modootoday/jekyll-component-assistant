@@ -14,7 +14,7 @@ const check = async (name, run) => {
   try { const note = await run(); console.log(`통과  ${name}${note ? `: ${note}` : ""} (${Date.now() - t}ms)`); }
   catch (e) { failed++; console.error(`실패  ${name}\n      ${e.message.replaceAll("\n", "\n      ")}`); }
 };
-const pin = (width) => `(() => { const s = document.createElement("style"); s.textContent = "body > * { visibility: hidden } .pin { visibility: visible; position: fixed; inset: 0 auto auto 0; width: ${width}px; border: 0; border-radius: 0 }"; document.head.append(s); })()`;
+const pin = (width) => `(() => { const s = new CSSStyleSheet(); s.replaceSync("body > * { visibility: hidden } .pin { visibility: visible; position: fixed; inset: 0 auto auto 0; width: ${width}px; border: 0; border-radius: 0 }"); document.adoptedStyleSheets.push(s); })()`;
 
 await check("한글 입력 순서", () => {
   assert.deepEqual(keystrokes("블로 a"), ["ㅂ", "브", "블", "블ㄹ", "블로", "블로 ", "블로 a"]);
@@ -91,6 +91,24 @@ try {
       }
       assert.equal(shots.size, n);
     })),
+
+    check("엄격한 CSP에서 막히는 것이 없다", async () => {
+      const seen = [];
+      for (const [path, js] of [["/", true], ["/", false], ["/stills.html", true], ["/stills.html", false]]) {
+        const page = await c.open(`${site.url}${path}`, { js });
+        if (js) await page.evaluate(`(async () => { const { getPlayer } = await import("/assets/jca/jca.js"); for (const f of document.querySelectorAll("figure.jca")) { const p = getPlayer(f); for (let i = 0; i < p.total; i++) p.render(i); p.goto(0); } })()`);
+        const size = await page.evaluate(`[...document.querySelectorAll(".jca-stage")].map((s) => s.offsetHeight > 200 && getComputedStyle(s).getPropertyValue("--x") !== "")`);
+        assert.ok(size.length >= 2 && size.every(Boolean), `${path} 화면 크기나 커서 값이 없음`);
+        seen.push(...page.blocked);
+        // 검사가 위반을 실제로 잡는지 일부러 하나 만들어 본다
+        const before = page.blocked.length;
+        await page.evaluate(`document.body.setAttribute("style", "color: red")`);
+        for (let i = 0; i < 20 && page.blocked.length === before; i++) await new Promise((ok) => setTimeout(ok, 50));
+        assert.ok(page.blocked.length > before, "CSP 위반을 잡지 못함");
+        await page.close();
+      }
+      assert.deepEqual(seen, []);
+    }),
 
     check("자바스크립트를 꺼도 정지 화면이 보인다", async () => {
       const page = await a.open(`${site.url}/`, { js: false });

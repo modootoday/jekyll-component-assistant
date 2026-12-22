@@ -39,7 +39,16 @@ test("the main ruleset requires a check that waits for every CI job", () => {
 });
 
 test("the version is the same everywhere", () => {
-  for (const f of ["assets/jca/jca.js", "assets/jca/jca.css"]) assert.ok(read(f).startsWith(`/*! ${pkg.name} ${pkg.version} |`), f);
+  for (const f of files.filter((f) => f.startsWith("assets/jca/"))) assert.ok(read(f).includes(`/*! ${pkg.name} ${pkg.version} |`), f);
+});
+
+test("nothing a strict CSP blocks is written into the pages or the engine", () => {
+  // The browser checks catch what runs on the demo; this also covers branches the demo does not reach.
+  const inline = /\sstyle\s*=|<style\b|\son[a-z]+\s*=\s*["']|javascript:|(?:src|href)="data:|<script(?![^>]*(?:\ssrc=|type="application\/json"))/i;
+  const sinks = /innerHTML|outerHTML|insertAdjacentHTML|document\.write|cssText|setAttribute\(\s*["']style|\beval\(|new Function/;
+  const markup = files.filter((f) => /\.html$/.test(f)), scripts = files.filter((f) => /^assets\/.*\.js$/.test(f));
+  assert.ok(markup.length > 4 && scripts.length > 0);
+  assert.deepEqual([...markup.filter((f) => inline.test(read(f))), ...scripts.filter((f) => sinks.test(read(f)))], []);
 });
 
 test("no npm dependencies", () => {

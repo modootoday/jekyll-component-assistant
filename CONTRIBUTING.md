@@ -93,7 +93,7 @@ Every change passes `npm run test:project`, `npm test` and `spec check`, with th
 | --- | --- |
 | Scene | `_data/jca/scenes/`; the demo page; `test/check.mjs`, which names the scenes it checks |
 | Theme | `_data/jca/themes/`, its colours in `jca.css`; `THEMES` in `test/check.mjs` (contrast, equal frames) |
-| Action | `stateAt` in `jca.js` and the fold in `_includes/jca/scene.html`; the action table in both READMEs; an ADR when it changes the format |
+| Action | `stateAt` in `jca.js` and the same fold in `_includes/jca/scene.html` or, for the cursor and the camera, `assets/jca/scenes.css`; the action table in both READMEs; an ADR when it changes the format |
 | Include parameter | `_includes/jca/scene.html`; the parameter table in both READMEs |
 | File in `assets/jca/` | its cap in `test/project/layout.test.mjs`: measured gzip size plus 10 %, rounded up to 128 bytes |
 | Rule, limit or exception | an ADR; `AGENTS.md` and this file; the test that enforces it |

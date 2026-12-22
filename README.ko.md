@@ -24,7 +24,9 @@ AI 채팅 서비스의 화면을 캡처 대신 코드로 그리는 Jekyll 키트
 | `scheme` | `light`나 `dark`로 고정. 없으면 페이지를 따릅니다 |
 | `steps` | `false`면 아래의 단계 글을 숨깁니다 |
 
-페이지에 `assets/jca/jca.css`를 연결합니다. 재생하려면 `assets/jca/jca.js`를 `<script type="module">`로 더합니다. 다른 사이트로 옮길 때는 `_data/jca`, `_includes/jca`, `assets/jca`를 복사합니다. 원격 테마로는 `_data`가 전달되지 않습니다.
+페이지에 `assets/jca/jca.css`와 `assets/jca/scenes.css`를 연결합니다. `scenes.css`는 Jekyll이 장면 데이터로 채우며, 없으면 화면의 크기가 정해지지 않습니다. 재생하려면 `assets/jca/jca.js`를 `<script type="module">`로 더합니다. 다른 사이트로 옮길 때는 `_data/jca`, `_includes/jca`, `assets/jca`를 복사합니다. 원격 테마로는 `_data`가 전달되지 않습니다.
+
+엄격한 콘텐츠 보안 정책(`script-src 'self'; style-src 'self'`)에서도 작동합니다. 인라인 스타일과 스크립트가 없고, 검사도 이 정책을 켜고 돌립니다.
 
 ## 폴더
 
