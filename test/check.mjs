@@ -66,7 +66,9 @@ try {
         await page.close();
         return out;
       };
-      const [x, y] = await Promise.all([run(a, false), run(b, true)]);
+      // 창을 새로 연다. 다른 탭과 함께 쓰는 창은 매번 새로 칠해서, 덜 칠해진 프레임을 놓친다.
+      const own = await Promise.all([launch(), launch()]);
+      const [x, y] = await Promise.all([run(own[0], false), run(own[1], true)]).finally(() => Promise.all(own.map((w) => w.close())));
       const diff = x.flatMap((h, f) => (h === y[f] ? [] : [f]));
       assert.deepEqual(diff, [], `다른 프레임: ${diff}`);
       const kinds = new Set(x).size;

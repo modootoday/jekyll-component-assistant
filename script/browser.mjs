@@ -112,7 +112,8 @@ export async function stage(page, scene, theme) {
   })()`);
   if (!info) throw new Error(`데모 첫 화면에 장면 ${scene}, 테마 ${theme}가 없습니다.`);
   const frame = async (n) => {
-    await page.evaluate(`__jca.render(${n})`);
+    // 1px보다 작게 움직인 것을 Chrome이 다시 칠하지 않아 앞 프레임의 가장자리가 남는다. 껐다 켜서 모두 새로 칠한다.
+    await page.evaluate(`(() => { __jca.render(${n}); const f = document.querySelector(".jca-export"); f.style.display = "none"; f.getBoundingClientRect(); f.style.display = ""; })()`);
     return page.shot({ x: 0, y: 0, width: info.w, height: info.h });
   };
   return { ...info, frame };
