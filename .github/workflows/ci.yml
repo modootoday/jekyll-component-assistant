@@ -1,0 +1,136 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  # Runner images and browsers move without a commit here; the weekly run finds what that breaks.
+  schedule:
+    - cron: "17 3 * * 1"
+  workflow_dispatch:
+
+# A newer push to the same ref makes the older run moot; scheduled and manual runs are never cancelled.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' || github.event_name == 'push' }}
+
+permissions:
+  contents: read
+
+jobs:
+  rules:
+    name: project rules
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - run: npm run test:project
+      - name: Check the commit messages
+        if: github.event_name == 'pull_request' || github.event_name == 'push'
+        env:
+          BEFORE: ${{ github.event.before }}
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          if [ -n "$BASE" ]; then range="$BASE..$HEAD"
+          elif [ "$BEFORE" = 0000000000000000000000000000000000000000 ]; then range="$HEAD"
+          else range="$BEFORE..$HEAD"; fi
+          node script/commit-check.mjs "$range"
+
+  documents:
+    name: workflows and decisions
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    env:
+      GH_TOKEN: ${{ github.token }}
+      ACTIONLINT: 1.7.12
+      ACTIONLINT_SHA256: 8aca8db96f1b94770f1b0d72b6dddcb1ebb8123cb3712530b08cc387b349a3d8
+      SPECFOLD: 0.18.0
+      SPECFOLD_SHA256: 3d78ae00936858bc4612148ce11fdd592731810afc4fb97ecc454d4234b22a5d
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Install actionlint and specfold at pinned versions and checksums
+        run: |
+          mkdir -p "$RUNNER_TEMP/tools/bin" && cd "$RUNNER_TEMP/tools"
+          gh release download "v$ACTIONLINT" -R rhysd/actionlint -p "actionlint_${ACTIONLINT}_linux_amd64.tar.gz" -O actionlint.tgz
+          gh release download "v$SPECFOLD" -R modootoday/specfold -p specfold-x86_64-unknown-linux-gnu.tar.gz -O specfold.tgz
+          printf '%s  %s\n' "$ACTIONLINT_SHA256" actionlint.tgz "$SPECFOLD_SHA256" specfold.tgz | sha256sum --check
+          tar -xzf actionlint.tgz -C bin actionlint
+          mkdir specfold && tar -xzf specfold.tgz -C specfold
+          install "$(find specfold -type f -name spec)" bin/spec
+          echo "$PWD/bin" >> "$GITHUB_PATH"
+      - run: actionlint
+      - run: spec check
+      - run: spec guard public-surface --tree
+
+  kit:
+    name: build and browser checks
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      # GitHub Pages production (pages.github.com/versions.json): Ruby 3.3.4 + github-pages 232
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: "3.3.4"
+          bundler-cache: true
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      # The runner has no Korean font, and the checks measure Korean text.
+      - run: sudo apt-get update && sudo apt-get install -y --no-install-recommends fonts-noto-cjk
+      - run: npm test
+
+  export:
+    name: MP4 and image export
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: "3.3.4"
+          bundler-cache: true
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - run: sudo apt-get update && sudo apt-get install -y --no-install-recommends fonts-noto-cjk ffmpeg
+      - name: Export every scene
+        run: |
+          for scene in _data/jca/scenes/*.yml; do
+            node script/render.mjs "$(basename "$scene" .yml)" --scale 2
+          done
+      # A reviewer watches the result without building the kit.
+      - uses: actions/upload-artifact@v7
+        with:
+          name: export
+          path: dist
+          retention-days: 14
+          if-no-files-found: error
+
+  # The one check the main ruleset requires (.github/rulesets/main.json), so jobs can change without touching it.
+  required:
+    name: required
+    if: always()
+    needs: [rules, documents, kit, export]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 2
+    steps:
+      - name: Every job succeeded
+        env:
+          RESULTS: ${{ join(needs.*.result, ' ') }}
+        run: |
+          echo "$RESULTS"
+          for r in $RESULTS; do [ "$r" = success ] || exit 1; done

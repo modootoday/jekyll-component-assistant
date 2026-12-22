@@ -1,0 +1,11 @@
+name: Feature request
+description: A scene, theme, action or option you need.
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes: {label: "What do you want to show, and on which screen?"}
+    validations: {required: true}
+  - type: textarea
+    id: alternatives
+    attributes: {label: "What do you do today instead?"}

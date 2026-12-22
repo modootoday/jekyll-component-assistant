@@ -1,0 +1,17 @@
+version: 2
+# Only releases two weeks old are proposed; the build(deps) prefix keeps the commits Conventional and out of the changelog.
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule: {interval: weekly}
+    cooldown: {default-days: 14}
+    commit-message: {prefix: build, include: scope}
+    groups: {actions: {patterns: ["*"]}}
+  - package-ecosystem: bundler
+    directory: /
+    schedule: {interval: weekly}
+    cooldown: {default-days: 14}
+    commit-message: {prefix: build, include: scope}
+    # The pin is the version GitHub Pages runs in production.
+    ignore:
+      - dependency-name: github-pages

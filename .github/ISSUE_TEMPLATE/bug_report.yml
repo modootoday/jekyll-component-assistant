@@ -1,0 +1,25 @@
+name: Bug report
+description: A scene draws, plays, prints or exports wrongly.
+labels: [bug]
+body:
+  - type: input
+    id: version
+    attributes: {label: Kit version or commit, placeholder: "the first line of assets/jca/jca.js"}
+    validations: {required: true}
+  - type: dropdown
+    id: output
+    attributes:
+      label: Where it goes wrong
+      options: [Still (no JavaScript), Web playback, Print, MP4 or PNG export, Jekyll build]
+    validations: {required: true}
+  - type: input
+    id: browser
+    attributes: {label: Browser and operating system}
+  - type: textarea
+    id: source
+    attributes: {label: The include call and scene data that reproduce it, render: yaml}
+    validations: {required: true}
+  - type: textarea
+    id: expected
+    attributes: {label: Expected and actual result (a screenshot helps)}
+    validations: {required: true}

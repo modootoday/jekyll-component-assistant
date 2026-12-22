@@ -1,0 +1,17 @@
+# specfold configuration. Run `spec explain config` for every key.
+[spec]
+schema = 1
+
+# Not "modootoday": that owner is jekyll-theme-modootoday's, so an id names one repository.
+[owners]
+root = "jca"
+
+# Public-safe documents are committed in .spec/; drafts and internal notes stay in .spec.local/ (git-ignored).
+[local]
+path = ".spec.local"
+
+[[guards]]
+name = "public-surface"
+paths = [".spec/**", "*.md", ".github/**"]
+secrets = true
+deny_regex = ['/workspace/', '/home/', '[A-Z]:\\', '\.spec\.local/[a-z]']

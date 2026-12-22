@@ -1,0 +1,113 @@
+# Contributing
+
+The conventions follow [jekyll-theme-modootoday](https://github.com/modootoday/jekyll-theme-modootoday). What was adopted, changed and left out, and why, is in adr:jca/20261222233348.
+
+English is the canonical language of public documents. `README.ko.md` is a translation: change `README.md` first, then the translation in the same commit. When they differ, English wins. Text a reader sees inside a scene follows the scene's own language.
+
+[AGENTS.md](AGENTS.md) is the short form of this file. A command or rule that changes here changes there in the same commit.
+
+## Setup
+
+Ruby 3.3, Node 22 or later, Chrome, and ffmpeg for `script/render.mjs`. There is nothing to install from npm.
+
+```sh
+bundle install
+git config core.hooksPath script/hooks
+```
+
+The second line turns on the pre-push hook. It runs the checks that need no build; CI runs them again, so `--no-verify` only delays a failure.
+
+## Workflow
+
+`main` takes changes only through pull requests, the maintainer's included (adr:jca/20261222234021).
+
+1. Branch from `main` (`feat/upload-scene`, `fix/print-margin`), or fork the repository first.
+2. Settle the decision when a change needs one (see Decisions).
+3. Run `npm run test:project` and `npm test`, then open a pull request. Open it as a draft while it should not merge.
+4. A pull request from a branch of this repository merges itself, by rebase, once the `required` check passes and every conversation is resolved. The maintainer merges those from forks, Dependabot's major updates, and those that change `.github/workflows/` (`gh pr merge --auto --rebase`).
+
+Each commit lands with its own message, so tidy the branch before it merges: fold corrections into the commit they correct.
+
+### CI
+
+| Job | What it checks |
+| --- | --- |
+| project rules | `npm run test:project` and the commit messages |
+| workflows and decisions | `actionlint`, `spec check` and the public-surface guard |
+| build and browser checks | `npm test` on the versions GitHub Pages runs |
+| MP4 and image export | `script/render.mjs` on every scene; the files are in the `export` artifact |
+| required | all of the above; the only check the ruleset names |
+
+The rulesets are in `.github/rulesets/`. After changing one, the maintainer applies it:
+
+```sh
+gh api repos/modootoday/jekyll-component-assistant/rulesets --jq '.[] | "\(.id) \(.name)"'
+gh api -X PUT repos/modootoday/jekyll-component-assistant/rulesets/<id> --input .github/rulesets/main.json
+```
+
+## Commits and the changelog
+
+`CHANGELOG.md` is generated from commit messages by [git-cliff](https://git-cliff.org/) (`cliff.toml`), so the commit is where a change note is written. A subject is a Conventional Commit, `type(scope): text`, and the text reads as a changelog line.
+
+| Type | Section |
+| --- | --- |
+| `feat` | Added |
+| `fix` | Fixed (`fix(security)`: Security) |
+| `perf`, and any `type!` | Changed (`type!` with a "Breaking" mark) |
+| `docs`, `refactor`, `test`, `ci`, `chore`, `build`, `style`, `revert` | left out |
+
+Footers, in the last paragraph of the message:
+
+| Footer | Effect |
+| --- | --- |
+| `Changelog: <text>` | the line to show instead of the subject; puts a skipped type in Changed |
+| `Changelog: none` | leaves the commit out |
+| `Refs: adr:jca/<id>` | the ids after the line |
+| `Migration: <text>` | "Upgrade: …" after the line, for sites that copied the kit |
+| `Deprecated: <text>`, `Removed: <text>` | the line, in that section |
+| `BREAKING CHANGE: <text>` | Changed, with the "Breaking" mark |
+
+A commit that touches shipped files (`_data/jca/`, `_includes/jca/`, `assets/jca/`, `README*.md`, `LICENSE`) under a skipped type needs a `Changelog:` footer. `node script/commit-check.mjs [RANGE]` checks this.
+
+## Decisions
+
+A decision lives in an ADR under `.spec/adr/`, not in a commit message or a chat. Write one when a change:
+
+- sets or moves a rule, a limit or an exception;
+- changes what sites rely on: include parameters, the scene data format, action names, `data-jca-*` attributes, `--jca-*` properties, exports of `jca.js`;
+- changes how the project is built, tested or released;
+- picks one of several reasonable designs that a later contributor could undo without knowing why.
+
+```sh
+spec new adr --governs <path> --title "<the decision, as a sentence>" --write
+spec check
+```
+
+An ADR for upcoming work starts as `draft` and becomes `active` with the change that implements it. When the code shows the draft was wrong, correct the draft first. Never name a `.spec/` file by hand. Everything in `.spec/` is public.
+
+## Definition of done
+
+Every change passes `npm run test:project`, `npm test` and `spec check`, with the files of its kind updated in the same commit.
+
+| Change | Files to touch |
+| --- | --- |
+| Scene | `_data/jca/scenes/`; the demo page; `test/check.mjs`, which names the scenes it checks |
+| Theme | `_data/jca/themes/`, its colours in `jca.css`; `THEMES` in `test/check.mjs` (contrast, equal frames) |
+| Action | `stateAt` in `jca.js` and the fold in `_includes/jca/scene.html`; the action table in both READMEs; an ADR when it changes the format |
+| Include parameter | `_includes/jca/scene.html`; the parameter table in both READMEs |
+| File in `assets/jca/` | its cap in `test/project/layout.test.mjs`: measured gzip size plus 10 %, rounded up to 128 bytes |
+| Rule, limit or exception | an ADR; `AGENTS.md` and this file; the test that enforces it |
+| Release | [RELEASING.md](RELEASING.md) |
+
+## Project layout
+
+`test/project/layout.test.mjs` enforces the measurable parts.
+
+1. **Standards first.** Where Jekyll, Bundler or npm fix a place or a name, use it.
+2. **One responsibility per file.** When a file grows a second job, split it.
+3. **Group by context.** A directory holds at most 12 files, the repository root and `.spec/adr/` apart.
+4. **Short files.** Code in `script/`, `assets/` and `test/` stays at 150 lines, a test at 300. Exceptions are listed with a reason in `LONG_OK`, and the test fails when one no longer applies.
+
+## Conduct and security
+
+This project follows the [Code of Conduct](CODE_OF_CONDUCT.md). Report vulnerabilities privately as described in [SECURITY.md](SECURITY.md).

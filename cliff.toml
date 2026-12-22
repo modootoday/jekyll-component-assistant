@@ -1,0 +1,57 @@
+# git-cliff renders CHANGELOG.md from Conventional Commits and their footers (CONTRIBUTING, Commits and the changelog).
+# Adapted from jekyll-theme-modootoday; the whole file is generated, so every entry follows from the commits alone.
+
+[changelog]
+header = """
+# Changelog
+
+Generated from the commits by git-cliff (`npm run changelog`); do not edit by hand. The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [SemVer](https://semver.org/).
+
+"""
+body = """
+{%- if version -%}
+## [{{ version | trim_start_matches(pat="v") }}] - {{ timestamp | date(format="%Y-%m-%d", timezone="UTC") }}
+{%- else -%}
+## [Unreleased]
+{%- endif %}
+{% for group, commits in commits | filter(attribute="merge_commit", value=false) | group_by(attribute="group") %}
+### {{ group | striptags | trim }}
+{% for commit in commits %}
+{%- set_global text = commit.message | split(pat="\n") | first | trim -%}
+{%- set_global refs = [] -%}
+{%- set_global upgrade = "" -%}
+{%- for f in commit.footers -%}
+  {%- if f.token == "Changelog" or f.token == "Deprecated" or f.token == "Removed" -%}{%- set_global text = f.value | replace(from="\n", to=" ") | trim -%}{%- endif -%}
+  {%- if f.token == "Refs" -%}{%- set_global refs = refs | concat(with=f.value | trim) -%}{%- endif -%}
+  {%- if f.token == "Migration" -%}{%- set_global upgrade = f.value | replace(from="\n", to=" ") | trim -%}{%- endif -%}
+{%- endfor %}
+- {% if commit.breaking %}**Breaking:** {% endif %}{{ text | upper_first }}{% if refs | length > 0 %} ({{ refs | join(sep=", ") }}){% endif %}{% if upgrade %} Upgrade: {{ upgrade }}{% endif %}
+{%- endfor %}
+{% endfor %}
+"""
+footer = ""
+trim = false
+
+[git]
+conventional_commits = true
+filter_unconventional = false
+split_commits = false
+protect_breaking_commits = true
+filter_commits = false
+tag_pattern = "^v[0-9]+\\.[0-9]+\\.[0-9]+$"
+topo_order = false
+sort_commits = "oldest"
+# First match wins. Sections in Keep a Changelog order.
+commit_parsers = [
+  { footer = '^Changelog:\s*none\s*$', skip = true },
+  { footer = "^BREAKING[ -]CHANGE", group = "<!-- 1 -->Changed" },
+  { message = "^[a-z]+(\\([^)]*\\))?!:", group = "<!-- 1 -->Changed" },
+  { footer = "^Deprecated:", group = "<!-- 2 -->Deprecated" },
+  { footer = "^Removed:", group = "<!-- 3 -->Removed" },
+  { message = "^feat", group = "<!-- 0 -->Added" },
+  { message = "^fix\\(security\\)", group = "<!-- 5 -->Security" },
+  { message = "^fix", group = "<!-- 4 -->Fixed" },
+  { message = "^perf", group = "<!-- 1 -->Changed" },
+  { footer = "^Changelog:", group = "<!-- 1 -->Changed" },
+  { message = ".*", skip = true },
+]

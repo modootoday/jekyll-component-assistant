@@ -1,0 +1,40 @@
+name: Auto-merge
+
+# Turns on GitHub's auto-merge, which waits for the ruleset of main: the required check and resolved conversations.
+# It checks out nothing. A pull request from a fork gets a read-only token and is left to the maintainer.
+on:
+  pull_request:
+    types: [opened, reopened, ready_for_review, converted_to_draft]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: auto-merge-${{ github.event.pull_request.number }}
+
+jobs:
+  auto-merge:
+    name: turn auto-merge on or off
+    if: github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: write
+      pull-requests: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      PR: ${{ github.event.pull_request.html_url }}
+    steps:
+      - name: Read the Dependabot update
+        id: update
+        if: github.event.pull_request.user.login == 'dependabot[bot]'
+        uses: dependabot/fetch-metadata@v3
+      # A major update can change behaviour that no check covers, so a person merges it.
+      - name: Turn it on
+        if: >-
+          !github.event.pull_request.draft &&
+          steps.update.outputs.update-type != 'version-update:semver-major'
+        run: gh pr merge --auto --rebase "$PR"
+      - name: Turn it off for a draft
+        if: github.event.action == 'converted_to_draft'
+        run: gh pr merge --disable-auto "$PR"
