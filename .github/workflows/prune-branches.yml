@@ -1,0 +1,45 @@
+name: Prune branches
+
+# GitHub leaves the branch behind when a workflow's token does the merge, and starts no workflow for that merge.
+# So this runs after CI, when a pull request may just have merged, and once a day for the rest. It checks out nothing.
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+  schedule:
+    - cron: "41 4 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: prune-branches
+
+jobs:
+  prune:
+    name: delete the branches of merged pull requests
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: write
+      pull-requests: read
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - name: Give auto-merge time to finish
+        if: github.event_name == 'workflow_run'
+        run: sleep 30
+      # Only while the branch still points at the commit that was merged: later work on it is kept.
+      - name: Delete them
+        run: |
+          gh pr list --state merged --limit 50 --json headRefName,headRefOid,isCrossRepository \
+            --jq '.[] | select(.isCrossRepository | not) | "\(.headRefOid) \(.headRefName)"' |
+          while read -r sha branch; do
+            tip=$(gh api "repos/$GH_REPO/git/ref/heads/$branch" --jq .object.sha 2>/dev/null) || continue
+            [ "$tip" = "$sha" ] || continue
+            gh api -X DELETE "repos/$GH_REPO/git/refs/heads/$branch"
+            echo "deleted $branch"
+          done

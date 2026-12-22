@@ -27,5 +27,6 @@ Sites copy the kit from `main` or a tag, so `main` has to work at every commit. 
 
 - Two pull requests that pass apart can break together. The weekly run of CI on `main` or the next pull request shows it.
 - A merge made with the workflow's token starts no workflow, so CI does not run again on `main` after an automatic merge.
+- GitHub does not delete the branch after such a merge either, although the repository asks for it. `prune-branches.yml` does, while the branch still points at the merged commit.
 - That token cannot merge a pull request that changes `.github/workflows/`. The maintainer turns on auto-merge for those with their own account: `gh pr merge --auto --rebase`.
 - When CI itself is broken, the fix goes through a pull request like any other. Only a change to the ruleset gets around it, and that leaves a trace in the repository's settings history.
