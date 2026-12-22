@@ -9,6 +9,7 @@ const LISTED = /^(feat|fix|perf)\b|^[a-z]+(\([^)]*\))?!:/;
 const SHIPPED = /^(_data\/jca\/|_includes\/jca\/|assets\/jca\/|README[^/]*\.md$|LICENSE$)/;
 const TEXT = ["Changelog", "Migration", "Deprecated", "Removed"];
 const LISTS = ["Changelog", "Deprecated", "Removed", "BREAKING CHANGE"];
+const DECIDED = /^feat\b|^[a-z]+(\([^)]*\))?!:/; // types that need a decision (adr:jca/20261222234527)
 const REF = /^(adr|audit|research|sot|plan|change):[\w./-]+$/;
 const FOOTER = /^([\w-]+|BREAKING CHANGE):(?: (.*))?$/;
 
@@ -26,8 +27,8 @@ export function footers(message) {
   return out;
 }
 
-/** What is wrong with one commit, as sentences; empty when it passes. */
-export function problems(message, files) {
+/** What is wrong with one commit, as sentences; empty when it passes. decisions: the paths under .spec/adr/ in its tree. */
+export function problems(message, files, decisions = []) {
   const subject = message.split("\n")[0].trim();
   const foot = footers(message);
   const out = foot.filter(([k, v]) => TEXT.includes(k) && !v.trim()).map(([k]) => `${k}: footer is empty`);
@@ -35,6 +36,10 @@ export function problems(message, files) {
     const bad = v.split(/,\s*/).filter((r) => !REF.test(r));
     if (bad.length) out.push(`Refs: ${bad.join(", ")} is not a spec id`);
   }
+  const cited = foot.filter(([k]) => k === "Refs").flatMap(([, v]) => [...v.matchAll(/\badr:jca\/([\w-]+)/g)].map((m) => m[1]));
+  for (const id of cited) if (!decisions.some((d) => d.startsWith(`.spec/adr/${id}-`))) out.push(`Refs: adr:jca/${id} is not in .spec/adr/ at this commit: commit the decision first`);
+  if (!cited.length && (DECIDED.test(subject) || files.some((f) => f.startsWith(".github/rulesets/"))))
+    out.push("a feature, a breaking change or a ruleset change needs its decision: add Refs: adr:jca/<id>");
   if (!SUBJECT.test(subject)) out.push("the subject is not a Conventional Commit (type(scope): text)");
   else if (files.some((f) => SHIPPED.test(f)) && !LISTED.test(subject) && !foot.some(([k]) => LISTS.includes(k)))
     out.push("changes shipped files but the changelog skips its type: add Changelog: <text> or Changelog: none");
@@ -59,7 +64,8 @@ function main(args) {
   const shas = range ? git("rev-list", "--no-merges", "--reverse", ...range).split("\n").filter(Boolean) : [];
   const bad = shas.flatMap((sha) => {
     const message = git("log", "-1", "--format=%B", sha);
-    const p = problems(message, git("diff-tree", "--root", "--no-commit-id", "--name-only", "-r", sha).split("\n"));
+    const p = problems(message, git("diff-tree", "--root", "--no-commit-id", "--name-only", "-r", sha).split("\n"),
+      git("ls-tree", "-r", "--name-only", sha, ".spec/adr/").split("\n"));
     return p.length ? [`${sha.slice(0, 10)} ${message.split("\n")[0]}\n  ${p.join("\n  ")}`] : [];
   });
   if (!bad.length) return console.log(`commit-check: ${shas.length} commits ok`);

@@ -1,9 +1,9 @@
 ---
 id: adr:jca/20261222234527
 title: CI refuses a feature or a breaking change that names no decision
-status: draft
+status: active
 created: 2026-12-22T23:45:27Z
-updated: 2026-12-22T23:45:27Z
+updated: 2026-12-22T23:45:28Z
 rel:
   governs: [CONTRIBUTING.md, script/commit-check.mjs]
 ---

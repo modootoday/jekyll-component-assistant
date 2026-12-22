@@ -34,7 +34,7 @@ script/hooks/pre-push
 - No company logos, brand fonts, official icons, service code or CSS. Service names only say which service is explained.
 - `assets/jca/` files have gzip caps in `test/project/layout.test.mjs`, changed in the same diff.
 - Caps: code at most 150 lines, tests 300, directories 12 files, `README*.md` 150 lines, this file 4096 bytes.
-- Decisions go in `.spec/adr/` through the `spec` CLI (`specfold`), cited as `adr:jca/<timestamp>`; settle the ADR before changing code.
+- Decisions go in `.spec/adr/` through the `spec` CLI (`specfold`), cited as `adr:jca/<timestamp>`; settle the ADR before changing code. CI refuses a `feat`, a `type!` or a ruleset change without `Refs: adr:jca/<id>` to an ADR already committed.
 - Public documents are in English first; `README.ko.md` follows `README.md` in the same commit.
 - Never push to `main`: branch, open a pull request, and it merges itself by rebase when CI passes. Use a draft to hold it back.
 - Conventional Commits; a commit that changes shipped files under a type the changelog skips carries a `Changelog:` footer. Never edit `CHANGELOG.md` by hand.
