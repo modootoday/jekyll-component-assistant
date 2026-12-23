@@ -16,6 +16,7 @@ The short entry point for coding agents and contributors. [CONTRIBUTING.md](CONT
 bundle install
 npm run test:project
 npm test
+npm run test:site
 bundle exec jekyll serve
 node script/render.mjs new-project --canvas vertical --scheme dark
 node script/measure.mjs
@@ -23,7 +24,7 @@ node script/commit-check.mjs
 script/hooks/pre-push
 ```
 
-`npm run test:project` needs no build or browser. `npm test` builds the site and drives headless Chrome.
+`npm run test:project` needs no build or browser. `npm test` builds the demo and drives headless Chrome; `npm run test:site` does it for the showcase site.
 
 ## Rules
 
@@ -49,8 +50,9 @@ script/hooks/pre-push
 | --- | --- |
 | `_data/jca/`, `_includes/jca/`, `assets/jca/` | the kit, copied into sites |
 | `_layouts/`, `assets/demo/`, `index.html`, `stills.html` | the demo |
+| `docs/` | the showcase site: plain Markdown on the theme, built by `script/site.mjs` with the kit copied in |
 | `script/` | rendering, browser helpers, the commit check, hooks |
-| `test/check.mjs`, `test/quality.mjs` | the build, browser and picture quality checks |
+| `test/check.mjs`, `test/quality.mjs`, `test/site.mjs` | the build, browser, picture quality and site checks |
 | `test/project/` | the checks that need no build |
 | `.spec/` | decisions |
 

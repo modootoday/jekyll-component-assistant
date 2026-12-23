@@ -11,7 +11,7 @@ const LONG_OK = {}; // "path": "reason"
 const GZIP_CAPS = { "assets/jca/jca.js": 2304, "assets/jca/screen.js": 1408, "assets/jca/state.js": 2688 }; // jca.css is built from its parts; test/check.mjs measures it
 
 const limit = (f) => (/\.test\.mjs$|^test\/check\.mjs$/.test(f) ? MAX_TEST_LINES : MAX_LINES);
-const code = files.filter((f) => /^(script|assets|test|_includes)\//.test(f) && /\.(m?js|css)$|^script\/hooks\//.test(f));
+const code = files.filter((f) => /^(script|assets|test|_includes|docs)\//.test(f) && /\.(m?js|css)$|^script\/hooks\//.test(f));
 
 test("directories hold at most 12 files", () => {
   const count = {};

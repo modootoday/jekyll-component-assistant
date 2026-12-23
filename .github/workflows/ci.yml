@@ -103,6 +103,53 @@ jobs:
           retention-days: 14
           if-no-files-found: ignore
 
+  # The showcase site, built as GitHub Pages builds it, with the theme from its release. Nothing is published.
+  site:
+    name: showcase site
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      GH_TOKEN: ${{ github.token }}
+      # The same release as remote_theme in docs/_config.yml; test/project/site.test.mjs compares them.
+      THEME: v1.21.0
+      THEME_CLI_SHA256: 9860395df67d9f6171d17f97ed0b8e5f22a5eb6de19065905345103d79debfa4
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          # The pages show the date of their last commit.
+          fetch-depth: 0
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: "3.3.4"
+          bundler-cache: true
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - name: Build the site and check it in Chrome
+        run: npm run test:site
+        env:
+          JEKYLL_GITHUB_TOKEN: ${{ github.token }}
+      - name: Install the theme's checker at a pinned checksum and verified provenance
+        run: |
+          mkdir -p "$RUNNER_TEMP/theme" && cd "$RUNNER_TEMP/theme"
+          gh release download "$THEME" -R modootoday/jekyll-theme-modootoday -p "modootoday-cli-$THEME.tar.gz" -O cli.tgz
+          printf '%s  %s\n' "$THEME_CLI_SHA256" cli.tgz | sha256sum --check
+          gh attestation verify cli.tgz -R modootoday/jekyll-theme-modootoday
+          tar -xzf cli.tgz
+      - name: Check the pages with the theme's checker
+        run: bundle exec ruby "$RUNNER_TEMP/theme/exe/modootoday-check" dist/site/source dist/site/web/jekyll-component-assistant --strict --links --github-pages
+        env:
+          BUNDLE_GEMFILE: ${{ github.workspace }}/Gemfile
+      # Every page at two widths, light and dark, for a person to look at. Kept when a check fails too.
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: site-pages
+          path: dist/site/shots
+          retention-days: 14
+          if-no-files-found: ignore
+
   export:
     name: MP4 and image export (${{ matrix.part }})
     runs-on: ubuntu-24.04
@@ -147,7 +194,7 @@ jobs:
   required:
     name: required
     if: always()
-    needs: [rules, documents, kit, export]
+    needs: [rules, documents, kit, site, export]
     runs-on: ubuntu-24.04
     timeout-minutes: 2
     steps:

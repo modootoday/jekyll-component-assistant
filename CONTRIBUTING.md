@@ -35,6 +35,7 @@ Each commit lands with its own message, so tidy the branch before it merges: fol
 | project rules | `npm run test:project` and the commit messages |
 | workflows and decisions | `actionlint`, `spec check` and the public-surface guard |
 | build and browser checks | `npm test` on the versions GitHub Pages runs, in four jobs at once: `pages`, `frames`, `stills`, `pixels`. `npm test -- stills` runs one of them |
+| showcase site | `npm run test:site`, then the theme's own checker from its release; every page as a picture is in the `site-pages` artifact |
 | MP4 and image export | every scene at 720p, and the showcase film at 1080p, wide and vertical; the files are in the `export-*` artifacts |
 | required | all of the above; the only check the ruleset names |
 
@@ -99,6 +100,8 @@ Every change passes `npm run test:project`, `npm test` and `spec check`, with th
 | Kind of part | `_data/jca/kinds.yml`, `_includes/jca/parts/`, `_includes/jca/css/`; how it is drawn from a state in `assets/jca/screen.js`; the list in both READMEs |
 | Canvas | `_data/jca/canvases.yml`, with its bands for the notice and the caption, export size and smallest text; the list in both READMEs |
 | Film | `_data/jca/films/`; look at `films.html` |
+| Page of the showcase site | `docs/`, in plain Markdown with no HTML; its place in `docs/_data/nav/`; `npm run test:site`; look at `dist/site/shots/` |
+| Theme release | `remote_theme` in `docs/_config.yml`, with `THEME` and its checksum in `ci.yml`; look at `dist/site/shots/` |
 | Icon | `node script/icons.mjs <name>`; never edit `_data/jca/icons.yml` by hand |
 | Action | `stateAt` in `state.js` and the same fold in `_includes/jca/scene.html` or, for the cursor and the camera, `_includes/jca/css/data.css`; the action table in both READMEs; an ADR when it changes the format |
 | Include parameter | `_includes/jca/scene.html`; the parameter table in both READMEs |
@@ -111,6 +114,12 @@ Every change passes `npm run test:project`, `npm test` and `spec check`, with th
 `npm test` measures every scene on every canvas, light and dark (`test/quality.mjs`, adr:jca/20261223001008): image size, focus, text size, pointer over text, text cut off, and contrast read from the pixels. Every press is checked in playback: the cursor must be on its target at that moment, and the target in view. Focus, text size and cut text are measured a second time with captions on. The camera's pace is checked with the scene data. The rules cover the parts a step names; the rest of the screen is context.
 
 A passing run shows that nothing is wrong, not that the picture is good. It writes `dist/sheet.<scheme>.<part>.png` with every still, and CI keeps them as the `contact-sheet` artifact. Look at them before asking for a review. A new rule comes with a broken example in the check that breaks scenes on purpose.
+
+## The showcase site
+
+`docs/` is a site of its own that installs the kit as any site does (adr:jca/20261223062019). `npm run site` copies the kit in, builds with the command GitHub Pages runs and serves the result on port 4000. It needs a network, because the theme is downloaded. Run it again after a change. The copies and the build stay in `dist/site/`.
+
+`npm run test:site` opens every page at 390 and 1280 pixels, light and dark. The home page holds at most four scenes and no scene that names a service, and its HTML has a gzip cap, `HOME_CAP` in `test/site.mjs`, set like the other caps. Nothing is published yet.
 
 ## Project layout
 
