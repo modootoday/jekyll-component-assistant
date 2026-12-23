@@ -48,7 +48,7 @@ const only = process.argv[2], PARTS = ["pages", "frames", "stills", "pixels"];
 if (only && !PARTS.includes(only)) throw new Error(`The part is one of ${PARTS.join(", ")}.`);
 const part = (name, start) => (!only || only === name ? start() : []);
 const site = await serve(join(root, "_site"));
-// Playback has its own window: requestAnimationFrame stops in a tab behind another.
+// Playback has a window of its own (c), with one tab: requestAnimationFrame stops in a tab behind another.
 const [a, b, c] = await Promise.all([launch(), launch(), launch()]);
 try {
   await Promise.all([
@@ -110,14 +110,14 @@ try {
       let small; await check("a small site builds beside the demo", async () => { small = await smallSite(); });
       if (!small) return;
       await check("scenes that break the rules on services are not drawn", () => refusals(small));
-      await check("a Korean scene types letter by letter and keeps its lines", () => korean(small, c));
+      await check("a Korean scene types letter by letter and keeps its lines", () => korean(small, b));
       small.close();
     })(),
 
     check("a strict CSP blocks nothing", async () => {
       const seen = [];
       for (const [path, js] of [["/", true], ["/", false], ["/canvases.html", true], ["/canvases.html", false]]) {
-        const page = await c.open(`${site.url}${path}`, { js });
+        const page = await b.open(`${site.url}${path}`, { js });
         if (js) await page.evaluate(`(async () => { const { getPlayer } = await import("/assets/jca/jca.js"); for (const f of document.querySelectorAll("figure.jca")) { const p = getPlayer(f); for (let i = 0; i < p.total; i++) p.render(i); p.goto(0); } })()`);
         const size = await page.evaluate(`[...document.querySelectorAll(".jca-stage")].map((s) => s.offsetHeight > 150 && getComputedStyle(s).getPropertyValue("--x") !== "")`);
         assert.ok(size.length >= 1 && size.every(Boolean), `${path}: no screen size or cursor value`);
@@ -162,6 +162,29 @@ try {
       assert.ok(px >= 12, `text in the screen ${px}px`);
       return `text in the screen ${px.toFixed(1)}px`;
     })),
+
+    check("a long text in the composer leaves its buttons and the caret alone", async () => {
+      const page = await a.open(`${site.url}/`);
+      const r = await page.evaluate(`(async () => {
+        const { getPlayer } = await import("/assets/jca/jca.js"), bad = []; let seen = 0;
+        for (const f of document.querySelectorAll("figure.jca")) {
+          const p = getPlayer(f), box = f.querySelector(".jca-composer"), value = box?.querySelector(".jca-value"); if (!box) continue;
+          const at = p.scene.sequences.flatMap((s, i) => s.actions.filter((x) => x.action === "type" && x.target === value.dataset.jcaValue).map((x) => p.ranges[i].first + x.fromFrame + x.durationInFrames))[0]; if (!at) continue;
+          for (const layout of ${JSON.stringify(LAYOUTS)}) {
+            f.dataset.jcaLayout = layout; p.render(at);
+            const sizes = () => [...box.querySelectorAll(":scope > :is(.jca-mode, .jca-voice, b)")].map((e) => e.offsetWidth).join();
+            value.textContent = "a"; const short = sizes(); value.textContent = "a long request ".repeat(12); const long = sizes(), b = box.getBoundingClientRect();
+            const caret = box.querySelector(".jca-caret").getBoundingClientRect(), next = [...box.children].slice(3).map((e) => e.getBoundingClientRect()).filter((e) => e.width).map((e) => e.left); seen++;
+            if (short !== long || caret.width === 0 || caret.right > Math.min(b.right, ...next) + .5) bad.push([f.dataset.jcaScene, layout, short, long].join(" "));
+          }
+          p.render(p.stillFrame);
+        }
+        return { bad, seen };
+      })()`);
+      assert.deepEqual(r.bad, []);
+      assert.ok(r.seen >= 6, `only ${r.seen} composers`);
+      return `${r.seen} composers`;
+    }),
 
     ...SCHEMES.map((scheme) => check(`text contrast of 4.5:1 or more: ${scheme}`, async () => {
       const page = await a.open(`${site.url}/`, { scheme });

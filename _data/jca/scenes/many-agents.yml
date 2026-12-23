@@ -11,7 +11,7 @@ pointer: hidden
 
 name: Assistant
 main:
-  - {id: question, kind: message, text: Make a page for our new club}
+  - {id: question, kind: message, text: Make our club page}
   - {id: research, kind: worker, state: hidden, name: Research, text: Compare five clubs, done: Done}
   - {id: writing, kind: worker, state: hidden, name: Writing, text: Draft three intros, done: Done}
   - {id: drawing, kind: worker, state: hidden, name: Drawing, text: Draw the cover, done: Done}

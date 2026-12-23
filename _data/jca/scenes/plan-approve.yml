@@ -11,7 +11,7 @@ cursor: [0.6, 0.55]
 name: Assistant
 main:
   - {id: greeting, kind: greeting, text: How can I help?}
-  - {id: question, kind: message, state: hidden, text: Write our club invitation}
+  - {id: question, kind: message, state: hidden, text: Write our invitation}
   - id: plan
     kind: card
     state: hidden
@@ -60,7 +60,7 @@ sequences:
     actions:
       - {action: set, target: mode, state: closed, fromFrame: 0, durationInFrames: 8}
       - {action: set, target: composer, state: ready, fromFrame: 8, durationInFrames: 2}
-      - {action: type, target: composer, text: Write our club invitation, fromFrame: 12, durationInFrames: 42}
+      - {action: type, target: composer, text: Write our invitation, fromFrame: 12, durationInFrames: 42}
       - {action: move, target: composer-send, at: [0.6, 0.65], fromFrame: 54, durationInFrames: 16}
       - {action: press, target: composer-send, fromFrame: 74, durationInFrames: 14}
   - name: plan
