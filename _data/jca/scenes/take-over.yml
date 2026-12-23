@@ -18,7 +18,7 @@ right:
       kind: page
       state: agent
       title: Book a room
-      agent: Assistant is typing
+      agent: AI is typing
       person: You are typing
       done: Booked
       fields:
@@ -28,7 +28,7 @@ right:
       buttons:
         - {id: book, label: Book, main: true}
 main:
-  - {id: question, kind: message, text: Book a room for Saturday}
+  - {id: question, kind: message, text: "Room for 8, Saturday"}
   - id: hand
     kind: card
     state: hidden

@@ -24,7 +24,7 @@ compact:
     points: {mode-button: [244, 449], mode-plan: [255, 391]}
   ask:
     focus: [0, 396, 320, 84]
-    points: {composer-send: [289, 448]}
+    points: {composer-send: [285, 448]}
   plan:
     focus: [0, 33, 320, 278]
     points: {}
@@ -43,7 +43,7 @@ phone:
     points: {mode-button: [244, 599], mode-plan: [255, 541]}
   ask:
     focus: [0, 546, 320, 94]
-    points: {composer-send: [289, 598]}
+    points: {composer-send: [285, 598]}
   plan:
     focus: [0, 63, 320, 278]
     points: {}
