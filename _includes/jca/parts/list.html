@@ -1,0 +1,6 @@
+{%- comment -%}할 일. progress의 숫자가 끝난 개수이고, 그다음 일이 진행 중이다.{%- endcomment -%}
+{%- assign _did = _num | plus: 0 -%}
+<div class="jca-part jca-tasks"{{ _at }}>
+<div class="jca-tasks-title"><b>{{ _p.title | escape }}</b><i></i><span><span data-jca-number>{{ _did }}</span>/{{ _p.items | size }}</span></div>
+{%- for _it in _p.items %}<div class="jca-item jca-task{% if forloop.index0 < _did %} jca-did{% elsif forloop.index0 == _did %} jca-doing{% endif %}">{% include jca/icon.html name="circle" %}{% include jca/icon.html name="loader-circle" %}{% include jca/icon.html name="check" %}<span>{{ _it | escape }}</span></div>{% endfor -%}
+</div>

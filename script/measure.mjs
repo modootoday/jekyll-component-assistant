@@ -8,7 +8,7 @@ const PAD = 24, CURSOR = [-3, -3, 18, 18]; // 상자 둘레의 여백, 끝점에
 
 const LAYOUTS = ["wide", "compact", "phone"];
 
-/** 배치와 단계마다 마지막 프레임에서 부품의 상자를 잰다. 좌표를 모르는 상태에서도 그릴 수 있게 임시 값을 넣는다. */
+/** 배치와 단계마다 비출 부품은 마지막 프레임에서, 커서가 갈 자리는 도착하는 프레임에서 잰다. 좌표를 모르는 상태에서도 그릴 수 있게 임시 값을 넣는다. */
 export const measure = (page, scene) => page.evaluate(`(async () => {
   const { getPlayer } = await import("/assets/jca/jca.js");
   const p = getPlayer(document.querySelector('figure[data-jca-scene="${scene}"]'));
@@ -22,16 +22,23 @@ export const measure = (page, scene) => page.evaluate(`(async () => {
   for (const layout of ${JSON.stringify(LAYOUTS)}) {
     p.figure.dataset.jcaLayout = layout;
     const [width, height] = p.scene.layouts[layout];
-    let at = [Math.round(p.scene.cursor[0] * width), Math.round(p.scene.cursor[1] * height)];
+    const at = { person: [Math.round(p.scene.cursor[0] * width), Math.round(p.scene.cursor[1] * height)], agent: [width / 2, height / 2] };
     out[layout] = {};
     for (const [i, seq] of sequences.entries()) {
-      p.render(p.ranges[i].last);
-      const c = camera.getBoundingClientRect(), k = width / c.width;
       const box = (id) => {
+        const c = camera.getBoundingClientRect(), k = width / c.width;
         const r = items.get(id)?.getBoundingClientRect();
         if (!r?.width) throw new Error(layout + " " + seq.name + ": 부품 " + id + "가 보이지 않습니다");
         return [(r.left - c.left) * k, (r.top - c.top) * k, (r.right - c.left) * k, (r.bottom - c.top) * k];
       };
+      // 커서는 도착하는 순간의 자리로 간다. 누른 뒤에 부품이 생겨 화면이 밀려도 누를 때는 맞는다
+      const step = (out[layout][seq.name] = { parts: {}, hits: {}, points: {} });
+      for (const a of seq.actions ?? []) if (a.action === "move") {
+        p.render(p.ranges[i].first + a.fromFrame + a.durationInFrames);
+        const b = (step.hits[a.target] = box(a.target)), [fx, fy] = a.at ?? [0.5, 0.5];
+        at[a.by ?? "person"] = step.points[a.target] = [Math.round(b[0] + (b[2] - b[0]) * fx), Math.round(b[1] + (b[3] - b[1]) * fy)];
+      }
+      p.render(p.ranges[i].last);
       // 잡아 둔 줄 수보다 글이 길면 알린다
       for (const el of camera.querySelectorAll("[data-jca-lines]")) {
         const r = document.createRange(), css = getComputedStyle(el); r.selectNodeContents(el);
@@ -39,14 +46,14 @@ export const measure = (page, scene) => page.evaluate(`(async () => {
         const n = Math.max(1, Math.round(need / line)), have = +css.getPropertyValue(layout === "wide" ? "--wl" : "--cl");
         if (need && n > have) lines.add(layout + ": “" + el.textContent.trim().slice(0, 20) + "” " + n + "줄이 필요한데 lines는 " + have);
       }
-      const step = (out[layout][seq.name] = { parts: {}, points: {} });
-      for (const a of seq.actions ?? []) if (a.action === "move") {
-        const b = (step.parts[a.target] = box(a.target)), [fx, fy] = a.at ?? [0.5, 0.5];
-        at = step.points[a.target] = [Math.round(b[0] + (b[2] - b[0]) * fx), Math.round(b[1] + (b[3] - b[1]) * fy)];
-      }
       if (!seq.focus) continue;
       const boxes = seq.focus.map((id) => (step.parts[id] = box(id)));
-      if (!items.get("pointer").hasAttribute("data-jca-away")) boxes.push(${JSON.stringify(CURSOR)}.map((d, j) => at[j % 2] + d));
+      if (!items.get("pointer").hasAttribute("data-jca-away")) boxes.push(${JSON.stringify(CURSOR)}.map((d, j) => at.person[j % 2] + d));
+      if (!items.get("agent").hasAttribute("data-jca-away")) {
+        // 이름표까지 들어오게 한다
+        const k = width / camera.getBoundingClientRect().width, o = items.get("agent").getBoundingClientRect(), t = items.get("agent").querySelector(".jca-tag").getBoundingClientRect();
+        boxes.push([at.agent[0] - 3, at.agent[1] - 3, at.agent[0] + (t.right - o.left) * k, at.agent[1] + (t.bottom - o.top) * k]);
+      }
       const min = (j) => Math.max(0, Math.floor(Math.min(...boxes.map((b) => b[j])) - ${PAD}));
       const max = (j, size) => Math.min(size, Math.ceil(Math.max(...boxes.map((b) => b[j])) + ${PAD}));
       const [x, y] = [min(0), min(1)];

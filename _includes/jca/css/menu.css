@@ -1,0 +1,14 @@
+/* 입력창 위에 열리는 메뉴와 입력창의 고른 값 */
+.jca-menu { position: absolute; z-index: 1; right: calc(14 * var(--u)); bottom: calc(68 * var(--u)); width: calc(292 * var(--u)); padding: calc(6 * var(--u)); border: 1px solid var(--jca-line); border-radius: calc(16 * var(--u)); background: var(--jca-panel); box-shadow: 0 calc(6 * var(--u)) calc(20 * var(--u)) rgba(0,0,0,.14); opacity: var(--in); transform: translateY(calc((1 - var(--in)) * 8 * var(--u))); }
+.jca:not([data-jca-layout="wide"]) .jca-menu { left: calc(14 * var(--u)); width: auto; }
+.jca-menu-title { padding: calc(5 * var(--u)) calc(10 * var(--u)); color: var(--jca-sub); font-size: calc(13 * var(--u)); }
+.jca-choice { display: flex; align-items: center; gap: calc(10 * var(--u)); height: calc(48 * var(--u)); padding: 0 calc(10 * var(--u)); border-radius: calc(11 * var(--u)); white-space: nowrap; }
+.jca-choice[data-jca-chosen] { background: var(--jca-soft); }
+.jca-choice > span { display: grid; line-height: 1.35; }
+.jca-choice b { font-size: calc(14 * var(--u)); }
+.jca-choice small { color: var(--jca-sub); font-size: calc(13 * var(--u)); }
+.jca-stage .jca-choice .jca-icon-check { color: var(--jca-accent); }
+.jca-stage :is(.jca-choice .jca-icon-check, .jca-mode > span) { display: none; }
+.jca-stage :is(.jca-choice[data-jca-chosen] .jca-icon-check, .jca-mode > span[data-jca-chosen]) { display: block; }
+.jca-mode { display: flex; align-items: center; gap: calc(3 * var(--u)); height: calc(30 * var(--u)); margin-inline-end: calc(4 * var(--u)); padding: 0 calc(6 * var(--u)); font-size: calc(13 * var(--u)); font-weight: 600; }
+.jca-stage .jca-mode .jca-icon { width: calc(14 * var(--u)); height: calc(14 * var(--u)); }

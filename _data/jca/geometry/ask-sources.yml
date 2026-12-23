@@ -11,7 +11,7 @@ wide:
     points: {}
   sources:
     focus: [11, 131, 458, 182]
-    points: {sources-button: [141, 177]}
+    points: {sources-button: [141, 278]}
 compact:
   ask:
     focus: [0, 396, 320, 84]
@@ -24,7 +24,7 @@ compact:
     points: {}
   sources:
     focus: [0, 251, 320, 182]
-    points: {sources-button: [121, 297]}
+    points: {sources-button: [121, 313]}
 phone:
   ask:
     focus: [0, 546, 320, 94]

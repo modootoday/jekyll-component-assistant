@@ -8,7 +8,7 @@ AI 서비스가 어떻게 작동하는지 강의자료, 문서, 영상에서 설
 
 ChatGPT, Codex, Gemini, Antigravity, Grok 같은 서비스의 생김새를 베끼지 않습니다. 그 서비스들이 하는 일을 설명할 수 있는 부품을 갖춥니다. 각 AI 서비스 회사와 관계없으며, 회사의 로고, 전용 글꼴, 공식 아이콘, 서비스 코드나 CSS를 넣지 않습니다. 아이콘은 [Lucide](https://lucide.dev)를 씁니다.
 
-지금은 장면이 두 개 있습니다. `ask-sources`(묻고, 생각하고, 출처와 함께 답하기)와 `new-project`입니다. 나머지 부품은 [개발 계획](.spec/plan/20261223001010-build-the-ui-kit-in-seven-pull-request-series.plan.md)에 따라 더합니다. 아직 릴리스하지 않았으며, 장면 형식은 예고 없이 바뀔 수 있습니다.
+지금은 장면이 네 개 있습니다. `ask-sources`(묻고, 생각하고, 출처와 함께 답하기), `plan-approve`(계획을 승인하고 맡기기), `phone-approve`(휴대폰에서 허락하거나 거절하기), `new-project`입니다. 나머지 부품은 [개발 계획](.spec/plan/20261223001010-build-the-ui-kit-in-seven-pull-request-series.plan.md)에 따라 더합니다. 아직 릴리스하지 않았으며, 장면 형식은 예고 없이 바뀔 수 있습니다.
 
 ## 쓰기
 
@@ -59,7 +59,7 @@ fps: 30
 still: answer               # 자바스크립트가 없거나 인쇄할 때 보일 단계
 canvas: portrait            # 페이지에서 고르지 않을 때의 화면 모양
 cursor: [0.7, 0.55]         # 커서의 첫 위치. 화면에 대한 비율
-main:                       # 부품. side에는 메뉴, over에는 창을 둡니다
+main:                       # 부품. side에는 메뉴, right에는 만드는 것, over에는 창을 둡니다
   - {id: question, kind: message, state: hidden, text: 화분 흙이 잘 안 마르는 이유는?}
   - {id: composer, kind: composer, placeholder: 무엇이든 물어보세요}
 sequences:                  # 단계. 앞 단계가 끝나면 다음 단계가 시작합니다
@@ -77,8 +77,12 @@ sequences:                  # 단계. 앞 단계가 끝나면 다음 단계가 �
 | `activity`(생각, 검색, 도구 사용) | `live`, `folded`, `open`, `hidden` |
 | `sources`(출처) | `folded`, `open`, `hidden` |
 | `composer`(입력창) | `idle`, `ready`(입력하는 중), `working` |
-| `dialog`(창), `side`(메뉴) | `closed`, `open` |
-| `pointer`(커서) | `shown`, `hidden` |
+| `menu`(입력창이 여는 메뉴) | `closed`, `open`. 고른 것은 `<id>-choice`로 바꿉니다 |
+| `card`(계획, 권한 요청) | `waiting`, `allowed`, `denied`, `hidden` |
+| `list`(할 일) | `shown`, `hidden`. 숫자가 끝난 개수입니다 |
+| `dialog`(창), `side`(메뉴), `right`(오른쪽 영역) | `closed`, `open` |
+| `pointer`(사람의 커서) | `shown`, `hidden` |
+| `agent`(어시스턴트의 커서) | `hidden`, `shown` |
 
 부품 안의 자리는 `composer-send`처럼 부품의 id 뒤에 이름을 붙입니다. 줄이 바뀔 수 있는 글에는 줄 수를 `lines: [1, 2]`(넓은 배치, 좁은 배치)처럼 적습니다. 모자라면 `measure.mjs`가 알려 줍니다.
 
@@ -88,12 +92,12 @@ sequences:                  # 단계. 앞 단계가 끝나면 다음 단계가 �
 
 | 동작 | 화면 |
 |---|---|
-| `move` | 커서가 `target`으로 갑니다. `at: [0.6, 0.7]`로 부품 안의 자리를 정하며, 기본값은 가운데입니다 |
+| `move` | 커서가 `target`으로 갑니다. `at: [0.6, 0.7]`로 부품 안의 자리를 정하며, 기본값은 가운데입니다. `by: agent`를 적으면 어시스턴트의 커서가 움직입니다 |
 | `mark` | `target`에 테두리를 두릅니다. 그 단계 안에서만 보입니다 |
 | `press` | 누른 자리에 원이 퍼집니다 |
 | `set` | `target`을 그 부품의 다른 상태(`state`)로 바꿉니다 |
 | `stream` | `target`의 내용이 흘러나옵니다. 답은 낱말마다, 활동은 줄마다 나옵니다 |
-| `progress` | `target`에서 `{n}`으로 적은 숫자가 `to`까지 바뀝니다 |
+| `progress` | `target`의 숫자가 `to`까지 바뀝니다. 글에 적은 `{n}`이나 할 일에서 끝난 개수입니다 |
 | `type` | `text`를 입력합니다. 한글은 자모 순서로 쌓입니다 |
 
 `state.js`의 `stateAt(scene, frame)`이 프레임 번호만으로 화면 상태를 계산합니다. 시계나 이전 프레임을 읽지 않으므로 같은 프레임은 늘 같은 화면입니다. Web Animations API는 쓰지 않았습니다. 글자 입력과 창 열림은 결국 따로 계산해야 해서 방식이 둘로 나뉘기 때문입니다.

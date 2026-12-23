@@ -13,12 +13,12 @@ export class Screen {
     this.camera = figure.querySelector(".jca-camera");
     this.items = new Map(all("[data-jca-id]", "jcaId"));
     this.values = all("[data-jca-value]", "jcaValue");
+    this.choices = all("[data-jca-choice]", "jcaChoice");
     this.streams = all("[data-jca-stream]", "jcaStream").map(([id, el]) => [id, units(el)]);
   }
 
   paint(s) {
-    const cursor = this.items.get("pointer");
-    for (const name of ["x", "y", "press"]) cursor.style.setProperty(`--${name}`, s[name]);
+    for (const [id, at] of [["pointer", s], ["agent", s.agent]]) for (const name of ["x", "y", "press"]) this.items.get(id).style.setProperty(`--${name}`, at[name]);
     this.camera.style.setProperty("--wave", s.wave);
     ["--fx", "--fy", "--fw", "--fh"].forEach((name, i) => this.camera.style.setProperty(name, s.focus[i]));
     for (const [id, el] of this.items) {
@@ -31,11 +31,13 @@ export class Screen {
       el.style.setProperty("--in", part.in);
       el.style.setProperty("--fold", part.fold);
       for (const n of el.querySelectorAll("[data-jca-number]")) n.textContent = s.number[id] ?? 0;
+      el.querySelectorAll(".jca-task").forEach((t, i) => { t.classList.toggle("jca-did", i < (s.number[id] ?? 0)); t.classList.toggle("jca-doing", i === (s.number[id] ?? 0)); });
     }
     for (const [id, el] of this.values) {
       el.textContent = s.typed[id] ?? "";
       el.closest(".jca-part").toggleAttribute("data-jca-filled", el.textContent !== "");
     }
+    for (const [id, el] of this.choices) el.toggleAttribute("data-jca-chosen", s.parts[`${id}-choice`]?.state === el.dataset.jcaOption);
     for (const [id, list] of this.streams) {
       const n = Math.floor((s.shown[id] ?? 1) * list.length + 1e-9);
       list.forEach((el, i) => { el.classList.toggle("jca-off", i >= n); if (el.matches(".jca-item")) el.classList.toggle("jca-now", i === n - 1); });

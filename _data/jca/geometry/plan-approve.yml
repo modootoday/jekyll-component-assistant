@@ -1,0 +1,49 @@
+# Written by script/measure.mjs. Do not edit.
+wide:
+  mode:
+    focus: [129, 210, 382, 230]
+    points: {mode-button: [426, 409], mode-plan: [435, 351]}
+  ask:
+    focus: [129, 356, 382, 84]
+    points: {composer-send: [465, 408]}
+  plan:
+    focus: [131, 33, 377, 278]
+    points: {}
+  approve:
+    focus: [131, 211, 377, 182]
+    points: {plan-go: [449, 264]}
+  result:
+    focus: [352, 35, 288, 217]
+    points: {doc: [513, 189]}
+compact:
+  mode:
+    focus: [0, 250, 320, 230]
+    points: {mode-button: [246, 449], mode-plan: [255, 391]}
+  ask:
+    focus: [0, 396, 320, 84]
+    points: {composer-send: [285, 448]}
+  plan:
+    focus: [0, 33, 320, 278]
+    points: {}
+  approve:
+    focus: [0, 251, 320, 182]
+    points: {plan-go: [269, 264]}
+  result:
+    focus: [0, 35, 320, 217]
+    points: {doc: [174, 189]}
+phone:
+  mode:
+    focus: [0, 400, 320, 240]
+    points: {mode-button: [246, 599], mode-plan: [255, 541]}
+  ask:
+    focus: [0, 546, 320, 94]
+    points: {composer-send: [285, 598]}
+  plan:
+    focus: [0, 63, 320, 278]
+    points: {}
+  approve:
+    focus: [0, 304, 320, 182]
+    points: {plan-go: [269, 294]}
+  result:
+    focus: [0, 65, 320, 217]
+    points: {doc: [174, 219]}

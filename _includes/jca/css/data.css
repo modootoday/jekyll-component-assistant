@@ -1,4 +1,4 @@
-/* 캔버스마다 모양(--cw, --ch), 비워 둘 너비, 확대 한도. 장면과 배치마다 화면 크기, 단계마다 마지막 프레임의 커서(--x, --y)와 카메라가 비출 상자(--fx, --fy, --fw, --fh). */
+/* 캔버스마다 모양(--cw, --ch), 비워 둘 너비, 확대 한도. 장면과 배치마다 화면 크기, 단계마다 마지막 프레임의 커서(--x, --y), 어시스턴트의 커서(--ax, --ay)와 카메라가 비출 상자(--fx, --fy, --fw, --fh). */
 /* Jekyll이 데이터로 채운다. state.js의 stateAt과 같은 규칙이다. focus가 없는 단계는 화면 전체를 비춘다. */
 {%- for _c in site.data.jca.canvases %}{% assign _v = _c[1] %}
 .jca[data-jca-canvas="{{ _c[0] }}"] { --cw: {{ _v.width }}; --ch: {{ _v.height }}; --st: {{ _v.safe[0] }}; --sr: {{ _v.safe[1] }}; --sb: {{ _v.safe[2] }}; --sl: {{ _v.safe[3] }}; --zoom: {{ _v.zoom }}; }
@@ -8,14 +8,14 @@
 {%- assign _name = _s[0] -%}{%- assign _sc = _s[1] -%}{%- assign _all = site.data.jca.geometry[_name] -%}
 {%- for _l in _layouts -%}
 {%- assign _geo = _all[_l] -%}{%- assign _w = site.data.jca.layouts[_l][0] | default: _sc.width -%}{%- assign _h = site.data.jca.layouts[_l][1] | default: _sc.height -%}
-{%- assign _x = _sc.cursor[0] | times: _w | round -%}{%- assign _y = _sc.cursor[1] | times: _h | round %}
+{%- assign _x = _sc.cursor[0] | times: _w | round -%}{%- assign _y = _sc.cursor[1] | times: _h | round -%}{%- assign _ax = _w | divided_by: 2 -%}{%- assign _ay = _h | divided_by: 2 %}
 .jca[data-jca-scene="{{ _name }}"][data-jca-layout="{{ _l }}"] { --w: {{ _w }}; --h: {{ _h }}; }
 {%- for _q in _sc.sequences -%}
   {%- assign _g = _geo[_q.name] -%}{%- assign _f = _g.focus -%}
   {%- for _a in _q.actions -%}
-    {%- if _a.action == "move" -%}{%- assign _p = _g.points[_a.target] -%}{%- assign _x = _p[0] -%}{%- assign _y = _p[1] -%}{%- endif -%}
+    {%- if _a.action == "move" -%}{%- assign _p = _g.points[_a.target] -%}{%- if _a.by == "agent" -%}{%- assign _ax = _p[0] -%}{%- assign _ay = _p[1] -%}{%- else -%}{%- assign _x = _p[0] -%}{%- assign _y = _p[1] -%}{%- endif -%}{%- endif -%}
   {%- endfor %}
-.jca[data-jca-scene="{{ _name }}"][data-jca-layout="{{ _l }}"][data-jca-still="{{ _q.name }}"] { --x: {{ _x }}; --y: {{ _y }}; --fx: {{ _f[0] | default: 0 }}; --fy: {{ _f[1] | default: 0 }}; --fw: {{ _f[2] | default: _w }}; --fh: {{ _f[3] | default: _h }}; }
+.jca[data-jca-scene="{{ _name }}"][data-jca-layout="{{ _l }}"][data-jca-still="{{ _q.name }}"] { --x: {{ _x }}; --y: {{ _y }}; --ax: {{ _ax }}; --ay: {{ _ay }}; --fx: {{ _f[0] | default: 0 }}; --fy: {{ _f[1] | default: 0 }}; --fw: {{ _f[2] | default: _w }}; --fh: {{ _f[3] | default: _h }}; }
 {%- endfor -%}
 {%- endfor -%}
 {%- endfor %}

@@ -21,7 +21,7 @@ export function readPng(file) {
       data[to + i] = raw[from + i] + guess;
     }
   }
-  return { width, height, at: (x, y) => { const i = Math.floor(y) * row + Math.floor(x) * n; return [data[i], data[i + 1], data[i + 2]]; } };
+  return { width, height, key: (x, y) => { const i = y * row + x * n; return (data[i] << 16) | (data[i + 1] << 8) | data[i + 2]; }, at: (x, y) => { const i = Math.floor(y) * row + Math.floor(x) * n; return [data[i], data[i + 1], data[i + 2]]; } };
 }
 
 const light = ([r, g, b]) => { const [x, y, z] = [r, g, b].map((v) => (v /= 255) <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4); return 0.2126 * x + 0.7152 * y + 0.0722 * z; };
@@ -31,7 +31,7 @@ export const contrast = (p, q) => { const [a, b] = [light(p), light(q)].sort((m,
 export function contrastIn(png, [left, top, right, bottom], scale) {
   const count = new Map();
   const [x0, y0, x1, y1] = [Math.max(0, Math.ceil(left * scale)), Math.max(0, Math.ceil(top * scale)), Math.min(png.width, Math.floor(right * scale)), Math.min(png.height, Math.floor(bottom * scale))];
-  for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) { const k = png.at(x, y).join(); count.set(k, (count.get(k) ?? 0) + 1); }
-  const colors = [...count].sort((p, q) => q[1] - p[1]).map(([k]) => k.split(",").map(Number));
+  for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) { const k = png.key(x, y); count.set(k, (count.get(k) ?? 0) + 1); }
+  const colors = [...count].sort((p, q) => q[1] - p[1]).map(([k]) => [k >> 16, (k >> 8) & 255, k & 255]);
   return colors.length ? Math.max(...colors.map((c) => contrast(colors[0], c))) : 0;
 }

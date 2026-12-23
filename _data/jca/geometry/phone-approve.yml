@@ -1,0 +1,49 @@
+# Written by script/measure.mjs. Do not edit.
+wide:
+  request:
+    focus: [11, 33, 458, 218]
+    points: {}
+  allow:
+    focus: [11, 85, 458, 166]
+    points: {read-once: [411, 200]}
+  ask-again:
+    focus: [11, 147, 458, 166]
+    points: {}
+  deny:
+    focus: [11, 147, 458, 166]
+    points: {remove-deny: [223, 265]}
+  finish:
+    focus: [11, 112, 458, 201]
+    points: {}
+compact:
+  request:
+    focus: [0, 33, 320, 239]
+    points: {}
+  allow:
+    focus: [0, 85, 320, 187]
+    points: {read-once: [271, 221]}
+  ask-again:
+    focus: [0, 235, 320, 166]
+    points: {}
+  deny:
+    focus: [0, 235, 320, 166]
+    points: {remove-deny: [83, 353]}
+  finish:
+    focus: [0, 209, 320, 224]
+    points: {}
+phone:
+  request:
+    focus: [0, 63, 320, 239]
+    points: {}
+  allow:
+    focus: [0, 115, 320, 187]
+    points: {read-once: [271, 251]}
+  ask-again:
+    focus: [0, 265, 320, 166]
+    points: {}
+  deny:
+    focus: [0, 265, 320, 166]
+    points: {remove-deny: [83, 383]}
+  finish:
+    focus: [0, 265, 320, 223]
+    points: {}

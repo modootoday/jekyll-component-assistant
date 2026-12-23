@@ -6,7 +6,7 @@ A Jekyll kit with one assistant interface of its own, drawn in code, for explain
 
 It does not copy the look of ChatGPT, Codex, Gemini, Antigravity, Grok or any other service. It has parts that can explain what they do. The kit is not affiliated with any AI service company and contains no company logos, brand fonts, official icons, service code or CSS. Icons come from [Lucide](https://lucide.dev).
 
-It currently has two scenes: `ask-sources` (ask, think, answer with sources) and `new-project`. More parts follow the [build plan](.spec/plan/20261223001010-build-the-ui-kit-in-seven-pull-request-series.plan.md). Nothing is released yet, and the scene format may change without an upgrade path.
+It currently has four scenes: `ask-sources` (ask, think, answer with sources), `plan-approve` (approve a plan, then watch the work), `phone-approve` (allow or refuse on a phone) and `new-project`. More parts follow the [build plan](.spec/plan/20261223001010-build-the-ui-kit-in-seven-pull-request-series.plan.md). Nothing is released yet, and the scene format may change without an upgrade path.
 
 ## Use
 
@@ -57,7 +57,7 @@ fps: 30
 still: answer               # the step shown without JavaScript and in print
 canvas: portrait            # the shape when the page does not name one
 cursor: [0.7, 0.55]         # where the cursor starts, as a share of the screen
-main:                       # parts; `side` holds the menu and `over` the dialogs
+main:                       # parts; `side` holds the menu, `right` what is made, `over` the dialogs
   - {id: question, kind: message, state: hidden, text: 화분 흙이 잘 안 마르는 이유는?}
   - {id: composer, kind: composer, placeholder: 무엇이든 물어보세요}
 sequences:                  # steps; each starts when the one before ends
@@ -75,8 +75,12 @@ sequences:                  # steps; each starts when the one before ends
 | `activity` (thinking, searching, tools) | `live`, `folded`, `open`, `hidden` |
 | `sources` | `folded`, `open`, `hidden` |
 | `composer` | `idle`, `ready` (typing), `working` |
-| `dialog`, `side` (the menu) | `closed`, `open` |
-| `pointer` (the cursor) | `shown`, `hidden` |
+| `menu` (opened by the composer) | `closed`, `open`; its choice is set as `<id>-choice` |
+| `card` (a plan, a permission) | `waiting`, `allowed`, `denied`, `hidden` |
+| `list` (tasks) | `shown`, `hidden`; its number is how many are done |
+| `dialog`, `side` (the menu), `right` (a second region) | `closed`, `open` |
+| `pointer` (the person's cursor) | `shown`, `hidden` |
+| `agent` (the assistant's cursor) | `hidden`, `shown` |
 
 A place inside a part has the id of the part and a name, such as `composer-send`. Text that can wrap says how many `lines` it takes, as one number or as wide and narrow: `lines: [1, 2]`. `measure.mjs` names the text that needs more.
 
@@ -86,12 +90,12 @@ The camera fits the parts in `focus`, and the cursor, into the safe area of whic
 
 | Action | On screen |
 |---|---|
-| `move` | the cursor goes to `target`; `at: [0.6, 0.7]` picks a place in it, the centre when left out |
+| `move` | the cursor goes to `target`; `at: [0.6, 0.7]` picks a place in it, the centre when left out; `by: agent` moves the assistant's cursor |
 | `mark` | draws an outline around `target`, during that step only |
 | `press` | a circle spreads from the pressed point |
 | `set` | changes `target` to one of its states |
 | `stream` | the content of `target` appears: an answer word by word, an activity row by row |
-| `progress` | the number in `target`, written `{n}`, runs to `to` |
+| `progress` | the number in `target` runs to `to`: `{n}` in a text, or the tasks done in a list |
 | `type` | types `text`; Korean syllables build up letter by letter |
 
 `stateAt(scene, frame)` in `state.js` computes the screen from the frame number alone. It reads no clock and no earlier frame, so the same frame is always the same screen. The Web Animations API is not used: typing and opening dialogs would need their own calculation anyway, which would leave two methods side by side.

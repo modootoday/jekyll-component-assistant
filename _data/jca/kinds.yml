@@ -7,6 +7,11 @@ answer: [shown, hidden]
 activity: [live, folded, open, hidden]
 sources: [folded, open, hidden]
 composer: [idle, ready, working]
+card: [waiting, allowed, denied, hidden]
+list: [shown, hidden]
+menu: [closed, open]        # 고른 것은 메뉴의 id에 -choice를 붙인 이름으로 바꾼다
 dialog: [closed, open]
 side: [closed, open]        # 왼쪽 메뉴. 넓은 배치에서는 늘 보인다
-pointer: [shown, hidden]    # 커서
+right: [closed, open]       # 오른쪽 영역. 좁은 배치에서는 화면을 덮는다
+pointer: [shown, hidden]    # 사람의 커서
+agent: [hidden, shown]      # 어시스턴트의 커서. move에 by: agent를 적어 움직인다

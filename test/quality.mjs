@@ -18,27 +18,32 @@ const inspect = (i, css) => `(() => {
   sheet("");
   const box = (e) => { const r = e.getBoundingClientRect(); return [r.left, r.top, r.right, r.bottom]; };
   const scene = JSON.parse(f.querySelector("[data-jca-data]").textContent), at = scene.sequences.findIndex((s) => s.name === f.dataset.jcaStill), seq = scene.sequences[at];
-  const own = scene.sequences.slice(0, at + 1).flatMap((s) => s.actions ?? []).filter((a) => a.action === "move").at(-1)?.target;
-  const ids = new Set([...(seq.focus ?? []), ...(seq.actions ?? []).filter((a) => a.action !== "set").map((a) => a.target)]);
+  const own = (by) => scene.sequences.slice(0, at + 1).flatMap((s) => s.actions ?? []).filter((a) => a.action === "move" && (a.by ?? "person") === by).at(-1)?.target;
+  const ids = new Set([...(seq.focus ?? []), ...(seq.actions ?? []).filter((a) => a.action !== "set" && a.action !== "progress").map((a) => a.target)]);
   // 숨긴 단추, 투명하게 접힌 줄은 자리가 남아 있어도 보이지 않는다
   const seen = (e) => e.checkVisibility({ visibilityProperty: true, opacityProperty: true }) && e.getBoundingClientRect().width > 0;
+  // 묶기만 하는 옅은 선(--jca-line)은 재지 않는다
+  const probe = f.appendChild(document.createElement("i")); probe.className = "probe";
+  __quality.insertRule(".jca > .probe { color: var(--jca-line) }"); const hairline = getComputedStyle(probe).color; probe.remove();
   const c = box(cam), k = (c[2] - c[0]) / n("w"), texts = [], shapes = [], lines = [];
   for (const id of ids) {
     const part = f.querySelector('[data-jca-id="' + id + '"]');
     for (let t, w = document.createTreeWalker(part, NodeFilter.SHOW_TEXT); (t = w.nextNode()); ) {
       const r = document.createRange(); r.selectNodeContents(t);
-      if (t.data.trim() && seen(t.parentElement)) texts.push({ id, text: t.data.trim(), size: parseFloat(getComputedStyle(t.parentElement).fontSize) * k, boxes: [...r.getClientRects()].map((q) => [q.left, q.top, q.right, q.bottom]), own: id === own && !t.parentElement.matches("[data-jca-value]") });
+      if (t.data.trim() && seen(t.parentElement)) texts.push({ id, text: t.data.trim(), size: parseFloat(getComputedStyle(t.parentElement).fontSize) * k, boxes: [...r.getClientRects()].map((q) => [q.left, q.top, q.right, q.bottom]), own: t.parentElement.matches("[data-jca-value]") ? [] : ["person", "agent"].filter((by) => own(by) === id) });
     }
     part.querySelectorAll("svg").forEach((e) => { if (seen(e)) shapes.push({ id, box: box(e) }); });
     // 테두리: 왼쪽 변 가운데의 선 위, 바로 바깥, 바로 안쪽
     const s = getComputedStyle(part), b = box(part), y = (b[1] + b[3]) / 2, edge = parseFloat(s.borderLeftWidth) * k, ring = part.hasAttribute("data-jca-mark") ? 2.5 * k : 0;
-    if (ring || edge) { const x = ring ? b[0] - ring / 2 : b[0] + edge / 2, d = Math.max(ring, edge) + 1; lines.push({ id, on: [x, y], near: [[x - d, y], [x + d, y]] }); }
+    if (ring || (edge && s.borderLeftColor !== hairline)) { const x = ring ? b[0] - ring / 2 : b[0] + edge / 2, d = Math.max(ring, edge) + 1; lines.push({ id, on: [x, y], near: [[x - d, y], [x + d, y]] }); }
   }
   // 휴대폰에서는 화살표가 없고 손끝 자리의 점이 보인다
   const arrow = f.querySelector(".jca-cursor path"), dot = box(arrow.closest(".jca-cursor")), r = 11 * k;
-  const pointer = arrow.closest("[data-jca-away]") ? [0, 0, 0, 0] : arrow.getBoundingClientRect().width ? box(arrow) : [dot[0] - r, dot[1] - r, dot[0] + r, dot[1] + r];
+  const agent = f.querySelector(".jca-agent"), pointers = [];
+  if (!arrow.closest("[data-jca-away]")) pointers.push({ by: "person", box: arrow.getBoundingClientRect().width ? box(arrow) : [dot[0] - r, dot[1] - r, dot[0] + r, dot[1] + r] });
+  if (!agent.hasAttribute("data-jca-away")) for (const e of agent.querySelectorAll("path, .jca-tag")) pointers.push({ by: "agent", box: box(e) });
   const [sx, sy, sr, sb] = [n("sl"), n("st"), n("cw") - n("sr"), n("ch") - n("sb")], fx = c[0] + n("fx") * k, fy = c[1] + n("fy") * k;
-  const out = { name: [f.dataset.jcaScene, f.dataset.jcaCanvas, f.dataset.jcaLayout, seq.name].join(" "), canvas: f.dataset.jcaCanvas, shot: { x: 0, y: 0, width: frame.offsetWidth, height: frame.offsetHeight }, view: [0, 0, n("cw"), n("ch")], cam: c, safe: [sx, sy, sr, sb], focus: [fx, fy, fx + n("fw") * k, fy + n("fh") * k], texts, shapes, lines, pointer };
+  const out = { name: [f.dataset.jcaScene, f.dataset.jcaCanvas, f.dataset.jcaLayout, seq.name].join(" "), canvas: f.dataset.jcaCanvas, shot: { x: 0, y: 0, width: frame.offsetWidth, height: frame.offsetHeight }, view: [0, 0, n("cw"), n("ch")], cam: c, safe: [sx, sy, sr, sb], focus: [fx, fy, fx + n("fw") * k, fy + n("fh") * k], texts, shapes, lines, pointers };
   sheet(" .jca-cursor { display: none }");
   return out;
 })()`;
@@ -55,7 +60,7 @@ function judge(q, png) {
   if (Math.max(w, h) < FILL) add("초점", `안전 영역의 ${Math.round(Math.max(w, h) * 100)}%만 채움`);
   for (const t of q.texts) {
     if (t.size < text - 0.05) add("글자", `“${t.text}” ${t.size.toFixed(1)}, 최소 ${text}`);
-    if (!t.own && t.boxes.some((b) => meet(b, q.pointer))) add("가림", `커서가 “${t.text}”를 가림`);
+    if (q.pointers.some((p) => !t.own.includes(p.by) && t.boxes.some((b) => meet(b, p.box)))) add("가림", `커서가 “${t.text}”를 가림`);
     if (!t.boxes.every((b) => inside(b, q.view) && inside(b, q.cam))) add("잘림", `“${t.text}”가 화면 끝에서 잘림`);
     const c = Math.min(...t.boxes.map((b) => contrastIn(png, b, SCALE)));
     if (c < TEXT) add("대비", `“${t.text}” ${c.toFixed(2)}, 최소 ${TEXT}`);
