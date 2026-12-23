@@ -35,7 +35,7 @@ A public site at `https://modootoday.github.io/jekyll-component-assistant/` wher
 | `/` | In the order of the theme's home page: a playable scene in the hero; why; one scene in three shapes; quick start; the film; the path through the docs; start now |
 | `/guides/install/` | Copy three folders, link two files, write one line |
 | `/guides/scenes/` | Write a scene from nothing, one step at a time |
-| `/guides/services/` | Explain a real service: `explains`, `as_of`, the notice, the owners' rules; shows `talk` |
+| `/guides/services/` | Explain a real service: `explains`, `as_of`, the notice, the owners' rules; shows a scene of the site's own that names a service |
 | `/guides/export/` | MP4, images, captions, sizes |
 | `/components/` | Every kind of part as source and result, with its states |
 | `/components/kitchen-sink/` | Every part and state on one page |

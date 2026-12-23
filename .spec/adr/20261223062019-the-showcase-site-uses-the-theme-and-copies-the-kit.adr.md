@@ -52,7 +52,7 @@ The hero's include is named `showcase`, and the hero names no `script:`. The the
 
 **Scene titles are names.** A title stands in the sidebar, on a card and on a film's title card, so it has at most 20 characters, such as "Approve a plan". The scene's description says the rest. `test/project/scenes.test.mjs` checks this.
 
-**Two purposes.** The home page and the film promote the kit, so they hold no scene that `explains` a service (adr:jca/20261223001000), and a test refuses one. The scene list and the guide explain, and there such a scene keeps its notice. The site uses no service's name in a title, a share image or a heading that promotes.
+**Two purposes.** The home page and the film promote the kit, so they hold no scene that `explains` a service (adr:jca/20261223001000), and a test refuses one. The scene list holds the kit's own scenes, which name no service. The guide on real services shows one of the site's own that does, and it keeps its notice. The site uses no service's name in a title, a share image or a heading that promotes.
 
 **Films and images come from the kit.** CI renders the showcase film, one MP4 per scene in `wide` and `vertical`, the captions as VTT, the posters, and each page's share image from the `card` canvas. The exports CI makes today are about 30 MB together, against the 1 GB a Pages site may have. They are never committed. A `<video>` is self-hosted, has `controls`, `preload="none"`, a poster and a caption track, and does not start by itself.
 
