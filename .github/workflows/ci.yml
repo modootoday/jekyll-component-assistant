@@ -78,7 +78,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: [pages, frames, stills]
+        part: [pages, frames, stills, pixels]
     steps:
       - uses: actions/checkout@v7
         with:

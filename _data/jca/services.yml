@@ -1,0 +1,57 @@
+# 장면이 설명할 수 있는 서비스. 장면에는 explains에 이름표를, as_of에 확인한 날짜를 적는다.
+# was는 예전 이름, rules는 이름과 화면에 관한 소유자의 규칙, checked는 그 규칙을 마지막으로 읽은 날이다.
+# 모양에 관한 값은 두지 않는다. 키트의 화면은 하나이고, 서비스는 무엇을 설명하는지만 정한다(adr:jca/20261223001000).
+chatgpt:
+  name: ChatGPT
+  owner: OpenAI
+  was: []
+  rules: https://openai.com/brand/
+  checked: 2026-12-23
+  notice:
+    ko: 설명용 그림입니다. 실제 화면이 아니며 OpenAI와 관계없습니다.
+    en: drawn for explanation. Not a screenshot, not affiliated with OpenAI.
+codex:
+  name: Codex
+  owner: OpenAI
+  was: []
+  rules: https://openai.com/brand/
+  checked: 2026-12-23
+  notice:
+    ko: 설명용 그림입니다. 실제 화면이 아니며 OpenAI와 관계없습니다.
+    en: drawn for explanation. Not a screenshot, not affiliated with OpenAI.
+gemini:
+  name: Gemini
+  owner: Google
+  was: []
+  rules: https://partnermarketinghub.withgoogle.com/brands/google/branding-guidelines/how-to-show-googles-brand/
+  checked: 2026-12-23
+  notice:
+    ko: 설명용 그림입니다. 실제 화면이 아니며 Google과 관계없습니다.
+    en: drawn for explanation. Not a screenshot, not affiliated with Google.
+antigravity:
+  name: Antigravity
+  owner: Google
+  was: []
+  rules: https://partnermarketinghub.withgoogle.com/brands/google/branding-guidelines/how-to-show-googles-brand/
+  checked: 2026-12-23
+  notice:
+    ko: 설명용 그림입니다. 실제 화면이 아니며 Google과 관계없습니다.
+    en: drawn for explanation. Not a screenshot, not affiliated with Google.
+grok:
+  name: Grok
+  owner: SpaceXSI
+  was: []
+  rules: https://spacexsi.com/legal/brand-guidelines
+  checked: 2026-12-23
+  notice:
+    ko: 설명용 그림입니다. 실제 화면이 아니며 SpaceXSI와 관계없습니다.
+    en: drawn for explanation. Not a screenshot, not affiliated with SpaceXSI.
+grok-build:
+  name: Grok Build
+  owner: SpaceXSI
+  was: [Cursor]
+  rules: https://cursor.com/brand
+  checked: 2026-12-23
+  notice:
+    ko: 설명용 그림입니다. 실제 화면이 아니며 SpaceXSI와 관계없습니다.
+    en: drawn for explanation. Not a screenshot, not affiliated with SpaceXSI.

@@ -3,8 +3,17 @@
 .jca-composer[data-jca-state="ready"] { border-color: var(--jca-focus); }
 .jca-composer:not([data-jca-state="ready"]) :is(.jca-value, .jca-caret), .jca-composer[data-jca-state="ready"][data-jca-filled] .jca-placeholder { display: none; }
 .jca-composer b { display: grid; place-items: center; width: calc(30 * var(--u)); height: calc(30 * var(--u)); border-radius: 50%; background: var(--jca-solid); color: var(--jca-on-solid); }
-.jca-stage .jca-composer:not([data-jca-state="working"]) .jca-icon-square, .jca-stage .jca-composer[data-jca-state="working"] .jca-icon-arrow-up { display: none; }
+.jca-stage .jca-composer:is([data-jca-state="idle"], [data-jca-state="ready"]) .jca-icon-square, .jca-stage .jca-composer:not([data-jca-state="idle"], [data-jca-state="ready"]) .jca-icon-arrow-up { display: none; }
 .jca-stage .jca-composer .jca-icon-square { width: calc(14 * var(--u)); height: calc(14 * var(--u)); fill: currentColor; }
 .jca-caret { width: calc(1.5 * var(--u)); height: calc(20 * var(--u)); background: var(--jca-fg); }
 .jca-placeholder { margin-inline-start: calc(2 * var(--u)); color: var(--jca-sub); }
 .jca-overlay[data-jca-filled] .jca-placeholder { display: none; }
+/* 말로 묻고 답하기. 막대의 높이는 단계의 남은 프레임(--wave)으로 정해져 마지막 프레임에서 늘 같다. */
+.jca-talk, .jca-bars, .jca-voice { display: flex; align-items: center; }
+.jca-talk { gap: calc(10 * var(--u)); font-weight: 600; }
+.jca-voice { margin-inline-end: calc(8 * var(--u)); }
+.jca-stage .jca-composer:not([data-jca-state="listening"], [data-jca-state="speaking"]) .jca-talk, .jca-stage .jca-composer:is([data-jca-state="listening"], [data-jca-state="speaking"]) :is(.jca-placeholder, .jca-voice), .jca-stage .jca-composer[data-jca-state="listening"] .jca-says, .jca-stage .jca-composer[data-jca-state="speaking"] .jca-hears { display: none; }
+.jca-composer:is([data-jca-state="listening"], [data-jca-state="speaking"]) { border-color: var(--jca-focus); }
+.jca-bars { gap: calc(3 * var(--u)); height: calc(20 * var(--u)); }
+.jca-bars > span { --i: 0; width: calc(3 * var(--u)); height: 100%; border-radius: calc(2 * var(--u)); background: var(--jca-accent); transform: scaleY(calc(.58 + .4 * sin((var(--wave) + var(--i)) * 1turn))); }
+.jca-bars > :nth-child(2) { --i: .37; } .jca-bars > :nth-child(3) { --i: .12; } .jca-bars > :nth-child(4) { --i: .61; } .jca-bars > :nth-child(5) { --i: .28; } .jca-bars > :nth-child(6) { --i: .83; } .jca-bars > :nth-child(7) { --i: .5; }

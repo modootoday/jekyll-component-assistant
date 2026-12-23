@@ -102,7 +102,7 @@ export async function launch() {
 }
 
 /** 장면을 고른 캔버스와 배치로 바꿔 왼쪽 위에 원래 크기로 고정하고, 프레임을 찍는 함수를 돌려준다. */
-export async function stage(page, scene, canvas, layout, captions = false) {
+export async function stage(page, scene, canvas, layout, captions = false, notice = true) {
   const info = await page.evaluate(`(async () => {
     const { getPlayer } = await import("/assets/jca/jca.js");
     const fig = document.querySelector('figure[data-jca-scene="${scene}"]');
@@ -111,6 +111,7 @@ export async function stage(page, scene, canvas, layout, captions = false) {
     fig.dataset.jcaCanvas = ${JSON.stringify(canvas)};
     fig.dataset.jcaLayout = ${JSON.stringify(layout)};
     fig.toggleAttribute("data-jca-caption", ${captions});
+    if (!${notice}) fig.removeAttribute("data-jca-notice");
     const css = getComputedStyle(fig), w = +css.getPropertyValue("--cw"), h = +css.getPropertyValue("--ch");
     if (!w) return null; // 없는 캔버스
     const s = new CSSStyleSheet(); // CSP는 <style>을 막지만 이 방식은 막지 않는다

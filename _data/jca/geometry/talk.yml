@@ -1,0 +1,31 @@
+# Written by script/measure.mjs. Do not edit.
+wide:
+  listen:
+    focus: [0, 276, 480, 84]
+    points: {composer-voice: [411, 326]}
+  answer:
+    focus: [11, 33, 458, 153]
+    points: {}
+  end:
+    focus: [0, 276, 480, 84]
+    points: {composer-send: [445, 328]}
+compact:
+  listen:
+    focus: [0, 396, 320, 84]
+    points: {composer-voice: [251, 446]}
+  answer:
+    focus: [0, 33, 320, 153]
+    points: {}
+  end:
+    focus: [0, 396, 320, 84]
+    points: {composer-send: [285, 448]}
+phone:
+  listen:
+    focus: [0, 546, 320, 94]
+    points: {composer-voice: [251, 596]}
+  answer:
+    focus: [0, 63, 320, 153]
+    points: {}
+  end:
+    focus: [0, 546, 320, 94]
+    points: {composer-send: [285, 598]}

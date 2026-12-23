@@ -9,10 +9,10 @@ import { SIZES, cuesOf, encode, vtt } from "./encode.mjs";
 
 const { values: o, positionals } = parseArgs({ allowPositionals: true, options: {
   canvas: { type: "string", default: "wide" }, shell: { type: "string", default: "window" }, scheme: { type: "string", default: "light" },
-  size: { type: "string" }, captions: { type: "boolean", default: false }, master: { type: "boolean", default: false }, out: { type: "string", default: join(root, "dist") } } });
+  size: { type: "string" }, captions: { type: "boolean", default: false }, master: { type: "boolean", default: false }, "no-notice": { type: "boolean", default: false }, out: { type: "string", default: join(root, "dist") } } });
 const scene = positionals[0], scale = SIZES[o.size ?? (o.canvas === "wide" ? "4k" : "1080")];
 if (!scenes.includes(scene) || !canvases[o.canvas] || !["window", "phone"].includes(o.shell) || !["light", "dark"].includes(o.scheme) || !scale || (o.captions && !canvases[o.canvas].captions)) {
-  console.error(`사용법: node script/render.mjs <${scenes.join("|")}> [--canvas ${Object.keys(canvases).join("|")}] [--shell window|phone] [--scheme light|dark] [--size ${Object.keys(SIZES).join("|")}] [--captions(card 제외)] [--master] [--out dist]`);
+  console.error(`사용법: node script/render.mjs <${scenes.join("|")}> [--canvas ${Object.keys(canvases).join("|")}] [--shell window|phone] [--scheme light|dark] [--size ${Object.keys(SIZES).join("|")}] [--captions(card 제외)] [--master] [--no-notice] [--out dist]`);
   process.exit(1);
 }
 
@@ -21,7 +21,7 @@ const site = await serve(join(root, "_site"));
 const chrome = await launch();
 try {
   const page = await chrome.open(`${site.url}/`, { width: 700, height: 700, scale, scheme: o.scheme });
-  const s = await stage(page, scene, o.canvas, o.shell === "phone" ? "phone" : canvases[o.canvas].layout, o.captions);
+  const s = await stage(page, scene, o.canvas, o.shell === "phone" ? "phone" : canvases[o.canvas].layout, o.captions, !o["no-notice"]);
   const out = resolve(o.out);
   mkdirSync(out, { recursive: true });
   const first = await s.frame(0), size = [first.readUInt32BE(16), first.readUInt32BE(20)];

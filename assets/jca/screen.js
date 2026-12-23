@@ -35,6 +35,7 @@ export class Screen {
       el.style.setProperty("--in", part.in);
       el.style.setProperty("--fold", part.fold);
       for (const n of el.querySelectorAll("[data-jca-number]")) n.textContent = s.number[id] ?? 0;
+      for (const n of el.querySelectorAll("progress")) n.value = s.number[id] ?? 0;
       el.querySelectorAll(".jca-task").forEach((t, i) => { t.classList.toggle("jca-did", i < (s.number[id] ?? 0)); t.classList.toggle("jca-doing", i === (s.number[id] ?? 0)); });
     }
     for (const [id, el] of this.values) {

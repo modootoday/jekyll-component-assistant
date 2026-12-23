@@ -1,0 +1,31 @@
+# Written by script/measure.mjs. Do not edit.
+wide:
+  ask:
+    focus: [0, 276, 480, 84]
+    points: {composer-send: [445, 328]}
+  make:
+    focus: [11, 32, 458, 281]
+    points: {}
+  ready:
+    focus: [11, 32, 458, 281]
+    points: {}
+compact:
+  ask:
+    focus: [0, 396, 320, 84]
+    points: {composer-send: [285, 448]}
+  make:
+    focus: [0, 33, 320, 274]
+    points: {}
+  ready:
+    focus: [0, 33, 320, 274]
+    points: {}
+phone:
+  ask:
+    focus: [0, 546, 320, 94]
+    points: {composer-send: [285, 598]}
+  make:
+    focus: [0, 63, 320, 274]
+    points: {}
+  ready:
+    focus: [0, 63, 320, 274]
+    points: {}

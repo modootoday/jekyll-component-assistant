@@ -35,7 +35,9 @@ buildSite();
 const site = await serve(join(root, "_site")), temp = mkdtempSync(join(tmpdir(), "jca-film-"));
 try {
   const look = await launch();
-  const list = await (await look.open(`${site.url}/films.html`)).evaluate(`[...document.querySelectorAll('[data-film="${film}"][data-canvas="${o.canvas}"] [data-scene]')].map((e) => ({ ...e.dataset }))`).finally(() => look.close());
+  const list = await (await look.open(`${site.url}/films.html`)).evaluate(`[...document.querySelectorAll('[data-film="${film}"][data-canvas="${o.canvas}"] [data-scene]')].map((e) => ({ ...e.dataset, purpose: e.closest("section").dataset.purpose }))`).finally(() => look.close());
+  const named = list.filter((s) => s.purpose === "promote" && s.explains).map((s) => s.scene);
+  if (named.length) throw new Error(`홍보하는 영상에는 서비스를 설명하는 장면을 넣을 수 없습니다: ${named}`);
   // 조각마다 창을 따로 열어 동시에 찍고, 같은 설정으로 묶어 다시 압축하지 않고 잇는다
   const parts = [{ card: 0 }, ...list.flatMap((s, i) => [{ card: i + 1 }, s])], done = [], todo = parts.map((p, i) => [p, i]);
   await Promise.all(Array.from({ length: availableParallelism() >= 12 ? 4 : 2 }, async () => {

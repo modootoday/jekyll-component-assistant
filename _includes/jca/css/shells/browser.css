@@ -1,0 +1,6 @@
+/* 브라우저: 넓은 배치에서 페이지(오른쪽 영역)를 왼쪽에 크게, 대화를 그 옆에 놓는다. 페이지의 이름은 주소로 보인다. 좁은 배치에서는 페이지가 대화를 덮는다. */
+.jca[data-jca-shell="browser"][data-jca-layout="wide"] .jca-right { display: block; flex: 1; order: -1; width: auto; min-width: 0; }
+.jca[data-jca-shell="browser"][data-jca-layout="wide"] .jca-right-in { width: auto; border: 0; }
+.jca[data-jca-shell="browser"][data-jca-layout="wide"] .jca-main { flex: none; width: calc(280 * var(--u)); border-inline-start: 1px solid var(--jca-line); }
+.jca[data-jca-shell="browser"] .jca-right .jca-bar b { flex: 1; padding: 0 calc(12 * var(--u)); border-radius: calc(14 * var(--u)); background: var(--jca-soft); font-size: calc(13 * var(--u)); font-weight: 400; line-height: calc(28 * var(--u)); }
+.jca[data-jca-shell="browser"] .jca-right .jca-bar i { display: none; }

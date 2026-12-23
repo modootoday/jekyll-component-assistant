@@ -1,6 +1,7 @@
-{%- comment -%}입력창. ready는 입력하는 중, working은 답을 만드는 중(멈춤 단추). 입력한 글은 ready에서만 보인다. menu는 이 입력창이 여는 메뉴의 id다.{%- endcomment -%}
+{%- comment -%}입력창. ready는 입력하는 중, working은 답을 만드는 중(멈춤 단추). 입력한 글은 ready에서만 보인다. menu는 이 입력창이 여는 메뉴의 id다. voice가 있으면 마이크(id-voice)가 있고, listening과 speaking은 말하는 상태의 글이다.{%- endcomment -%}
 {%- capture _t %}|{{ _p.id }}-send|{% endcapture -%}
-<div class="jca-part jca-composer"{{ _at }}><span class="jca-value" data-jca-value="{{ _p.id }}">{{ _val | escape }}</span><span class="jca-caret"></span><span class="jca-placeholder">{{ _p.placeholder | escape }}</span><i></i>
+<div class="jca-part jca-composer"{{ _at }}><span class="jca-value" data-jca-value="{{ _p.id }}">{{ _val | escape }}</span><span class="jca-caret"></span><span class="jca-placeholder">{{ _p.placeholder | escape }}</span>{% if _p.voice %}<span class="jca-talk"><span class="jca-hears">{{ _p.listening | escape }}</span><span class="jca-says">{{ _p.speaking | escape }}</span><span class="jca-bars"><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></span>{% endif %}<i></i>
 {%- if _p.menu %}{% assign _m = _main | where: "id", _p.menu | first %}{% capture _u %}|{{ _p.menu }}-choice={% endcapture %}{% assign _c = _st | split: _u | last | split: "|" | first %}<span class="jca-mode" data-jca-id="{{ _p.menu }}-button">
 {%- for _it in _m.options %}<span data-jca-choice="{{ _p.menu }}" data-jca-option="{{ _it.id }}"{% if _it.id == _c %} data-jca-chosen{% endif %}>{{ _it.label | escape }}</span>{% endfor %}{% include jca/icon.html name="chevron-down" %}</span>{% endif -%}
+{%- if _p.voice %}<span class="jca-voice" data-jca-id="{{ _p.id }}-voice">{% include jca/icon.html name="mic" %}</span>{% endif -%}
 <b data-jca-id="{{ _p.id }}-send"{% if _mk contains _t %} data-jca-mark{% endif %}>{% include jca/icon.html name="arrow-up" %}{% include jca/icon.html name="square" %}</b></div>

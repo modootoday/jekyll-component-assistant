@@ -1,0 +1,30 @@
+/* 여러 에이전트, 만드는 그림, 웹 페이지 */
+.jca-worker, .jca-page { padding: calc(8 * var(--u)) calc(14 * var(--u)) calc(12 * var(--u)); border: 1px solid var(--jca-line); border-radius: calc(14 * var(--u)); background: var(--jca-panel); }
+.jca-worker-head, .jca-worker-head > .jca-done, .jca-page-title, .jca-page-title > span, .jca-blank { display: flex; align-items: center; white-space: nowrap; }
+.jca-worker-head { gap: 0 calc(7 * var(--u)); line-height: calc(24 * var(--u)); font-size: calc(14 * var(--u)); font-variant-numeric: tabular-nums; }
+.jca-stage .jca-worker-head .jca-icon { width: calc(17 * var(--u)); height: calc(17 * var(--u)); color: var(--jca-accent); }
+.jca-worker-head > .jca-done { gap: calc(4 * var(--u)); font-weight: 600; }
+.jca-worker p { color: var(--jca-sub); }
+.jca:not([data-jca-layout="wide"]) .jca-worker-head { flex-wrap: wrap; }
+.jca:not([data-jca-layout="wide"]) .jca-worker p { order: 1; width: 100%; line-height: calc(21 * var(--u)); }
+.jca-stage .jca-worker[data-jca-state="live"] .jca-done, .jca-stage .jca-worker[data-jca-state="done"] .jca-live { display: none; }
+.jca-stage progress { display: block; width: 100%; height: calc(5 * var(--u)); margin-top: calc(6 * var(--u)); border: 0; border-radius: calc(3 * var(--u)); overflow: hidden; background: var(--jca-line); appearance: none; -webkit-appearance: none; }
+.jca-stage progress::-webkit-progress-bar { background: var(--jca-line); }
+.jca-stage progress::-webkit-progress-value { background: var(--jca-solid); }
+.jca-stage progress::-moz-progress-bar { background: var(--jca-solid); }
+.jca-media { position: relative; overflow: hidden; width: 100%; max-width: calc(300 * var(--u)); aspect-ratio: 5 / 3; border: 1px solid var(--jca-line); border-radius: calc(14 * var(--u)); background: var(--jca-soft); }
+.jca-picture { display: block; width: 100%; height: 100%; }
+.jca-making { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: calc(6 * var(--u)); font-size: calc(14 * var(--u)); font-weight: 600; font-variant-numeric: tabular-nums; }
+.jca-stage .jca-making .jca-icon { width: calc(26 * var(--u)); height: calc(26 * var(--u)); color: var(--jca-accent); }
+.jca-making progress { width: calc(150 * var(--u)); }
+.jca-stage .jca-media[data-jca-state="ready"] .jca-making, .jca-stage .jca-media[data-jca-state="working"] .jca-picture { display: none; }
+.jca-page { display: grid; gap: calc(7 * var(--u)); }
+.jca-page[data-jca-state="agent"] { border-color: var(--jca-focus); }
+.jca-page-title { gap: calc(6 * var(--u)); height: calc(30 * var(--u)); font-size: calc(16 * var(--u)); }
+.jca-page-title > span { gap: calc(4 * var(--u)); padding: 0 calc(9 * var(--u)); border-radius: calc(12 * var(--u)); background: var(--jca-soft); font-size: calc(13 * var(--u)); font-weight: 600; line-height: calc(24 * var(--u)); }
+.jca-stage .jca-page-title .jca-icon { width: calc(14 * var(--u)); height: calc(14 * var(--u)); color: var(--jca-accent); }
+.jca-page-title > .jca-has-agent { background: var(--jca-solid); color: var(--jca-on-solid); }
+.jca-stage .jca-page:not([data-jca-state="agent"]) .jca-has-agent, .jca-stage .jca-page:not([data-jca-state="person"]) .jca-has-person, .jca-stage .jca-page:not([data-jca-state="done"]) .jca-has-done { display: none; }
+.jca-blank { height: calc(38 * var(--u)); padding: 0 calc(12 * var(--u)); border: 1px solid var(--jca-line); border-radius: calc(10 * var(--u)); background: var(--jca-bg); font-size: calc(14 * var(--u)); }
+.jca-blank > span:first-child { flex: none; width: calc(62 * var(--u)); color: var(--jca-sub); }
+.jca-page .jca-card-foot { margin-top: 0; }

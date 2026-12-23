@@ -3,7 +3,7 @@
   {% raw %}{% include jca/scene.html scene="new-project" canvas="vertical" still="press-add" steps=false %}{% endraw %}
 scene  _data/jca/scenes의 파일 이름(필수)
 canvas _data/jca/canvases.yml의 이름, 기본값은 장면의 canvas
-shell  window, terminal, editor, phone, 기본값은 장면의 shell
+shell  window, terminal, editor, browser, phone, 기본값은 장면의 shell
 still  정지 화면으로 보일 단계 이름, 기본값은 장면의 still
 scheme light 또는 dark로 고정한다. 없으면 페이지를 따른다
 captions true면 단계 글을 화면 아래 자막으로도 보인다
@@ -15,11 +15,15 @@ steps  false면 단계 글을 숨긴다(글은 화면 설명에 남는다)
 {%- assign _cn = include.canvas | default: _sc.canvas -%}
 {%- assign _shell = include.shell | default: _sc.shell | default: "window" -%}
 {%- assign _still = include.still | default: _sc.still -%}
-{%- assign _err = "" -%}{%- assign _none = "" | split: "" -%}
+{%- assign _sv0 = site.data.jca.services[_sc.explains] -%}{%- assign _err = "" -%}{%- assign _none = "" | split: "" -%}
 {%- if _sc == nil -%}{%- capture _err %}장면 “{{ include.scene }}”가 없습니다.{% endcapture -%}
 {%- elsif site.data.jca.canvases[_cn] == nil -%}{%- capture _err %}캔버스 “{{ _cn }}”가 없습니다.{% endcapture -%}
 {%- elsif include.captions and site.data.jca.canvases[_cn].band == nil -%}{%- capture _err %}캔버스 “{{ _cn }}”에는 자막 자리가 없습니다.{% endcapture -%}
-{%- elsif _shell != "window" and _shell != "terminal" and _shell != "editor" and _shell != "phone" -%}{%- capture _err %}화면 틀 “{{ _shell }}”가 없습니다.{% endcapture -%}
+{%- elsif _sc.purpose and _sc.purpose != "explain" and _sc.purpose != "promote" -%}{%- capture _err %}모르는 용도 “{{ _sc.purpose }}”가 있습니다.{% endcapture -%}
+{%- elsif _sc.explains and _sv0 == nil -%}{%- capture _err %}서비스 “{{ _sc.explains }}”가 services.yml에 없습니다.{% endcapture -%}
+{%- elsif _sc.explains and _sc.purpose == "promote" -%}{%- capture _err %}홍보하는 장면은 서비스를 설명할 수 없습니다.{% endcapture -%}
+{%- elsif _sc.explains and _sc.as_of == nil -%}{%- capture _err %}서비스를 설명하는 장면에는 as_of가 필요합니다.{% endcapture -%}
+{%- elsif _shell != "window" and _shell != "terminal" and _shell != "editor" and _shell != "browser" and _shell != "phone" -%}{%- capture _err %}화면 틀 “{{ _shell }}”가 없습니다.{% endcapture -%}
 {%- endif -%}
 {%- assign _layout = site.data.jca.canvases[_cn].layout -%}{%- if _shell == "phone" -%}{%- assign _layout = "phone" -%}{%- endif -%}
 {%- comment -%}부품의 첫 상태. _st는 "|id=상태"를 이어 붙인 글이고, 마지막 것이 지금 상태다. _ok는 쓸 수 있는 상태다.{%- endcomment -%}
@@ -68,9 +72,10 @@ steps  false면 단계 글을 숨긴다(글은 화면 설명에 남는다)
 {%- else -%}
 {%- assign _lang = include.lang | default: page.lang | default: site.lang | default: "ko" -%}
 {%- assign _lb = site.data.jca.labels[_lang] | default: site.data.jca.labels.ko -%}
+{%- assign _nt = _sv0.notice[_lang] | default: _sv0.notice.ko -%}
 {%- assign _sv = _st | split: "|side=" | last | split: "|" | first -%}{%- assign _rv = _st | split: "|right=" | last | split: "|" | first -%}{%- assign _pv = _st | split: "|pointer=" | last | split: "|" | first -%}{%- assign _av = _st | split: "|agent=" | last | split: "|" | first -%}
-<figure class="jca" data-jca-scene="{{ include.scene }}" data-jca-canvas="{{ _cn }}" data-jca-shell="{{ _shell }}" data-jca-layout="{{ _layout }}"{% if include.scheme %} data-jca-scheme="{{ include.scheme }}"{% endif %} data-jca-still="{{ _still }}"{% if include.captions %} data-jca-caption{% endif %}>
-<div class="jca-frame"><div class="jca-stage" role="img" aria-label="{{ _sc.description | escape }}">
+<figure class="jca" data-jca-scene="{{ include.scene }}" data-jca-canvas="{{ _cn }}" data-jca-shell="{{ _shell }}" data-jca-layout="{{ _layout }}"{% if include.scheme %} data-jca-scheme="{{ include.scheme }}"{% endif %} data-jca-still="{{ _still }}"{% if include.captions %} data-jca-caption{% endif %}{% if _sv0 %} data-jca-notice{% endif %}>
+<div class="jca-frame"><div class="jca-stage" role="img" aria-label="{{ _sc.description | escape }}{% if _sv0 %}. {{ _sv0.name }} {{ _nt | escape }}{% endif %}">
 <div class="jca-camera{% if _sc.side %} jca-has-side{% endif %}{% if _sc.right %} jca-has-right{% endif %}">
 {% if _sc.side %}<div class="jca-part jca-side" data-jca-id="side" data-jca-state="{{ _sv }}"{% if _sv == "closed" %} data-jca-away{% endif %}>
 <div class="jca-brand"><b>{{ _sc.side.name | default: _sc.name | escape }}</b>{% include jca/icon.html name="chevron-down" %}<i></i>{% include jca/icon.html name="search" %}{% include jca/icon.html name="panel-left" %}</div>
@@ -88,7 +93,7 @@ steps  false면 단계 글을 숨긴다(글은 화면 설명에 남는다)
 <span class="jca-spot"></span>
 <div class="jca-part jca-cursor" data-jca-id="pointer" data-jca-state="{{ _pv }}"{% if _pv == "hidden" %} data-jca-away{% endif %}><span class="jca-ring"></span>{% include jca/icon.html name="mouse-pointer-2" %}</div>
 <div class="jca-part jca-cursor jca-agent" data-jca-id="agent" data-jca-state="{{ _av }}"{% if _av == "hidden" %} data-jca-away{% endif %}><span class="jca-ring"></span>{% include jca/icon.html name="mouse-pointer-2" %}<span class="jca-tag">{{ _sc.name | escape }}</span></div>
-</div><div class="jca-keys"></div><div class="jca-caption"><span>{{ _say | escape }}</span></div></div></div>
+</div>{% if _sv0 %}{% assign _t = _nt | split: ". " %}<div class="jca-notice"><span><span><b>{{ _sv0.name }}</b> {{ _t[0] | escape }}.</span> <span>{{ _t[1] | escape }}</span></span></div>{% endif %}<div class="jca-keys"></div><div class="jca-caption"><span>{{ _say | escape }}</span></div></div></div>
 {% unless include.steps == false %}<ol class="jca-steps">
 {%- for _q in _sc.sequences %}<li{% if forloop.index == _n %} aria-current="step"{% endif %}>{{ _q.label | escape }}</li>{% endfor -%}
 </ol>{% endunless %}

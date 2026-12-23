@@ -1,0 +1,4 @@
+{%- comment -%}함께 일하는 에이전트 하나. live는 하는 중, done은 끝남. progress가 막대와 숫자를 움직인다.{%- endcomment -%}
+<div class="jca-part jca-worker"{{ _at }}>
+<div class="jca-worker-head">{% include jca/icon.html name="bot" %}<b>{{ _p.name | escape }}</b><p data-jca-lines="1">{{ _p.text | escape }}</p><i></i><span class="jca-live"><span data-jca-number>{{ _num }}</span>%</span><span class="jca-done">{% include jca/icon.html name="check" %}{{ _p.done | escape }}</span></div>
+<progress max="100" value="{{ _num }}"></progress></div>

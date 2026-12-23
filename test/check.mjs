@@ -1,6 +1,5 @@
-// 완료 기준 검사. node test/check.mjs [pages|frames|stills]로 한 묶음만 돌릴 수 있고, CI는 셋을 동시에 돌린다.
+// 완료 기준 검사. node test/check.mjs [pages|frames|stills|pixels]로 한 묶음만 돌릴 수 있고, CI는 넷을 동시에 돌린다.
 import assert from "node:assert/strict";
-import { createHash } from "node:crypto";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { availableParallelism } from "node:os";
 import { join } from "node:path";
@@ -8,11 +7,12 @@ import { gzipSync } from "node:zlib";
 import { buildSite, launch, root, serve, stage } from "../script/browser.mjs";
 import { measure } from "../script/measure.mjs";
 import { canvases, scenes } from "../script/canvases.mjs";
-import { VIEW, calm, captioned, examine, titles } from "./quality.mjs";
+import { calm } from "./quality.mjs";
+import { refusals } from "./refuse.mjs";
+import { hash, pixels, stills } from "./stills.mjs";
 
 const SCHEMES = ["light", "dark"], LAYOUTS = ["wide", "compact", "phone"], SHAPES = Object.keys(canvases).length + 2; // 휴대폰 틀은 두 캔버스에서 본다
-const CSS_CAP = 10368; // 사이트가 받는 jca.css의 gzip 크기. 장면의 숫자까지 들어 있다
-const hash = (b) => createHash("sha256").update(b).digest("hex");
+const CSS_CAP = 12416; // 사이트가 받는 jca.css의 gzip 크기. 장면의 숫자까지 들어 있다
 let failed = 0;
 const check = async (name, run) => {
   const t = Date.now();
@@ -44,7 +44,7 @@ await check("플러그인 없이 빌드(github-pages 232, --safe)", () => {
   return `jca.css ${css}바이트(gzip)`;
 });
 
-const only = process.argv[2], PARTS = ["pages", "frames", "stills"];
+const only = process.argv[2], PARTS = ["pages", "frames", "stills", "pixels"];
 if (only && !PARTS.includes(only)) throw new Error(`묶음은 ${PARTS.join(", ")} 가운데 하나입니다.`);
 const part = (name, start) => (!only || only === name ? start() : []);
 const site = await serve(join(root, "_site"));
@@ -99,12 +99,14 @@ try {
         const css = getComputedStyle(f.querySelector(".jca-camera")), n = (k) => +css.getPropertyValue("--" + k);
         const s = f.querySelector(".jca-stage").getBoundingClientRect(), c = f.querySelector(".jca-camera").getBoundingClientRect(), u = s.width / n("cw"), k = c.width / n("w") / u;
         const x = (c.left - s.left) / u + n("fx") * k, y = (c.top - s.top) / u + n("fy") * k, w = n("fw") * k, h = n("fh") * k;
-        return { name: f.dataset.jcaCanvas + " " + f.dataset.jcaStill, k, shape: Math.abs(s.height / u - n("ch")) < 1, even: c.width > s.width || Math.abs(c.left - s.left - s.right + c.right) < 1, inside: x >= n("sl") - .5 && y >= n("st") - .5 && x + w <= n("cw") - n("sr") + .5 && y + h <= n("ch") - n("sb") - n("band") + .5, full: Math.abs(k - Math.min(n("zoom"), (n("cw") - n("sl") - n("sr")) / n("fw"), (n("ch") - n("st") - n("sb") - n("band")) / n("fh"))) < .01 };
+        return { name: f.dataset.jcaCanvas + " " + f.dataset.jcaStill, k, shape: Math.abs(s.height / u - n("ch")) < 1, even: c.width > s.width || Math.abs(c.left - s.left - s.right + c.right) < 1, inside: x >= n("sl") - .5 && y >= n("st") + n("note") - .5 && x + w <= n("cw") - n("sr") + .5 && y + h <= n("ch") - n("sb") - n("band") + .5, full: Math.abs(k - Math.min(n("zoom"), (n("cw") - n("sl") - n("sr")) / n("fw"), (n("ch") - n("st") - n("note") - n("sb") - n("band")) / n("fh"))) < .01 };
       })`);
       assert.equal(r.length, total);
       assert.deepEqual(r.filter((f) => !f.shape || !f.even || !f.inside || !f.full), []);
       return `배율 ${Math.min(...r.map((f) => f.k)).toFixed(2)}~${Math.max(...r.map((f) => f.k)).toFixed(2)}`;
     })),
+
+    check("서비스 설명 규칙을 어긴 장면은 그리지 않는다", refusals),
 
     check("엄격한 CSP에서 막히는 것이 없다", async () => {
       const seen = [];
@@ -215,7 +217,7 @@ try {
     }),
     ]),
     ...part("frames", () => [
-    ...[["ask-sources", "classic"], ["new-project", "vertical"], ["plan-approve", "wide"], ["fix-test", "wide"]].map(([scene, canvas], i) => heavy(`같은 프레임은 같은 이미지: ${scene}, ${canvas}`, async () => {
+    ...[["ask-sources", "classic"], ["new-project", "vertical"], ["plan-approve", "wide"], ["fix-test", "wide"], ["talk", "classic"], ["take-over", "wide"]].map(([scene, canvas], i) => heavy(`같은 프레임은 같은 이미지: ${scene}, ${canvas}`, async () => {
       // 서로 다른 Chrome에서 한 번은 앞에서부터, 한 번은 뒤에서부터 찍는다. 이전 프레임에 기대는 코드가 있으면 달라진다.
       const run = async (chrome, reverse) => {
         const page = await chrome.open(`${site.url}/`, { width: 700, height: 700, scheme: SCHEMES[i % 2] });
@@ -235,62 +237,8 @@ try {
       return `${x.length}프레임, 서로 다른 화면 ${kinds}가지`;
     })),
     ]),
-    ...part("stills", () => [
-    Promise.all(SCHEMES.map((scheme) => heavy(`쇼케이스 품질: ${scheme}`, async () => {
-      const own = await launch();
-      try {
-        const page = await own.open(`${site.url}/canvases.html`, { ...VIEW, scheme });
-        const all = await page.evaluate(`[...document.querySelectorAll("figure.jca")].map((f) => [f.dataset.jcaScene, f.dataset.jcaCanvas, f.dataset.jcaLayout, f.dataset.jcaStill].join(" "))`);
-        for (const s of scenes) for (const c in canvases) assert.ok(all.some((n) => n.startsWith(`${s} ${c} `)), `canvases.html에 ${s} ${c}가 없음`);
-        const bad = [], small = [];
-        for (let i = 0; i < all.length; i++) { const q = await examine(page, i); bad.push(...q.bad, ...await captioned(page, i, q.canvas)); small.push(...q.texts.map((t) => t.size)); assert.ok(q.texts.length, q.name); }
-        assert.deepEqual(bad.map((b) => b.join(" ")), []);
-        const cards = await own.open(`${site.url}/films.html`, { js: false }); assert.deepEqual(await titles(cards), []); await cards.close();
-        await page.close();
-        const sheet = await own.open(`${site.url}/canvases.html`, { width: 1600, scale: 2, js: false, scheme });
-        await sheet.evaluate(`(() => { const s = new CSSStyleSheet(); s.replaceSync("body > * { max-width: none } section { display: inline-block; vertical-align: top; margin: 0 24px 16px 0 } .demo-pair { display: flex; gap: 12px } .jca { width: calc(var(--cw) * .5px); max-width: none; margin: 0 }"); document.adoptedStyleSheets.push(s); })()`);
-        const height = await sheet.evaluate("document.documentElement.scrollHeight");
-        mkdirSync(join(root, "dist"), { recursive: true });
-        writeFileSync(join(root, `dist/sheet.${scheme}.png`), await sheet.shot({ x: 0, y: 0, width: 1600, height }, true));
-        return `${all.length}장, 가장 작은 글자 ${Math.min(...small).toFixed(1)}, dist/sheet.${scheme}.png`;
-      } finally { await own.close(); }
-    }))).then(() => heavy("일부러 망가뜨리면 품질 검사가 잡는다", async () => {
-      const own = await launch();
-      const page = await own.open(`${site.url}/canvases.html`, VIEW);
-      const first = await page.evaluate(`[...document.querySelectorAll("figure.jca")].findIndex((f) => f.dataset.jcaScene === "new-project")`), last = first + 2; // wide의 press-add와 type-name
-      const cases = [
-        ["크기", last, ".jca-frame.pin { width: 638px }"], ["초점", first, ".jca-camera { --tx: 200 !important }"], ["초점", first, ".jca-camera { --s: .2 !important }"],
-        ["글자", last, ".jca-dialog-title { font-size: 6px !important }"], ["가림", last, ".jca-cursor { --x: 90 !important; --y: 60 !important }"], ["가림", last, ".jca-cursor { --x: 160 !important; --y: 140 !important }"],
-        ["잘림", last, ".jca-dialog-title b { margin-left: -90px }"], ["대비", last, ".jca-dialog-title { color: #999 }"], ["대비", first, ".jca-section .jca-icon { color: #bbb }"], ["대비", first, ".jca { --jca-mark: #f0b0a0 !important }"], ["잘림", first, ".jca { --band: 40 !important } .jca-caption { display: grid !important; font-size: 40px } .jca-caption span { font-size: 60px !important; line-height: 1.3 !important }"]];
-      try {
-        for (const [rule, i, css] of cases) { const { bad } = await examine(page, i, css); assert.ok(bad.some(([r]) => r === rule), `${rule} 검사가 ${css}를 놓침: ${bad}`); }
-      } finally { await own.close(); }
-      return `${cases.length}가지`;
-    })),
-
-    ...[["light", 480], ["light", 283], ["dark", 343]].map(([scheme, width]) => heavy(`Liquid 정지 화면과 재생 프레임이 픽셀까지 같다: ${scheme} ${width}px`, async () => {
-      // 창을 따로 연다. 여러 탭이 한 창을 나눠 쓰면 가려진 탭을 찍느라 몇 배 느려진다.
-      const own = await Promise.all([launch(), launch()]);
-      try {
-        const [off, on] = await Promise.all([own[0].open(`${site.url}/canvases.html`, { scheme, js: false }), own[1].open(`${site.url}/canvases.html`, { scheme })]);
-        await Promise.all([off.evaluate(pin(width)), on.evaluate(pin(width))]);
-        const n = await off.evaluate(`document.querySelectorAll(".jca-frame").length`);
-        assert.equal(n, total);
-        const shots = new Set();
-        for (let i = 0; i < n; i++) {
-          const show = `document.querySelectorAll(".jca-frame").forEach((f, i) => f.classList.toggle("pin", i === ${i}))`;
-          await off.evaluate(show);
-          await on.evaluate(`(async () => { ${show}; const { getPlayer } = await import("/assets/jca/jca.js"); const p = getPlayer(document.querySelectorAll("figure.jca")[${i}]); p.render(0); p.render(p.stillFrame); })()`);
-          const height = Math.floor(await off.evaluate(`document.querySelector(".pin").getBoundingClientRect().height`));
-          const clip = { x: 0, y: 0, width, height };
-          const [p, q] = (await Promise.all([off.shot(clip), on.shot(clip)])).map(hash);
-          assert.equal(p, q, `${i}번째 정지 화면이 다름`);
-          shots.add(p);
-        }
-        assert.equal(shots.size, n);
-      } finally { await Promise.all(own.map((w) => w.close())); }
-    })),
-    ]),
+    ...part("stills", () => [stills({ site, heavy, SCHEMES })]),
+    ...part("pixels", () => [pixels({ site, heavy, total })]),
   ]);
 } finally {
   await Promise.all([a.close(), b.close(), c.close()]);
