@@ -1,0 +1,4 @@
+{%- comment -%}Attached files, in the composer that holds them or in the conversation. A file with an id is addressed as id-<file id>.{%- endcomment -%}
+<div class="jca-part jca-files"{{ _at }}>
+{%- for _it in _p.items %}{% capture _t %}|{{ _p.id }}-{{ _it.id }}|{% endcapture %}{% assign _i = _it.icon | default: "file-text" %}<span class="jca-file"{% if _it.id %} data-jca-id="{{ _p.id }}-{{ _it.id }}"{% if _mk contains _t %} data-jca-mark{% endif %}{% endif %}>{% include jca/icon.html name=_i %}<span>{{ _it.label | escape }}</span></span>{% endfor -%}
+</div>

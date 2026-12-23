@@ -1,0 +1,22 @@
+# Written by script/measure.mjs. Do not edit.
+wide:
+  open-menu:
+    focus: [436, 0, 264, 158]
+    points: {more-button: [677, 29], more-settings: [629, 115]}
+  turn-off:
+    focus: [412, 35, 288, 278]
+    points: {training-switch: [658, 256]}
+compact:
+  open-menu:
+    focus: [56, 0, 264, 158]
+    points: {more-button: [297, 29], more-settings: [249, 115]}
+  turn-off:
+    focus: [0, 35, 320, 278]
+    points: {training-switch: [278, 256]}
+phone:
+  open-menu:
+    focus: [56, 12, 264, 176]
+    points: {more-button: [297, 59], more-settings: [249, 145]}
+  turn-off:
+    focus: [0, 65, 320, 278]
+    points: {training-switch: [278, 286]}

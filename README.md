@@ -6,7 +6,7 @@ A Jekyll kit with one assistant interface of its own, drawn in code, for explain
 
 It does not copy the look of ChatGPT, Codex, Gemini, Antigravity, Grok or any other service. It has parts that can explain what they do. The kit is not affiliated with any AI service company and contains no company logos, brand fonts, official icons, service code or CSS. Icons come from [Lucide](https://lucide.dev).
 
-It has eleven scenes, one or more for each thing in the [coverage table](.spec/plan/20261223001010-build-the-ui-kit-in-seven-pull-request-series.plan.md): `ask-sources` (ask, think, answer with sources), `limit-model` (reach a limit and change the model), `plan-approve` (approve a plan, then watch the work), `phone-approve` (allow or refuse on a phone), `take-over` (hand over a web page and take it back), `many-agents` (several agents at once), `fix-test` (fix a failing test in a terminal), `review-change` (review a change in an editor), `make-image`, `talk` (ask by voice) and `new-project`. Below 1.0.0 the scene format may change in a minor version; the [changelog](CHANGELOG.md) then says how to upgrade.
+It has thirteen scenes, one or more for each thing in the [coverage table](.spec/plan/20261223001010-build-the-ui-kit-in-seven-pull-request-series.plan.md): `ask-sources` (ask, think, answer with sources), `limit-model` (reach a limit and change the model), `plan-approve` (approve a plan, then watch the work), `phone-approve` (allow or refuse on a phone), `take-over` (hand over a web page and take it back), `many-agents` (several agents at once), `fix-test` (fix a failing test in a terminal), `review-change` (review a change in an editor), `make-image`, `talk` (ask by voice), `attach-files` (add files and call a helper by name), `change-setting` (a menu at the top and a switch) and `new-project`. Below 1.0.0 the scene format may change in a minor version; the [changelog](CHANGELOG.md) then says how to upgrade.
 
 ## Use
 
@@ -80,11 +80,12 @@ sequences:                  # steps; each starts when the one before ends
 
 | Part | States, the first being the default |
 |---|---|
-| `nav`, `greeting`, `message`, `answer` | `shown`, `hidden` |
+| `nav`, `greeting`, `message`, `answer`, `files`, `pointer` (the person's cursor) | `shown`, `hidden` |
 | `activity` (thinking, searching, tools) | `live`, `folded`, `open`, `hidden` |
 | `sources` | `folded`, `open`, `hidden` |
 | `composer` | `idle`, `ready` (typing), `working`; with `voice: true` also `listening`, `speaking` |
-| `menu` (opened by the composer) | `closed`, `open`; its choice is set as `<id>-choice` |
+| `menu` (of the composer, at the top, or of another part) | `closed`, `open`; its choice is set as `<id>-choice` |
+| `setting` (a name and a switch) | `inactive`, `active`, `hidden` |
 | `card` (a plan, a permission; a limit or an error without `buttons`) | `waiting`, `allowed`, `denied`, `hidden` |
 | `list` (tasks) | `shown`, `hidden`; its number is how many are done |
 | `command` (a command and its output) | `live`, `done`, `failed`, `hidden` |
@@ -93,10 +94,9 @@ sequences:                  # steps; each starts when the one before ends
 | `media` (a picture being made) | `working`, `ready`, `hidden`; `picture` names a drawing |
 | `page` (a web page with fields) | `shown`, `agent`, `person`, `done`, `hidden`: who is using it |
 | `dialog`, `side` (the menu), `right` (a second region) | `closed`, `open` |
-| `pointer` (the person's cursor) | `shown`, `hidden` |
 | `agent` (the assistant's cursor) | `hidden`, `shown` |
 
-A place inside a part has the id of the part and a name, such as `composer-send`. Text that can wrap says how many `lines` it takes, as one number or as wide and narrow: `lines: [1, 2]`. `measure.mjs` names the text that needs more. Code does not wrap: a line holds about 27 characters in the narrow layouts, and `measure.mjs` names a longer one.
+A place inside a part has the id of the part and a name, such as `composer-send`. A part can hold another one by naming its id: files in the composer, settings in a page, a menu in a dialog or in a button of a menu row ([scene data](docs/reference/data.md)). Text that can wrap says how many `lines` it takes, as one number or as wide and narrow: `lines: [1, 2]`. `measure.mjs` names the text that needs more. Code does not wrap: a line holds about 27 characters in the narrow layouts, and `measure.mjs` names a longer one.
 
 `fromFrame` counts from 0 at the first frame of the step. An action finishes before its step ends. The still of a step is its last frame.
 

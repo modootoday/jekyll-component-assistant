@@ -1,0 +1,55 @@
+title: Change a setting
+description: The person opens the settings from the menu at the top right and turns off the use of chats for training
+shell: window
+width: 700
+height: 400
+fps: 30
+still: turn-off
+canvas: portrait
+cursor: [0.45, 0.55]
+
+name: Assistant
+right:
+  name: Settings
+  state: closed
+  parts:
+    - id: privacy
+      kind: page
+      title: Privacy
+      fields:
+        - {id: keep, label: Delete old chats after, lines: 2, value: 30 days}
+      settings: [memory, training]       # the parts below, drawn inside the page
+    - {id: memory, kind: setting, state: active, label: Remember past chats, note: Uses them in new answers}
+    - {id: training, kind: setting, state: active, label: Train with my chats, note: Helps improve the model}
+main:
+  - {kind: greeting, text: How can I help?}
+  - id: more
+    kind: menu
+    place: top             # opens at the top right, under its own button
+    choice: none
+    options:
+      - {id: share, icon: globe, label: Share this chat}
+      - {id: settings, icon: settings, label: Settings}
+  - {id: composer, kind: composer, placeholder: Ask anything}
+
+sequences:
+  - name: open-menu
+    label: Open the menu at the top right and choose “Settings”.
+    durationInFrames: 102
+    focus: [more-button, more]
+    actions:
+      - {action: move, target: more-button, at: [0.6, 0.7], fromFrame: 4, durationInFrames: 24}
+      - {action: press, target: more-button, fromFrame: 32, durationInFrames: 12}
+      - {action: set, target: more, state: open, fromFrame: 38, durationInFrames: 8}
+      - {action: move, target: more-settings, at: [0.75, 0.7], fromFrame: 52, durationInFrames: 18}
+      - {action: press, target: more-settings, fromFrame: 74, durationInFrames: 14}
+  - name: turn-off
+    label: Turn off “Train with my chats”.
+    durationInFrames: 102
+    focus: [privacy]
+    actions:
+      - {action: set, target: more, state: closed, fromFrame: 0, durationInFrames: 6}
+      - {action: set, target: right, state: open, fromFrame: 4, durationInFrames: 14}
+      - {action: move, target: training-switch, at: [0.7, 0.8], fromFrame: 24, durationInFrames: 24}
+      - {action: press, target: training-switch, fromFrame: 54, durationInFrames: 14}
+      - {action: set, target: training, state: inactive, fromFrame: 60, durationInFrames: 2}

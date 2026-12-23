@@ -7,6 +7,13 @@ function units(box) {
   return box.classList.contains("jca-rows") ? [...box.children] : [...box.children].flatMap((p) => [...p.children]);
 }
 
+/** Writes a typed text, with the names in it that are to be coloured. They are found as in composer.html. */
+function write(el, text) {
+  let parts = [text];
+  for (const name of el.dataset.jcaNames?.split("|") ?? []) parts = parts.flatMap((p) => (typeof p !== "string" ? [p] : p.split(name).flatMap((t, i) => (i ? [Object.assign(document.createElement("span"), { className: "jca-name", textContent: name }), t] : [t]))));
+  el.replaceChildren(...parts.filter((p) => p !== ""));
+}
+
 export class Screen {
   constructor(figure) {
     const all = (q, key) => [...figure.querySelectorAll(q)].map((el) => [el.dataset[key], el]);
@@ -39,7 +46,7 @@ export class Screen {
       el.querySelectorAll(".jca-task").forEach((t, i) => { t.classList.toggle("jca-did", i < (s.number[id] ?? 0)); t.classList.toggle("jca-doing", i === (s.number[id] ?? 0)); });
     }
     for (const [id, el] of this.values) {
-      el.textContent = s.typed[id] ?? "";
+      write(el, s.typed[id] ?? "");
       el.closest(".jca-part").toggleAttribute("data-jca-filled", el.textContent !== "");
     }
     for (const [id, el] of this.choices) el.toggleAttribute("data-jca-chosen", s.parts[`${id}-choice`]?.state === el.dataset.jcaOption);

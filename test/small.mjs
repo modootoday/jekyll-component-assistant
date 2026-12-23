@@ -9,6 +9,7 @@ import { canvases } from "../script/canvases.mjs";
 import { measure } from "../script/measure.mjs";
 import { MISTAKES, PAGES } from "./embed.mjs";
 import { FILES } from "./numbers.mjs";
+import { PLACES, SCENES } from "./places.mjs";
 import { VIEW, captioned, examine } from "./quality.mjs";
 
 const scene = (name) => readFileSync(join(root, `_data/jca/scenes/${name}.yml`), "utf8");
@@ -21,6 +22,7 @@ const CASES = {
   unknown: [edit(talk, /^explains: \w+/m, "explains: nobody"), "is not in services.yml"],
   undated: [edit(talk, /^as_of:.*$/m, ""), "needs as_of"],
   promote: [edit(talk, /^explains:/m, "purpose: promote\nexplains:"), "A scene that promotes"],
+  ...Object.fromEntries(Object.entries(SCENES).filter(([, [, why]]) => why)),
   purpose: [edit(talk, /^explains:/m, "purpose: sell\nexplains:"), "Unknown purpose"],
 };
 // The scene new-project in Korean. It keeps the measured positions, so the parts must keep their size.
@@ -41,6 +43,7 @@ export async function smallSite() {
     for (const f of ["_data", "_includes", "assets", "_config.yml", "Gemfile", "Gemfile.lock"]) cpSync(join(root, f), join(dir, f), { recursive: true });
     for (const [name, [text]] of Object.entries(CASES)) put(`_data/jca/scenes/${name}.yml`, text);
     const add = (name, text, from) => { put(`_data/jca/scenes/${name}.yml`, text); cpSync(join(root, `_data/jca/geometry/${from}.yml`), join(dir, `_data/jca/geometry/${name}.yml`)); };
+    put("_data/jca/scenes/places.yml", SCENES.places[0]); put("places.html", PLACES);
     add("korean", KOREAN, "new-project");
     for (const id of SERVICES) add(`on-${id}`, named(id), "talk");
     put("notices.html", `---\n---\n<!doctype html><html lang="en"><meta charset="utf-8"><link rel="stylesheet" href="/assets/jca/jca.css">${SERVICES.flatMap((id) => Object.keys(canvases).map((c) => `{% include jca/scene.html scene="on-${id}" canvas="${c}" %}`)).join("\n")}</html>`);

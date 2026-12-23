@@ -1,8 +1,15 @@
-/* The menu that opens above the composer, and the choice shown in the composer */
+/* The menu, above the composer unless it says where or another part holds it, and the choice shown in the composer */
 .jca-menu { position: absolute; z-index: 1; right: calc(14 * var(--u)); bottom: calc(68 * var(--u)); width: calc(292 * var(--u)); padding: calc(6 * var(--u)); border: 1px solid var(--jca-line); border-radius: calc(16 * var(--u)); background: var(--jca-panel); box-shadow: 0 calc(6 * var(--u)) calc(20 * var(--u)) rgba(0,0,0,.14); opacity: var(--in); transform: translateY(calc((1 - var(--in)) * 8 * var(--u))); }
 .jca:not([data-jca-layout="wide"]) .jca-menu { left: calc(14 * var(--u)); width: auto; }
+.jca .jca-menu.jca-at-left { right: auto; left: calc(14 * var(--u)); width: calc(230 * var(--u)); }
+.jca-dock:has(.jca-files:not([data-jca-away])) > .jca-menu { bottom: calc(108 * var(--u)); }
+.jca .jca-bar > .jca-menu { inset: calc(44 * var(--u)) calc(10 * var(--u)) auto auto; width: calc(230 * var(--u)); }
+.jca[data-jca-layout="phone"] .jca-bar > .jca-menu { top: calc(74 * var(--u)); }
+.jca .jca-row > .jca-menu { inset: calc(35 * var(--u)) calc(10 * var(--u)) auto auto; width: calc(190 * var(--u)); font-weight: 400; }
+.jca .jca-dialog-foot > .jca-menu { inset: auto auto calc(42 * var(--u)) 0; width: calc(250 * var(--u)); font-weight: 400; }
 .jca-menu-title { padding: calc(5 * var(--u)) calc(10 * var(--u)); color: var(--jca-sub); font-size: calc(13 * var(--u)); }
 .jca-choice { display: flex; align-items: center; gap: calc(10 * var(--u)); height: calc(48 * var(--u)); padding: 0 calc(10 * var(--u)); border-radius: calc(11 * var(--u)); white-space: nowrap; }
+.jca-short { height: calc(38 * var(--u)); }
 .jca-choice[data-jca-chosen] { background: var(--jca-soft); }
 .jca-choice > span { display: grid; line-height: 1.35; }
 .jca-choice b { font-size: calc(14 * var(--u)); }

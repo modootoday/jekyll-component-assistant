@@ -11,11 +11,12 @@ import { canvases, scenes } from "../script/canvases.mjs";
 import { calm } from "./quality.mjs";
 import { bars, elsewhere, paper, parts } from "./embed.mjs";
 import { numbers } from "./numbers.mjs";
+import { places } from "./places.mjs";
 import { korean, notices, refusals, smallSite } from "./small.mjs";
 import { hash, pixels, stills } from "./stills.mjs";
 
 const SCHEMES = ["light", "dark"], LAYOUTS = ["wide", "compact", "phone"], SHAPES = Object.keys(canvases).length + 2; // the phone shell is seen on two canvases
-const CSS_CAP = 12416; // gzip size of the jca.css a site loads, with the numbers of the scenes
+const CSS_CAP = 14208; // gzip size of the jca.css a site loads, with the numbers of the scenes
 const COMMON_CAP = 10368; // the same without them
 let failed = 0;
 const check = async (name, run) => {
@@ -119,6 +120,7 @@ try {
       await check("one scene plays other steps in each place", () => parts(small, b));
       await check("a printed figure is not split, and its size can be set", () => paper(small, b));
       await check("a page can load the numbers of its own scenes only", () => numbers(small, b));
+      await check("parts hold other parts, and menus open in every place", () => places(small, b));
       await check("the notice of every service can be read on every canvas", () => notices(small, b));
       small.close();
     })(),
@@ -186,7 +188,7 @@ try {
             f.dataset.jcaLayout = layout; p.render(at);
             const sizes = () => [...box.querySelectorAll(":scope > :is(.jca-mode, .jca-voice, b)")].map((e) => e.offsetWidth).join();
             value.textContent = "a"; const short = sizes(); value.textContent = "a long request ".repeat(12); const long = sizes(), b = box.getBoundingClientRect();
-            const caret = box.querySelector(".jca-caret").getBoundingClientRect(), next = [...box.children].slice(3).map((e) => e.getBoundingClientRect()).filter((e) => e.width).map((e) => e.left); seen++;
+            const caret = box.querySelector(".jca-caret").getBoundingClientRect(), next = [...box.querySelectorAll(":scope > .jca-placeholder ~ :not(.jca-files)")].map((e) => e.getBoundingClientRect()).filter((e) => e.width).map((e) => e.left); seen++;
             if (short !== long || caret.width === 0 || caret.right > Math.min(b.right, ...next) + .5) bad.push([f.dataset.jcaScene, layout, short, long].join(" "));
           }
           p.render(p.stillFrame);

@@ -6,6 +6,7 @@ message: [shown, hidden]
 answer: [shown, hidden]
 activity: [live, folded, open, hidden]
 sources: [folded, open, hidden]
+files: [shown, hidden]      # attached files; `files` of a composer puts them in it
 composer: [idle, ready, working, listening, speaking]   # the last two with voice: true
 card: [waiting, allowed, denied, hidden]
 list: [shown, hidden]
@@ -14,6 +15,7 @@ code: [shown, accepted, rejected, hidden]   # with buttons, it can be accepted o
 worker: [live, done, hidden]        # one of several agents
 media: [working, ready, hidden]     # a picture being made
 page: [shown, agent, person, done, hidden]   # a web page and who is using it
+setting: [inactive, active, hidden]   # a switch. YAML reads on and off as true and false
 menu: [closed, open]        # its choice is set under the menu's id with -choice added
 dialog: [closed, open]
 side: [closed, open]        # the menu on the left, always visible in the wide layout

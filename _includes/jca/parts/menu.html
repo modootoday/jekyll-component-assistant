@@ -1,6 +1,6 @@
-{%- comment -%}The menu that opens above the composer. A set on id-choice changes the choice. A row is addressed as id-<choice id>.{%- endcomment -%}
+{%- comment -%}A menu. It opens above the composer at the right, above its plus button with place: left, at the top right with place: top, or at the button or dialog that holds it. A set on id-choice changes the choice; none ticks nothing. A row is addressed as id-<choice id>.{%- endcomment -%}
 {%- capture _t %}|{{ _p.id }}-choice={% endcapture -%}{%- assign _c = _st | split: _t | last | split: "|" | first -%}
-<div class="jca-part jca-menu"{{ _at }}>
-<div class="jca-menu-title">{{ _p.label | escape }}</div>
-{%- for _it in _p.options %}{% capture _t %}|{{ _p.id }}-{{ _it.id }}|{% endcapture %}<div class="jca-choice" data-jca-id="{{ _p.id }}-{{ _it.id }}" data-jca-choice="{{ _p.id }}" data-jca-option="{{ _it.id }}"{% if _it.id == _c %} data-jca-chosen{% endif %}{% if _mk contains _t %} data-jca-mark{% endif %}>{% include jca/icon.html name=_it.icon %}<span><b>{{ _it.label | escape }}</b><small>{{ _it.note | escape }}</small></span><i></i>{% include jca/icon.html name="check" %}</div>{% endfor -%}
+<div class="jca-part jca-menu{% if _p.place == "left" %} jca-at-left{% endif %}"{{ _at }}>
+{% if _p.label %}<div class="jca-menu-title">{{ _p.label | escape }}</div>{% endif %}
+{%- for _it in _p.options %}{% capture _t %}|{{ _p.id }}-{{ _it.id }}|{% endcapture %}<div class="jca-choice{% unless _it.note %} jca-short{% endunless %}" data-jca-id="{{ _p.id }}-{{ _it.id }}" data-jca-choice="{{ _p.id }}" data-jca-option="{{ _it.id }}"{% if _it.id == _c %} data-jca-chosen{% endif %}{% if _mk contains _t %} data-jca-mark{% endif %}>{% if _it.icon %}{% include jca/icon.html name=_it.icon %}{% endif %}<span><b>{{ _it.label | escape }}</b>{% if _it.note %}<small>{{ _it.note | escape }}</small>{% endif %}</span><i></i>{% include jca/icon.html name="check" %}</div>{% endfor -%}
 </div>

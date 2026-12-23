@@ -1,6 +1,6 @@
 ---
 title: Scenes
-description: Eleven scenes ready to use.
+description: Thirteen scenes ready to use.
 toc: false
 sections:
   - {name: chat, visual: cards, group: chat}
@@ -9,7 +9,7 @@ sections:
 ---
 # Scenes
 
-Eleven scenes ready to use. Open one to play it, change its shape and copy its line.
+Thirteen scenes ready to use. Open one to play it, change its shape and copy its line.
 
 [Write your own](../guides/scenes.md) [Components](../components/index.md)
 

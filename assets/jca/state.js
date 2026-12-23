@@ -54,7 +54,7 @@ const part = (from, state, p) => {
 export function stateAt(scene, frame, layout = "wide") {
   const f = Math.min(durationInFrames(scene) - 1, Math.max(0, frame));
   const [w, h] = scene.layouts[layout], whole = [0, 0, w, h];
-  const state = { frame: f, step: 0, x: Math.round(scene.cursor[0] * w), y: Math.round(scene.cursor[1] * h), press: 0, agent: { x: w / 2, y: h / 2, press: 0 }, wave: 0, focus: whole, spot: [0, 0, 0, 0, 0], keys: { names: [], in: 0 }, parts: {}, typed: {}, shown: {}, number: {}, mark: {} };
+  const state = { frame: f, step: 0, x: Math.round(scene.cursor[0] * w), y: Math.round(scene.cursor[1] * h), press: 0, agent: { x: w / 2, y: h / 2, press: 0 }, wave: 0, focus: whole, spot: [0, 0, 0, 0, 0], keys: { names: [], in: 0 }, parts: {}, typed: { ...scene.typed }, shown: {}, number: {}, mark: {} };
   for (const [id, v] of Object.entries(scene.states ?? {})) state.parts[id] = part(v, v, 1);
   for (const a of scene.sequences.flatMap((s) => s.actions ?? [])) if (a.action === "stream") state.shown[a.target] = 0;
   let start = 0;

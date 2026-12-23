@@ -18,13 +18,24 @@
 .jca-stage .jca-making .jca-icon { width: calc(26 * var(--u)); height: calc(26 * var(--u)); color: var(--jca-accent); }
 .jca-making progress { width: calc(150 * var(--u)); }
 .jca-stage .jca-media[data-jca-state="ready"] .jca-making, .jca-stage .jca-media[data-jca-state="working"] .jca-picture { display: none; }
-.jca-page { display: grid; grid-template-columns: minmax(0, 1fr); gap: calc(7 * var(--u)); }
+/* The first column is for the names of the fields: as wide as the longest, at most half of the page. */
+.jca-page { display: grid; grid-template-columns: fit-content(50%) minmax(0, 1fr); gap: calc(7 * var(--u)) 0; }
+.jca-page > * { grid-column: 1 / -1; }
 .jca-page[data-jca-state="agent"] { border-color: var(--jca-focus); }
 .jca-page-title { gap: calc(6 * var(--u)); height: calc(30 * var(--u)); font-size: calc(16 * var(--u)); }
 .jca-page-title > span { gap: calc(4 * var(--u)); padding: 0 calc(9 * var(--u)); border-radius: calc(12 * var(--u)); background: var(--jca-soft); font-size: calc(13 * var(--u)); font-weight: 600; line-height: calc(24 * var(--u)); }
 .jca-stage .jca-page-title .jca-icon { width: calc(14 * var(--u)); height: calc(14 * var(--u)); color: var(--jca-accent); }
 .jca-page-title > .jca-has-agent { background: var(--jca-solid); color: var(--jca-on-solid); }
 .jca-stage .jca-page:not([data-jca-state="agent"]) .jca-has-agent, .jca-stage .jca-page:not([data-jca-state="person"]) .jca-has-person, .jca-stage .jca-page:not([data-jca-state="done"]) .jca-has-done { display: none; }
-.jca-blank { height: calc(38 * var(--u)); padding: 0 calc(12 * var(--u)); border: 1px solid var(--jca-line); border-radius: calc(10 * var(--u)); background: var(--jca-bg); font-size: calc(14 * var(--u)); }
-.jca-blank > span:first-child { flex: none; width: calc(62 * var(--u)); color: var(--jca-sub); }
+.jca-blank { display: grid; grid-template-columns: subgrid; min-height: calc(38 * var(--u)); padding: calc(5 * var(--u)) calc(12 * var(--u)); border: 1px solid var(--jca-line); border-radius: calc(10 * var(--u)); background: var(--jca-bg); font-size: calc(14 * var(--u)); }
+.jca-blank > span:first-child { min-width: calc(62 * var(--u)); padding-inline-end: calc(10 * var(--u)); color: var(--jca-sub); white-space: normal; }
+.jca-stage .jca-blank > [data-jca-lines] { display: grid; align-items: center; }
+.jca-blank > .jca-value { overflow: hidden; min-width: 0; text-overflow: ellipsis; }
+.jca-setting { display: flex; align-items: center; gap: calc(12 * var(--u)); padding: calc(7 * var(--u)) 0; border-top: 1px solid var(--jca-line); font-size: calc(14 * var(--u)); }
+.jca-setting > div { flex: 1; min-width: 0; }
+.jca-setting .jca-note { color: var(--jca-sub); font-size: calc(13 * var(--u)); }
+.jca-switch { position: relative; flex: none; width: calc(38 * var(--u)); height: calc(22 * var(--u)); border: calc(1.5 * var(--u)) solid var(--jca-sub); border-radius: calc(11 * var(--u)); }
+.jca-switch::before { content: ""; position: absolute; top: calc(3 * var(--u)); left: calc(3.5 * var(--u)); width: calc(13 * var(--u)); height: calc(13 * var(--u)); border-radius: 50%; background: var(--jca-sub); }
+.jca-setting[data-jca-state="active"] > .jca-switch { border-color: var(--jca-solid); background: var(--jca-solid); }
+.jca-setting[data-jca-state="active"] > .jca-switch::before { left: calc(18.5 * var(--u)); background: var(--jca-on-solid); }
 .jca-page .jca-card-foot { margin-top: 0; }
