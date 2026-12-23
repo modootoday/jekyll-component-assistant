@@ -10,7 +10,7 @@ updated: 2026-12-23T00:10:10Z
 
 ## Goal
 
-Any scene about the six products can be written once and shown on seven canvases, still, played, printed and exported, at a quality the tests measure.
+One assistant interface of our own that can explain what the six services do. A scene is written once and shown on seven canvases, still, played, printed and exported, at a quality the tests measure.
 
 ## Decisions this rests on
 
@@ -20,19 +20,42 @@ Any scene about the six products can be written once and shown on seven canvases
 - adr:jca/20261223001006: Actions set named states on overlapping tracks
 - adr:jca/20261223001008: Staging is drawn outside the camera, and showcase quality is measured
 
+## Coverage: what the services do, and the part that explains it
+
+From the studies of 2026-12-23. A dash means the study found nothing or could not confirm it, not that the service lacks it.
+
+| Function | Part and state in the kit | ChatGPT | Codex | Gemini | Antigravity | Grok | Grok Build |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Ask and get an answer | `composer`, `message`, `answer`; `stream` | yes | yes | yes | yes | yes | yes |
+| Choose a model or effort | `menu`: open, chosen | slider | two lists | model menu | model picker | modes | model picker |
+| Think | `activity`: live, settled | thinking row | status row | glow, steps in a menu | collapsed blocks | thinking box | row with seconds |
+| Use tools | `activity` rows: running, done, failed | tool rows | cells | Activity | work steps | search line | activity rows |
+| Show sources | `sources`: closed, open | list and marks | – | list at the right | – | source cards | – |
+| Plan first | `card` with `list`: proposed, edited, approved | research plan | Plan mode | research plan | plan with Proceed | – | plan file |
+| Ask permission | `card`: waiting, allowed, denied | approval card | choice list | approval prompt | docked prompt | card in Bot | approval card |
+| Work on a page, take over | `browser` shell, agent pointer | cloud browser | browser tab | live preview | built-in browser | – | cloud desktop |
+| Run several agents | `list` with `progress`, split `main` | agent rows | command center | – | subagents, swarm | agent rows | subagents, tiles |
+| Change code | `diff`, `code`: pending, accepted, rejected | code blocks | diff, review | Canvas changes | diff, review | code blocks | diff, changes card |
+| Work in a terminal | `terminal` shell | – | yes | ended for personal use | yes | – | yes |
+| Make a file or an image | `media`: working, ready | images, files | – | images, video | artifacts | images | canvas, images |
+| Talk | `composer`: listening, speaking | voice | – | Live | voice | voice | voice chat |
+| Continue on a phone | `phone` shell | yes | yes | yes | yes | – | yes |
+| Set up a project | `nav`, `dialog` | projects | projects | notebooks | projects | projects | projects |
+| Hit a limit or an error | `card`: limit, error | yes | yes | yes | yes | yes | yes |
+
 ## Series
 
 Each series is one or more pull requests, and `main` works after each one. A decision becomes `active` in the series that implements it.
 
 | # | Series | Done when |
 | --- | --- | --- |
-| 1 | **Foundation.** Format 2 with the action names `move`, `press`, `set`, `type`, `mark`, `canvases.yml`, the camera rule, `stateAt` split into a pure module, `measure.mjs`; `new-project` converted | the scene passes on all seven canvases, still equals playback on each |
+| 1 | **Foundation.** No themes, Lucide icons, the action names `move`, `press`, `set`, `type`, `mark`, `canvases.yml`, the camera rule, `stateAt` split into a pure module, `measure.mjs`; `new-project` converted | the scene passes on all seven canvases, still equals playback on each |
 | 2 | **Quality gate.** The nine checks, contact sheet, checks in parallel per canvas | a scene broken on purpose fails each check once |
 | 3 | **Conversation.** `message`, `answer`, `activity`, `composer`, `sources`; `set`, `stream`, `progress`; compact layout and `phone` | scene "ask, think, answer with sources" |
 | 4 | **Agent work.** `card`, `list`, `menu`, right region, agent pointer | scenes "plan, approve, proceed" and "approve from the phone" |
 | 5 | **Code.** `terminal` and `editor` shells, `code`, `diff` | scenes "fix a failing test in the terminal" and "review a change" |
 | 6 | **Staging and export.** ground, caption, spotlight, keys, title; sizes, WebVTT, master | one showcase film from the scenes above, on `wide` and `vertical` |
-| 7 | **Release 0.2.0.** Services file and notice, `chatgpt` theme deprecated, upgrade notes, English and Korean README | a copied site upgrades by following the notes |
+| 7 | **Explaining services.** `services.yml`, caption and notice, `purpose`; one scene for every row of the coverage table; English and Korean README | the coverage table has a scene in every row |
 
 Series 3, 4 and 5 touch different parts and can run at the same time after 2, as long as only one of them changes `jca.js`.
 
@@ -47,7 +70,7 @@ Series 3, 4 and 5 touch different parts and can run at the same time after 2, as
 | Fix a failing test in the terminal | `terminal`, `diff` | Codex, Grok Build, Antigravity |
 | Review a change | `editor`, `diff`, `card` | Codex, Grok Build, Antigravity |
 | Several agents at once | `list`, `progress` | Grok, Antigravity, Codex, Grok Build |
-| Set up a project | today's scene in format 2 | ChatGPT |
+| Set up a project | today's scene | ChatGPT |
 
 ## Risks
 
