@@ -59,6 +59,10 @@
 .site-gallery > * { grid-column: span 12; }
 @media (min-width: 48rem) { .site-gallery > * { grid-column: span 4; } .site-gallery > [data-shape="wide"], .site-gallery > [data-shape="classic"] { grid-column: span 6; } .site-gallery > [data-shape="vertical"] { grid-column: span 4; } .site-gallery > [data-shape="card"] { grid-column: span 8; } }
 .site-result .jca { max-width: min(100%, 44rem); }
+/* Pictures in a lesson, as the guide shows them */
+.lesson-picture { margin: 1.5rem 0; break-inside: avoid; }
+.lesson-picture .jca { margin: 0 auto; }
+.lesson-picture p { margin: .5rem 0 0; text-align: center; font-size: .9375rem; }
 /* Stills side by side */
 .site-stills { display: grid; gap: 1.5rem; grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr)); margin-top: 1rem; }
 .site-stills .jca { margin: 0; max-width: none; }

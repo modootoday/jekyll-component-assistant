@@ -1,0 +1,24 @@
+---
+layout: doc
+---
+{%- comment -%}Draws a scene where a paragraph is only a link to #scene-<name>. The name is an entry of the page's pictures, or a scene.{%- endcomment -%}
+{%- assign lesson_parts = content | split: '<p><a href="#scene-' -%}
+{{- lesson_parts[0] -}}
+{%- for lesson_part in lesson_parts offset: 1 -%}
+  {%- assign lesson_link = lesson_part | split: '</p>' | first -%}
+  {%- assign lesson_words = lesson_link | split: '</a>' -%}
+  {%- if lesson_words.size == 1 -%}
+    {%- assign lesson_name = lesson_link | split: '"' | first -%}
+    {%- assign lesson_open = lesson_link | split: ">" | first | append: ">" -%}
+    {%- assign lesson_close = lesson_link | append: '</p>' -%}
+    {%- assign pic = page.pictures[lesson_name] -%}
+    {%- assign lesson_scene = pic.scene | default: lesson_name -%}
+<div class="lesson-picture">
+{% include jca/scene.html scene=lesson_scene canvas=pic.canvas still=pic.still from=pic.from to=pic.to controls=pic.controls steps=false %}
+<p>{{ lesson_words[0] | remove_first: lesson_open }}</p>
+</div>
+{{- lesson_part | remove_first: lesson_close -}}
+  {%- else -%}
+<p><a href="#scene-{{ lesson_part }}
+  {%- endif -%}
+{%- endfor -%}

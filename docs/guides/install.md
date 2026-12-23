@@ -85,7 +85,7 @@ In a lesson, the picture often shows one step of a longer flow, and nothing may 
 {% include jca/scene.html scene="new-project" canvas="square" from="open-dialog" to="type-name" controls="below" %}
 ```
 
-The steps before `from` have already happened when the picture starts, and the bar and the list count only the steps from `from` to `to`. The still, on the page and in print, is the end of `to`. The same scene can stand on a page several times with other steps.
+The steps before `from` have already happened when the picture starts, and the bar and the list count only the steps from `from` to `to`. The still, on the page and in print, is the end of `to`. The same scene can stand on a page several times with other steps. [Write a lesson](lessons.md) shows how to place pictures without Liquid in the text.
 
 ## On paper
 
