@@ -14,19 +14,19 @@ export function buildSite() {
   if (r.status !== 0) throw new Error(`The Jekyll build failed\n${r.stdout}${r.stderr}`);
 }
 
-const TYPES = { ".html": "text/html; charset=utf-8", ".css": "text/css", ".js": "text/javascript", ".json": "application/json", ".svg": "image/svg+xml", ".webp": "image/webp", ".png": "image/png" };
+const TYPES = { ".html": "text/html; charset=utf-8", ".css": "text/css", ".js": "text/javascript", ".json": "application/json", ".svg": "image/svg+xml", ".webp": "image/webp", ".png": "image/png", ".xml": "application/xml" };
 // Served as a site with a strict CSP would. The checks and the exports all run under this policy.
 export const CSP = "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'; require-trusted-types-for 'script'";
-export async function serve(dir) {
+export async function serve(dir, { csp = CSP, port = 0 } = {}) {
   const base = resolve(dir);
   const server = createServer((req, res) => {
     let file = normalize(join(base, decodeURIComponent(new URL(req.url, "http://x").pathname)));
     if (!file.startsWith(base)) return res.writeHead(403).end();
     if (existsSync(file) && statSync(file).isDirectory()) file = join(file, "index.html");
     if (!existsSync(file)) return res.writeHead(404).end();
-    res.writeHead(200, { "content-type": TYPES[extname(file)] ?? "application/octet-stream", "content-security-policy": CSP }).end(readFileSync(file));
+    res.writeHead(200, { "content-type": TYPES[extname(file)] ?? "application/octet-stream", ...(csp && { "content-security-policy": csp }) }).end(readFileSync(file));
   });
-  await new Promise((ok) => server.listen(0, "127.0.0.1", ok));
+  await new Promise((ok) => server.listen(port, "127.0.0.1", ok));
   return { url: `http://127.0.0.1:${server.address().port}`, close: () => server.close() };
 }
 

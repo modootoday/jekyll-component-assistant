@@ -1,0 +1,4 @@
+- title: Guides
+  url: /guides/install/
+  items:
+    - {title: Install, url: /guides/install/}

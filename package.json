@@ -7,8 +7,10 @@
   "engines": { "node": ">=22" },
   "scripts": {
     "render": "node script/render.mjs",
+    "site": "node script/site.mjs --serve",
     "test": "node test/check.mjs",
     "test:project": "node --test \"test/project/*.test.mjs\"",
+    "test:site": "node test/site.mjs",
     "changelog": "npx --yes git-cliff@2.14.2 --config cliff.toml --output CHANGELOG.md"
   }
 }

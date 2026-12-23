@@ -1,0 +1,12 @@
+columns:
+  - title: Docs
+    items:
+      - {title: Install, url: /guides/install/}
+  - title: Reference
+    items:
+      - {title: Changelog, url: "https://github.com/modootoday/jekyll-component-assistant/blob/main/CHANGELOG.md"}
+  - title: Project
+    items:
+      - {title: GitHub, url: "https://github.com/modootoday/jekyll-component-assistant"}
+      - {title: modoo.today theme, url: "https://modootoday.github.io/jekyll-theme-modootoday/"}
+copyright: modoo.today assistant · MIT License

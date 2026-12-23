@@ -1,0 +1,27 @@
+# The showcase site (adr:jca/20261223062019). script/site.mjs adds the kit and the date of each page, then builds. The theme is a release, never a branch.
+title: modoo.today assistant
+description: A Jekyll kit that draws an AI assistant's screen in code, for lessons, docs and films.
+lang: en
+url: https://modootoday.github.io
+baseurl: /jekyll-component-assistant
+repository: modootoday/jekyll-component-assistant
+remote_theme: modootoday/jekyll-theme-modootoday@v1.21.0
+plugins: [jekyll-remote-theme, jekyll-sitemap, jekyll-relative-links]
+markdown: kramdown
+kramdown: {input: GFM, syntax_highlighter: rouge}
+permalink: pretty
+modootoday:
+  logo: brand
+  favicon: brand
+  nav: main
+  lists: {link_chips: true, titled_items: true}
+  heading_anchors: true
+  csp: strict
+  asset_version: build
+  edit_url: https://github.com/modootoday/jekyll-component-assistant/edit/main/docs/
+  feedback: {issues: https://github.com/modootoday/jekyll-component-assistant/issues, helpful: true, labels: [docs-feedback]}
+  site_css: [/assets/jca/jca.css, /assets/site/site.css]
+  scripts:
+    site: {src: /assets/site/site.js, preload: [/assets/jca/jca.js, /assets/jca/screen.js, /assets/jca/state.js]}
+defaults:
+  - {scope: {path: ""}, values: {layout: doc}}

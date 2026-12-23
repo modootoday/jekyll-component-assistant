@@ -1,0 +1,3 @@
+{% assign _x = include.section %}<div class="site-together"><button type="button" class="site-play" hidden>Play all three</button><div class="site-shapes">
+{% for c in _x.canvases %}<div class="site-shape" data-shape="{{ c }}">{% assign _c = c %}{% include jca/scene.html scene=_x.scene canvas=_c steps=false %}<p><b>{{ _x.names[forloop.index0] }}</b> {{ _x.uses[forloop.index0] }}</p></div>{% endfor %}
+</div></div>

@@ -1,0 +1,18 @@
+/* Three shapes side by side at one height */
+.site-play { display: block; margin: 0 0 1.25rem; padding: 0 1.25rem; min-height: 2.75rem; border: 0; border-radius: var(--mt-radius); background: var(--mt-primary); color: var(--mt-primary-foreground, #fff); font: inherit; font-weight: 600; cursor: pointer; }
+.site-play[hidden] { display: none; }
+.site-shapes { display: grid; gap: 1.5rem; }
+.site-shapes .jca { max-width: none; }
+.site-shapes .jca-controls { display: none; }
+.site-shape > p { margin: .75rem 0 0; color: var(--mt-muted-foreground); font-size: .9375rem; }
+.site-shape > p b { color: var(--mt-foreground); margin-inline-end: .25rem; }
+@media (min-width: 48rem) { .site-shapes { grid-template-columns: 1.7778fr 1fr .5625fr; align-items: start; } }
+@media (max-width: 47.99rem) { .site-shape[data-shape="vertical"] { max-width: 16rem; } }
+/* The hero keeps the theme's picture and wash; the figure takes the place of its drawing */
+.site-hero { grid-column: 2; grid-row: 1 / span 9; align-self: center; min-width: 0; }
+.site-shape .jca { margin: 0; }
+.site-hero .jca, .site-result .jca { margin: 0; max-width: none; }
+.site-hero .jca-frame { box-shadow: 0 1.5rem 3rem -1rem rgb(0 0 0 / .35); }
+.site-hero .jca-count { padding: .125rem .5rem; border-radius: .5rem; background: var(--mt-background); color: var(--mt-foreground); font-weight: 600; }
+@media (max-width: 48rem) { .site-hero { grid-column: 1; grid-row: auto; width: 100%; margin-top: 1.5rem; } }
+.site-result .jca { max-width: min(100%, 44rem); }
