@@ -105,18 +105,18 @@ try {
       assert.deepEqual(r.seen, []); await page.close();
       return `${r.count} values`;
     }),
-    check("three shapes play together, and without JavaScript they are stills", async () => {
-      const page = await chrome.open(site.url); await settle(page);
-      const frames = () => page.evaluate(`import("${BASE}assets/jca/jca.js").then(({ getPlayer }) => [...document.querySelectorAll(".site-shapes figure.jca")].map((f) => getPlayer(f).frame))`);
-      await page.evaluate(`document.querySelector(".site-play").click()`);
-      const first = await frames(); await new Promise((ok) => setTimeout(ok, 700)); const then = await frames();
-      assert.equal(first.length, 3); assert.ok(then.every((n, i) => n > first[i] && Math.abs(n - then[0]) <= 2), `${first} to ${then}`);
-      const plain = await chrome.open(site.url, { js: false });
-      assert.deepEqual(await plain.evaluate(`[document.querySelectorAll("figure.jca button").length, document.querySelector(".site-play").offsetHeight, [...document.querySelectorAll(".jca-stage")].every((s) => s.offsetHeight > 100)]`), [0, 0, true]);
-      await page.close(); await plain.close();
-    }),
   ]);
   // On their own: a page in front stops playback in the ones behind.
+  await check("three shapes play together, and without JavaScript they are stills", async () => {
+    const page = await chrome.open(site.url); await settle(page);
+    const frames = () => page.evaluate(`import("${BASE}assets/jca/jca.js").then(({ getPlayer }) => [...document.querySelectorAll(".site-shapes figure.jca")].map((f) => getPlayer(f).frame))`);
+    await page.evaluate(`document.querySelector(".site-play").click()`);
+    const first = await frames(); await new Promise((ok) => setTimeout(ok, 700)); const then = await frames();
+    assert.equal(first.length, 3); assert.ok(then.every((n, i) => n > first[i] && Math.abs(n - then[0]) <= 2), `${first} to ${then}`);
+    const plain = await chrome.open(site.url, { js: false });
+    assert.deepEqual(await plain.evaluate(`[document.querySelectorAll("figure.jca button").length, document.querySelector(".site-play").offsetHeight, [...document.querySelectorAll(".jca-stage")].every((s) => s.offsetHeight > 100)]`), [0, 0, true]);
+    await page.close(); await plain.close();
+  });
   await check("films play with their captions under the policy, and every scene has files to download", () => films(chrome, site.url, pages, html));
   await check("every scene page offers every shape, frame and colour", () => studio(chrome, site.url, settle));
   await check("full screen covers the page whatever width the site gives a scene", async () => {
