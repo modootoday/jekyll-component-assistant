@@ -8,7 +8,7 @@ import { buildSite, launch, root, serve, stage } from "../script/browser.mjs";
 import { measure } from "../script/measure.mjs";
 import { canvases, scenes } from "../script/canvases.mjs";
 import { calm } from "./quality.mjs";
-import { korean, refusals, smallSite } from "./small.mjs";
+import { korean, notices, refusals, smallSite } from "./small.mjs";
 import { hash, pixels, stills } from "./stills.mjs";
 
 const SCHEMES = ["light", "dark"], LAYOUTS = ["wide", "compact", "phone"], SHAPES = Object.keys(canvases).length + 2; // the phone shell is seen on two canvases
@@ -111,6 +111,7 @@ try {
       if (!small) return;
       await check("scenes that break the rules on services are not drawn", () => refusals(small));
       await check("a Korean scene types letter by letter and keeps its lines", () => korean(small, b));
+      await check("the notice of every service can be read on every canvas", () => notices(small, b));
       small.close();
     })(),
 
