@@ -1,0 +1,14 @@
+{%- comment -%}
+코드. rows의 줄은 text(그대로), add(더한 줄), del(지운 줄) 가운데 하나이고, from은 첫 줄의 번호다.
+지운 줄에는 옛 번호, 나머지에는 새 번호가 붙는다. 줄마다 id-순서(1부터)로 가리킬 수 있고 stream으로 한 줄씩 나온다.
+{%- endcomment -%}
+{%- assign _old = _p.from | default: 1 -%}{%- assign _new = _old -%}{%- assign _add = 0 -%}{%- assign _del = 0 -%}
+{%- for _it in _p.rows -%}{%- if _it.add -%}{%- assign _add = _add | plus: 1 -%}{%- elsif _it.del -%}{%- assign _del = _del | plus: 1 -%}{%- endif -%}{%- endfor -%}
+<div class="jca-part jca-code"{{ _at }}>
+<div class="jca-code-title" data-jca-id="{{ _p.id }}-title">{% include jca/icon.html name="file-code" %}<b>{{ _p.title | escape }}</b><i></i>{% if _add > 0 %}<span class="jca-plus">+{{ _add }}</span>{% endif %}{% if _del > 0 %}<span class="jca-minus">−{{ _del }}</span>{% endif %}</div>
+<div class="jca-rows{% if _empty %} jca-empty{% endif %}" data-jca-stream="{{ _p.id }}">
+{%- for _it in _p.rows %}{% capture _t %}|{{ _p.id }}-{{ forloop.index }}|{% endcapture %}<div class="jca-line{% if _it.add %} jca-added{% elsif _it.del %} jca-removed{% endif %}" data-jca-id="{{ _p.id }}-{{ forloop.index }}"{% if _mk contains _t %} data-jca-mark{% endif %}><span>{% if _it.del %}{{ _old }}{% else %}{{ _new }}{% endif %}</span><span>{% if _it.add %}+{% elsif _it.del %}−{% endif %}</span><span class="jca-src">{{ _it.add | default: _it.del | default: _it.text | escape }}</span></div>
+{%- unless _it.add %}{% assign _old = _old | plus: 1 %}{% endunless %}{% unless _it.del %}{% assign _new = _new | plus: 1 %}{% endunless %}{% endfor -%}
+</div>
+{% if _p.buttons %}{% include jca/foot.html yes=_p.accepted no=_p.rejected %}{% endif %}
+</div>

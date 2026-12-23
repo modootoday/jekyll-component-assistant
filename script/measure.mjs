@@ -46,6 +46,8 @@ export const measure = (page, scene) => page.evaluate(`(async () => {
         const n = Math.max(1, Math.round(need / line)), have = +css.getPropertyValue(layout === "wide" ? "--wl" : "--cl");
         if (need && n > have) lines.add(layout + ": “" + el.textContent.trim().slice(0, 20) + "” " + n + "줄이 필요한데 lines는 " + have);
       }
+      // 코드와 출력은 줄을 바꾸지 않으므로 넘치면 알린다
+      for (const el of camera.querySelectorAll(".jca-src, .jca-command .jca-item > span")) if (el.scrollWidth > el.clientWidth + 1) lines.add(layout + ": “" + el.textContent.trim() + "” 줄이 너무 김");
       if (!seq.focus) continue;
       const boxes = seq.focus.map((id) => (step.parts[id] = box(id)));
       if (!items.get("pointer").hasAttribute("data-jca-away")) boxes.push(${JSON.stringify(CURSOR)}.map((d, j) => at.person[j % 2] + d));

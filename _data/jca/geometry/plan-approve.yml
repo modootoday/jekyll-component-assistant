@@ -10,8 +10,11 @@ wide:
     focus: [131, 33, 377, 278]
     points: {}
   approve:
-    focus: [131, 211, 377, 182]
+    focus: [131, 85, 377, 226]
     points: {plan-go: [449, 264]}
+  work:
+    focus: [131, 211, 377, 182]
+    points: {}
   result:
     focus: [352, 35, 288, 217]
     points: {doc: [513, 189]}
@@ -26,8 +29,11 @@ compact:
     focus: [0, 33, 320, 278]
     points: {}
   approve:
-    focus: [0, 251, 320, 182]
+    focus: [0, 85, 320, 226]
     points: {plan-go: [269, 264]}
+  work:
+    focus: [0, 251, 320, 182]
+    points: {}
   result:
     focus: [0, 35, 320, 217]
     points: {doc: [174, 189]}
@@ -42,8 +48,11 @@ phone:
     focus: [0, 63, 320, 278]
     points: {}
   approve:
-    focus: [0, 304, 320, 182]
+    focus: [0, 115, 320, 226]
     points: {plan-go: [269, 294]}
+  work:
+    focus: [0, 304, 320, 182]
+    points: {}
   result:
     focus: [0, 65, 320, 217]
     points: {doc: [174, 219]}

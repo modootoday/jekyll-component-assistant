@@ -1,0 +1,40 @@
+# Written by script/measure.mjs. Do not edit.
+wide:
+  ask:
+    focus: [0, 330, 520, 70]
+    points: {}
+  fail:
+    focus: [0, 21, 520, 189]
+    points: {}
+  fix:
+    focus: [0, 153, 520, 214]
+    points: {}
+  pass:
+    focus: [0, 211, 520, 156]
+    points: {}
+compact:
+  ask:
+    focus: [0, 410, 320, 70]
+    points: {}
+  fail:
+    focus: [0, 21, 320, 189]
+    points: {}
+  fix:
+    focus: [0, 173, 320, 214]
+    points: {}
+  pass:
+    focus: [0, 268, 320, 179]
+    points: {}
+phone:
+  ask:
+    focus: [0, 546, 320, 94]
+    points: {}
+  fail:
+    focus: [0, 63, 320, 215]
+    points: {}
+  fix:
+    focus: [0, 241, 320, 213]
+    points: {}
+  pass:
+    focus: [0, 386, 320, 197]
+    points: {}

@@ -8,7 +8,7 @@ AI 서비스가 어떻게 작동하는지 강의자료, 문서, 영상에서 설
 
 ChatGPT, Codex, Gemini, Antigravity, Grok 같은 서비스의 생김새를 베끼지 않습니다. 그 서비스들이 하는 일을 설명할 수 있는 부품을 갖춥니다. 각 AI 서비스 회사와 관계없으며, 회사의 로고, 전용 글꼴, 공식 아이콘, 서비스 코드나 CSS를 넣지 않습니다. 아이콘은 [Lucide](https://lucide.dev)를 씁니다.
 
-지금은 장면이 네 개 있습니다. `ask-sources`(묻고, 생각하고, 출처와 함께 답하기), `plan-approve`(계획을 승인하고 맡기기), `phone-approve`(휴대폰에서 허락하거나 거절하기), `new-project`입니다. 나머지 부품은 [개발 계획](.spec/plan/20261223001010-build-the-ui-kit-in-seven-pull-request-series.plan.md)에 따라 더합니다. 아직 릴리스하지 않았으며, 장면 형식은 예고 없이 바뀔 수 있습니다.
+지금은 장면이 여섯 개 있습니다. `ask-sources`(묻고, 생각하고, 출처와 함께 답하기), `plan-approve`(계획을 승인하고 맡기기), `phone-approve`(휴대폰에서 허락하거나 거절하기), `fix-test`(터미널에서 실패한 테스트 고치기), `review-change`(편집기에서 바꾼 코드 살펴보기), `new-project`입니다. 나머지 부품은 [개발 계획](.spec/plan/20261223001010-build-the-ui-kit-in-seven-pull-request-series.plan.md)에 따라 더합니다. 아직 릴리스하지 않았으며, 장면 형식은 예고 없이 바뀔 수 있습니다.
 
 ## 쓰기
 
@@ -20,7 +20,7 @@ ChatGPT, Codex, Gemini, Antigravity, Grok 같은 서비스의 생김새를 베�
 |---|---|
 | `scene` | `_data/jca/scenes/`의 파일 이름(필수) |
 | `canvas` | 화면 모양. `_data/jca/canvases.yml`의 이름인 `wide`, `classic`, `square`, `portrait`, `tall`, `vertical`, `card` 가운데 하나. 기본값은 장면의 `canvas` |
-| `shell` | `phone`이면 휴대폰 틀에 담아 보입니다. 기본값은 `window` |
+| `shell` | `window`, `terminal`, `editor`, `phone` 가운데 하나. 기본값은 장면에 적은 것 |
 | `still` | 정지 화면으로 보일 단계 이름. 기본값은 장면의 `still` |
 | `scheme` | `light`나 `dark`로 고정. 없으면 페이지를 따릅니다 |
 | `steps` | `false`면 아래의 단계 글을 숨깁니다 |
@@ -80,11 +80,13 @@ sequences:                  # 단계. 앞 단계가 끝나면 다음 단계가 �
 | `menu`(입력창이 여는 메뉴) | `closed`, `open`. 고른 것은 `<id>-choice`로 바꿉니다 |
 | `card`(계획, 권한 요청) | `waiting`, `allowed`, `denied`, `hidden` |
 | `list`(할 일) | `shown`, `hidden`. 숫자가 끝난 개수입니다 |
+| `command`(명령과 출력) | `live`, `done`, `failed`, `hidden` |
+| `code`(줄마다 `text`, `add`, `del`) | `shown`, `accepted`, `rejected`, `hidden` |
 | `dialog`(창), `side`(메뉴), `right`(오른쪽 영역) | `closed`, `open` |
 | `pointer`(사람의 커서) | `shown`, `hidden` |
 | `agent`(어시스턴트의 커서) | `hidden`, `shown` |
 
-부품 안의 자리는 `composer-send`처럼 부품의 id 뒤에 이름을 붙입니다. 줄이 바뀔 수 있는 글에는 줄 수를 `lines: [1, 2]`(넓은 배치, 좁은 배치)처럼 적습니다. 모자라면 `measure.mjs`가 알려 줍니다.
+부품 안의 자리는 `composer-send`처럼 부품의 id 뒤에 이름을 붙입니다. 줄이 바뀔 수 있는 글에는 줄 수를 `lines: [1, 2]`(넓은 배치, 좁은 배치)처럼 적습니다. 모자라면 `measure.mjs`가 알려 줍니다. 코드는 줄이 바뀌지 않습니다. 좁은 배치에서 한 줄에 27자쯤 들어가고, 더 길면 `measure.mjs`가 알려 줍니다.
 
 `fromFrame`은 단계의 첫 프레임을 0으로 셉니다. 동작은 단계가 끝나기 전에 마칩니다. 단계의 정지 화면은 그 단계의 마지막 프레임입니다.
 
@@ -96,7 +98,7 @@ sequences:                  # 단계. 앞 단계가 끝나면 다음 단계가 �
 | `mark` | `target`에 테두리를 두릅니다. 그 단계 안에서만 보입니다 |
 | `press` | 누른 자리에 원이 퍼집니다 |
 | `set` | `target`을 그 부품의 다른 상태(`state`)로 바꿉니다 |
-| `stream` | `target`의 내용이 흘러나옵니다. 답은 낱말마다, 활동은 줄마다 나옵니다 |
+| `stream` | `target`의 내용이 흘러나옵니다. 답은 낱말마다, 활동과 출력, 코드는 줄마다 나옵니다 |
 | `progress` | `target`의 숫자가 `to`까지 바뀝니다. 글에 적은 `{n}`이나 할 일에서 끝난 개수입니다 |
 | `type` | `text`를 입력합니다. 한글은 자모 순서로 쌓입니다 |
 

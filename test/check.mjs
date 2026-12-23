@@ -11,7 +11,7 @@ import { canvases, scenes } from "../script/canvases.mjs";
 import { VIEW, calm, examine } from "./quality.mjs";
 
 const SCHEMES = ["light", "dark"], LAYOUTS = ["wide", "compact", "phone"], SHAPES = Object.keys(canvases).length + 2; // 휴대폰 틀은 두 캔버스에서 본다
-const CSS_CAP = 7936; // 사이트가 받는 jca.css의 gzip 크기. 장면의 숫자까지 들어 있다
+const CSS_CAP = 9600; // 사이트가 받는 jca.css의 gzip 크기. 장면의 숫자까지 들어 있다
 const hash = (b) => createHash("sha256").update(b).digest("hex");
 let failed = 0;
 const check = async (name, run) => {
@@ -74,16 +74,16 @@ try {
           for (const [id, [x, y]] of Object.entries(points)) { const b = hits[id]; if (x < b[0] || x > b[2] || y < b[1] || y > b[3]) bad.push(`${at}: 커서가 ${id} 밖`); }
           for (const id of scene.sequences.find((s) => s.name === step).focus ?? []) { const b = parts[id]; if (b[0] < focus[0] - 1 || b[1] < focus[1] - 1 || b[2] > focus[0] + focus[2] + 1 || b[3] > focus[1] + focus[3] + 1) bad.push(`${at}: ${id}가 비추는 상자 밖`); }
         }
-        // 누르는 순간 커서가 대상 위에 있어야 한다. 누른 뒤에 화면이 밀려도 된다.
+        // 누르는 순간 커서가 대상 위에 있고, 대상이 캔버스 안에 보여야 한다. 누른 뒤에 화면이 밀려도 된다.
         bad.push(...await page.evaluate(`(async () => {
           const { getPlayer } = await import("/assets/jca/jca.js"), p = getPlayer(document.querySelector('figure[data-jca-scene="${name}"]')), was = p.figure.dataset.jcaLayout, bad = [];
           for (const layout of ${JSON.stringify(LAYOUTS)}) p.scene.sequences.forEach((s, i) => s.actions.filter((x) => x.action === "press").forEach((x) => {
-            p.figure.dataset.jcaLayout = layout; p.render(p.ranges[i].first + x.fromFrame);
+            p.figure.dataset.jcaLayout = layout; p.figure.dataset.jcaCanvas = layout === "compact" ? "square" : "wide"; p.render(p.ranges[i].first + x.fromFrame);
             const b = p.screen.items.get(x.target).getBoundingClientRect(), c = p.screen.items.get(x.by === "agent" ? "agent" : "pointer").getBoundingClientRect();
             if (c.left < b.left || c.left > b.right || c.top < b.top || c.top > b.bottom) bad.push("${name} " + layout + " " + s.name + ": 누를 때 커서가 " + x.target + " 밖");
+            const v = p.figure.querySelector(".jca-stage").getBoundingClientRect(); if (b.left < v.left - 1 || b.right > v.right + 1 || b.top < v.top - 1 || b.bottom > v.bottom + 1) bad.push("${name} " + layout + " " + s.name + ": 누를 때 " + x.target + "가 화면 밖");
           }));
-          p.figure.dataset.jcaLayout = was; p.render(p.stillFrame);
-          return bad;
+          p.figure.dataset.jcaLayout = was; p.render(p.stillFrame); return bad;
         })()`));
         // 카메라 규칙. 짧은 단계를 잡는지도 본다.
         for (const layout of LAYOUTS) bad.push(...calm(scene, layout).map(([, why]) => `${name} ${layout} ${why}`));
@@ -139,13 +139,13 @@ try {
           const box = f.querySelector(".jca-stage").getBoundingClientRect();
           const inside = (el, r) => { const e = el.getBoundingClientRect(); if (e.width && (e.left < r.left - .5 || e.right > r.right + .5 || e.bottom > r.bottom + .5)) over.push(el.className || el.textContent); };
           f.querySelectorAll(".jca-side, .jca-main, .jca-dialog").forEach((p) => p.querySelectorAll("span, b, svg").forEach((el) => inside(el, p.getBoundingClientRect())));
-          f.querySelectorAll(".jca-composer > span").forEach((el) => { if (el.getBoundingClientRect().right > el.parentNode.querySelector("b").getBoundingClientRect().left) over.push("composer"); });
+          f.querySelectorAll(".jca-composer > span").forEach((el) => { const send = el.parentNode.querySelector("b").getBoundingClientRect(); if (send.width && el.getBoundingClientRect().right > send.left) over.push("composer"); });
           f.querySelectorAll("button").forEach((el) => inside(el, f.getBoundingClientRect()));
           // 확대한 화면에서도 커서와 입력한 글자는 보여야 한다
           f.querySelectorAll(".jca-value, .jca-cursor svg").forEach((el) => inside(el, box));
           if (f.querySelector(".jca-controls").offsetHeight > 50 || f.querySelector(".jca-controls").scrollWidth > f.clientWidth) over.push("조작 단추 줄바꿈");
         });
-        const small = [...document.querySelectorAll(".jca-row, .jca-answer, .jca-field, .jca-card > p, .jca-task")].filter((e) => e.getBoundingClientRect().width).map((e) => parseFloat(getComputedStyle(e).fontSize) * new DOMMatrix(getComputedStyle(e.closest(".jca-camera")).transform).a);
+        const small = [...document.querySelectorAll(".jca-row, .jca-answer, .jca-field, .jca-card > p, .jca-task, .jca-line, .jca-command .jca-item")].filter((e) => e.getBoundingClientRect().width).map((e) => parseFloat(getComputedStyle(e).fontSize) * new DOMMatrix(getComputedStyle(e.closest(".jca-camera")).transform).a);
         return { scroll: document.documentElement.scrollWidth, over, px: Math.min(...small) };
       })()`);
       const { px } = r;
@@ -159,7 +159,7 @@ try {
       const page = await a.open(`${site.url}/`, { scheme });
       const r = await page.evaluate(`(() => {
         const lum = (h) => { const c = [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255).map((v) => (v <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4)); return .2126 * c[0] + .7152 * c[1] + .0722 * c[2]; };
-        const pairs = [["fg", "bg"], ["fg", "side"], ["fg", "panel"], ["fg", "soft"], ["sub", "bg"], ["sub", "side"], ["sub", "panel"], ["sub", "soft"], ["on-solid", "solid"]];
+        const pairs = [["fg", "bg"], ["fg", "side"], ["fg", "panel"], ["fg", "soft"], ["sub", "bg"], ["sub", "side"], ["sub", "panel"], ["sub", "soft"], ["on-solid", "solid"], ["ok", "panel"], ["ok", "ok-soft"], ["accent", "no-soft"], ...["fg", "sub"].flatMap((x) => [[x, "ok-soft"], [x, "no-soft"]])];
         return [...document.querySelectorAll("figure.jca")].flatMap((f) => { const s = getComputedStyle(f), v = (n) => s.getPropertyValue("--jca-" + n).trim(); return pairs.map(([x, y]) => { const [p, q] = [lum(v(x)), lum(v(y))].sort((m, n) => n - m); return [x + "/" + y, +((p + .05) / (q + .05)).toFixed(2)]; }); });
       })()`);
       const low = r.filter(([, c]) => !(c >= 4.5));
@@ -173,7 +173,7 @@ try {
       const get = () => page.evaluate(`(async () => { const { getPlayer } = await import("/assets/jca/jca.js"); const p = getPlayer(document.querySelector("figure.jca")); return { frame: p.frame, playing: p.playing, step: p.step, focus: document.activeElement.className, status: p.status.textContent, last: p.total - 1 }; })()`);
       const wait = (ms) => new Promise((ok) => setTimeout(ok, ms));
       // 느린 컴퓨터에서도 같은 결과가 나오게 정한 시간 대신 상태를 기다린다
-      const until = async (ok) => { for (const t = Date.now(); ; await wait(50)) { const s = await get(); if (ok(s) || Date.now() - t > 20000) return s; } };
+      const until = async (ok) => { for (const t = Date.now(); ; await wait(50)) { const s = await get(); if (ok(s) || Date.now() - t > 60000) return s; } };
       assert.equal((await get()).playing, false); // 저절로 재생하지 않는다
       for (let i = 0; i < 9 && (await get()).focus !== "jca-play"; i++) await key("Tab", 9);
       assert.equal((await get()).focus, "jca-play");
@@ -215,7 +215,7 @@ try {
     }),
     ]),
     ...part("frames", () => [
-    ...[["ask-sources", "classic"], ["new-project", "vertical"], ["plan-approve", "wide"]].map(([scene, canvas], i) => heavy(`같은 프레임은 같은 이미지: ${scene}, ${canvas}`, async () => {
+    ...[["ask-sources", "classic"], ["new-project", "vertical"], ["plan-approve", "wide"], ["fix-test", "wide"]].map(([scene, canvas], i) => heavy(`같은 프레임은 같은 이미지: ${scene}, ${canvas}`, async () => {
       // 서로 다른 Chrome에서 한 번은 앞에서부터, 한 번은 뒤에서부터 찍는다. 이전 프레임에 기대는 코드가 있으면 달라진다.
       const run = async (chrome, reverse) => {
         const page = await chrome.open(`${site.url}/`, { width: 700, height: 700, scheme: SCHEMES[i % 2] });

@@ -1,0 +1,83 @@
+title: 터미널에서 실패한 테스트를 고칩니다
+description: 터미널에서 실패한 테스트를 고쳐 달라고 하자 어시스턴트가 테스트를 돌려 원인을 찾고, 코드 한 줄을 바꾼 뒤 다시 돌려 통과를 확인하는 화면
+shell: terminal
+width: 520
+height: 400
+fps: 30
+still: fix
+canvas: portrait
+cursor: [0.7, 0.8]
+pointer: hidden        # 터미널에서는 키보드만 쓴다
+
+name: 어시스턴트
+main:
+  - {id: question, kind: message, state: hidden, text: 실패한 테스트 고쳐 줘}
+  - id: test
+    kind: command
+    state: hidden
+    text: npm test
+    items:
+      - {icon: check, label: 한 개는 제값}
+      - {icon: x, label: 세 개부터 10% 할인}
+      - {label: "기대 27000, 실제 30000"}
+  - id: patch
+    kind: code
+    state: hidden
+    title: src/cart.js
+    from: 4
+    rows:
+      - {text: "const sum = price * count;"}
+      - {del: "if (count > 3) {"}
+      - {add: "if (count >= 3) {"}
+      - {text: "  return sum * 0.9;"}
+      - {text: "}"}
+  - id: retest
+    kind: command
+    state: hidden
+    text: npm test
+    items:
+      - {icon: check, label: 한 개는 제값}
+      - {icon: check, label: 세 개부터 10% 할인}
+  - id: answer
+    kind: answer
+    state: hidden
+    blocks:
+      - {text: 세 개일 때도 할인되게 고쳤습니다., lines: [1, 2]}
+  - {id: composer, kind: composer, placeholder: 무엇이든 맡겨 보세요}
+
+sequences:
+  - name: ask
+    label: 터미널에서 할 일을 적고 Enter를 누릅니다.
+    durationInFrames: 78
+    focus: [composer]
+    actions:
+      - {action: set, target: composer, state: ready, fromFrame: 6, durationInFrames: 2}
+      - {action: type, target: composer, text: 실패한 테스트 고쳐 줘, fromFrame: 12, durationInFrames: 48}
+  - name: fail
+    label: 어시스턴트가 테스트를 돌려 어디서 틀리는지 봅니다.
+    durationInFrames: 102
+    focus: [question, test]
+    actions:
+      - {action: set, target: composer, state: working, fromFrame: 0, durationInFrames: 2}
+      - {action: set, target: question, state: shown, fromFrame: 0, durationInFrames: 10}
+      - {action: set, target: test, state: live, fromFrame: 16, durationInFrames: 10}
+      - {action: stream, target: test, fromFrame: 34, durationInFrames: 36}
+      - {action: set, target: test, state: failed, fromFrame: 72, durationInFrames: 2}
+  - name: fix
+    label: 원인이 된 한 줄을 바꾸고, 바꾼 곳을 보여 줍니다.
+    durationInFrames: 96
+    focus: [patch]
+    actions:
+      - {action: set, target: patch, state: shown, fromFrame: 6, durationInFrames: 10}
+      - {action: stream, target: patch, fromFrame: 14, durationInFrames: 40}
+  - name: pass
+    label: 테스트를 다시 돌려 통과하는지 확인합니다.
+    durationInFrames: 126
+    focus: [retest, answer]
+    actions:
+      - {action: set, target: retest, state: live, fromFrame: 6, durationInFrames: 10}
+      - {action: stream, target: retest, fromFrame: 22, durationInFrames: 28}
+      - {action: set, target: retest, state: done, fromFrame: 52, durationInFrames: 2}
+      - {action: set, target: answer, state: shown, fromFrame: 60, durationInFrames: 2}
+      - {action: stream, target: answer, fromFrame: 62, durationInFrames: 30}
+      - {action: set, target: composer, state: idle, fromFrame: 94, durationInFrames: 2}

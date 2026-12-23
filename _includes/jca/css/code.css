@@ -1,0 +1,22 @@
+/* 실행한 명령과 코드. 번호와 부호는 CSS의 칸에 놓여, 글꼴이나 한글 너비가 달라도 줄이 맞는다. 줄은 바뀌지 않는다. */
+.jca-code, .jca-command { border: 1px solid var(--jca-line); border-radius: calc(12 * var(--u)); background: var(--jca-panel); }
+.jca-command { padding: calc(8 * var(--u)) calc(12 * var(--u)); }
+.jca-command .jca-head { color: var(--jca-fg); }
+.jca-command :is(b, .jca-item), .jca-code-title b, .jca-line { font-family: var(--jca-mono); }
+.jca-command .jca-item { height: calc(24 * var(--u)); padding-inline-start: calc(24 * var(--u)); font-size: calc(14 * var(--u)); }
+.jca-stage .jca-command .jca-item .jca-icon { width: calc(15 * var(--u)); height: calc(15 * var(--u)); stroke-width: 2.25; }
+.jca-command .jca-item > span, .jca-src { overflow: hidden; min-width: 0; }
+.jca-command .jca-is-x { color: var(--jca-fg); }
+.jca-command .jca-icon-check, .jca-plus, .jca-added > :nth-child(2) { color: var(--jca-ok); }
+.jca-command .jca-icon-x, .jca-minus, .jca-removed > :nth-child(2) { color: var(--jca-accent); }
+.jca-stage .jca-command:not([data-jca-state="live"]) .jca-head .jca-icon-loader-circle, .jca-stage .jca-command:not([data-jca-state="done"]) .jca-head .jca-icon-check, .jca-stage .jca-command:not([data-jca-state="failed"]) .jca-head .jca-icon-x { display: none; }
+.jca-code { padding-bottom: calc(6 * var(--u)); }
+.jca-code-title { display: flex; align-items: center; gap: calc(7 * var(--u)); height: calc(36 * var(--u)); margin-bottom: calc(6 * var(--u)); padding: 0 calc(12 * var(--u)); border-bottom: 1px solid var(--jca-line); font-size: calc(13 * var(--u)); white-space: nowrap; }
+.jca-stage .jca-code-title .jca-icon { width: calc(17 * var(--u)); height: calc(17 * var(--u)); color: var(--jca-sub); }
+.jca-code-title > span { font-weight: 600; font-variant-numeric: tabular-nums; }
+.jca-line { display: grid; grid-template-columns: calc(28 * var(--u)) calc(18 * var(--u)) minmax(0, 1fr); height: calc(23 * var(--u)); padding-inline-end: calc(2 * var(--u)); font-size: calc(14 * var(--u)); line-height: calc(23 * var(--u)); white-space: pre; }
+.jca-line > :first-child { color: var(--jca-sub); text-align: end; }
+.jca-line > :nth-child(2) { font-weight: 700; text-align: center; }
+.jca-added { background: var(--jca-ok-soft); }
+.jca-removed { background: var(--jca-no-soft); }
+.jca-code .jca-card-foot { margin: calc(8 * var(--u)) calc(12 * var(--u)) calc(4 * var(--u)); }

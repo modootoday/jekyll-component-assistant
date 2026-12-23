@@ -8,7 +8,5 @@ items는 계획의 순서이고 stream으로 한 줄씩 나온다.
 {%- if _p.items %}<div class="jca-rows{% if _empty %} jca-empty{% endif %}" data-jca-stream="{{ _p.id }}">
 {%- for _it in _p.items %}<div class="jca-item"><span class="jca-cite">{{ forloop.index }}</span><span>{{ _it | escape }}</span></div>{% endfor -%}
 </div>{% endif %}
-<div class="jca-card-foot">
-{%- for _it in _p.buttons %}{% capture _t %}|{{ _p.id }}-{{ _it.id }}|{% endcapture %}<span class="jca-button{% if _it.main %} jca-main-button{% endif %}" data-jca-id="{{ _p.id }}-{{ _it.id }}"{% if _mk contains _t %} data-jca-mark{% endif %}>{{ _it.label | escape }}</span>{% endfor -%}
-<span class="jca-verdict jca-yes">{% include jca/icon.html name="check" %}{{ _p.allowed | escape }}</span><span class="jca-verdict jca-no">{% include jca/icon.html name="x" %}{{ _p.denied | escape }}</span></div>
+{% include jca/foot.html yes=_p.allowed no=_p.denied %}
 </div>
