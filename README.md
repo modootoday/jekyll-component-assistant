@@ -2,7 +2,7 @@
 
 English | [한국어](README.ko.md)
 
-A Jekyll kit with one assistant interface of its own, drawn in code, for explaining how AI services work: in lessons, documentation and videos. One scene file (YAML) gives the still, the web playback, the printed page, the film and the images, in seven shapes from 16:9 to 9:16.
+A Jekyll kit with one assistant interface of its own, drawn in code, for explaining how AI services work: in lessons, documentation and videos. One scene file (YAML) gives the still, the web playback, the printed page, the film and the images, in seven shapes from 16:9 to 9:16. [See every scene play on the showcase site](https://modootoday.github.io/jekyll-component-assistant/).
 
 It does not copy the look of ChatGPT, Codex, Gemini, Antigravity, Grok or any other service. It has parts that can explain what they do. The kit is not affiliated with any AI service company and contains no company logos, brand fonts, official icons, service code or CSS. Icons come from [Lucide](https://lucide.dev).
 

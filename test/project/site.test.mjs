@@ -11,7 +11,7 @@ const pages = files.filter((f) => /^docs\/.*\.md$/.test(f));
 test("the site and CI name the same release of the theme", () => {
   const [, tag] = read("docs/_config.yml").match(/^remote_theme: modootoday\/jekyll-theme-modootoday@(v\d+\.\d+\.\d+)$/m) ?? [];
   assert.ok(tag, "remote_theme is a release, never a branch");
-  assert.equal(read(".github/workflows/ci.yml").match(/^ +THEME: (.+)$/m)[1], tag);
+  assert.equal(read(".github/workflows/site.yml").match(/^ +THEME: (.+)$/m)[1], tag);
 });
 
 test("pages are plain Markdown", () => {

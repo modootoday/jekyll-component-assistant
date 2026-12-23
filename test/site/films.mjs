@@ -2,8 +2,8 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { root } from "../script/browser.mjs";
-import { BASE } from "../script/site.mjs";
+import { root } from "../../script/browser.mjs";
+import { BASE } from "../../script/site.mjs";
 
 export async function films(chrome, url, pages, html) {
   // Without rendered films the site is still whole; CI has them all and says so.
