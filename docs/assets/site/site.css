@@ -13,6 +13,5 @@
 .site-shape .jca { margin: 0; }
 .site-hero .jca, .site-result .jca { margin: 0; max-width: none; }
 .site-hero .jca-frame { box-shadow: 0 1.5rem 3rem -1rem rgb(0 0 0 / .35); }
-.site-hero .jca-count { padding: .125rem .5rem; border-radius: .5rem; background: var(--mt-background); color: var(--mt-foreground); font-weight: 600; }
 @media (max-width: 48rem) { .site-hero { grid-column: 1; grid-row: auto; width: 100%; margin-top: 1.5rem; } }
 .site-result .jca { max-width: min(100%, 44rem); }

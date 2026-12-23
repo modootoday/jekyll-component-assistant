@@ -4,6 +4,7 @@ import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { availableParallelism } from "node:os";
 import { join } from "node:path";
 import { gzipSync } from "node:zlib";
+import { playerBar } from "./bar.mjs";
 import { buildSite, launch, root, serve, stage } from "../script/browser.mjs";
 import { measure } from "../script/measure.mjs";
 import { canvases, scenes } from "../script/canvases.mjs";
@@ -152,7 +153,8 @@ try {
           f.querySelectorAll("button").forEach((el) => inside(el, f.getBoundingClientRect()));
           // In a zoomed view too, the cursor and the typed text must be visible
           f.querySelectorAll(".jca-value, .jca-cursor svg").forEach((el) => inside(el, box));
-          if (f.querySelector(".jca-controls").offsetHeight > 50 || f.querySelector(".jca-controls").scrollWidth > f.clientWidth) over.push("the controls wrap");
+          const bar = f.querySelector(".jca-controls"), at = (n) => bar.querySelector(n).getBoundingClientRect(); inside(bar, f.querySelector(".jca-frame").getBoundingClientRect());
+          if (at(".jca-play").top !== at(".jca-full").top || at(".jca-seek").top < at(".jca-play").bottom - 1 || at(".jca-seek").bottom > bar.getBoundingClientRect().bottom || bar.scrollWidth > f.clientWidth) over.push("the controls wrap");
         });
         const small = [...document.querySelectorAll(".jca-row, .jca-answer, .jca-field, .jca-card > p, .jca-task, .jca-line, .jca-command .jca-item")].filter((e) => e.getBoundingClientRect().width).map((e) => parseFloat(getComputedStyle(e).fontSize) * new DOMMatrix(getComputedStyle(e.closest(".jca-camera")).transform).a);
         return { scroll: document.documentElement.scrollWidth, over, px: Math.min(...small) };
@@ -202,7 +204,7 @@ try {
     check("the keyboard plays, pauses and changes steps", async () => {
       const page = await c.open(`${site.url}/`);
       const key = async (k, code, text) => { for (const type of ["keyDown", "keyUp"]) await page.call("Input.dispatchKeyEvent", { type, key: k, code: k === " " ? "Space" : k, windowsVirtualKeyCode: code, ...(type === "keyDown" && text && { text }) }); };
-      const get = () => page.evaluate(`(async () => { const { getPlayer } = await import("/assets/jca/jca.js"); const p = getPlayer(document.querySelector("figure.jca")); return { frame: p.frame, playing: p.playing, step: p.step, focus: document.activeElement.className, status: p.status.textContent, last: p.total - 1 }; })()`);
+      const get = () => page.evaluate(`(async () => { const { getPlayer } = await import("/assets/jca/jca.js"); const p = getPlayer(document.querySelector("figure.jca")); return { frame: p.frame, playing: p.playing, step: p.step, focus: document.activeElement.className, status: p.bar.status.textContent, last: p.total - 1 }; })()`);
       const wait = (ms) => new Promise((ok) => setTimeout(ok, ms));
       // Wait for states, not for fixed times, so that a slow computer gives the same result
       const until = async (ok) => { for (const t = Date.now(); ; await wait(50)) { const s = await get(); if (ok(s) || Date.now() - t > 60000) return s; } };
@@ -226,10 +228,12 @@ try {
       assert.deepEqual(page.errors, []);
     }),
 
+    check("the bar works like a video player's", () => playerBar(c, site.url)),
+
     check("with reduced motion the still stays", async () => {
       const page = await a.open(`${site.url}/`, { reduced: true });
-      const r = await page.evaluate(`(async () => { const { getPlayer } = await import("/assets/jca/jca.js"); const f = document.querySelector("figure.jca"), p = getPlayer(f); p.play(); await new Promise((ok) => setTimeout(ok, 200)); const still = p.frame === p.stillFrame && !p.playing; const play = f.querySelector(".jca-play").hidden; f.querySelector(".jca-prev").click(); return { still, play, step: p.step }; })()`);
-      assert.deepEqual(r, { still: true, play: true, step: 1 });
+      const r = await page.evaluate(`(async () => { const { getPlayer } = await import("/assets/jca/jca.js"); const f = document.querySelector("figure.jca"), p = getPlayer(f); p.play(); await new Promise((ok) => setTimeout(ok, 200)); const still = p.frame === p.stillFrame && !p.playing; const play = f.querySelector(".jca-play").hidden, seek = f.querySelector(".jca-seek"); f.querySelector(".jca-frame").click(); const clicked = p.playing; seek.value = p.ranges[1].first + 1; seek.dispatchEvent(new Event("input")); return { still, play, clicked, step: p.step, end: p.frame === p.ranges[1].last }; })()`);
+      assert.deepEqual(r, { still: true, play: true, clicked: false, step: 1, end: true });
     }),
 
     check("printing during playback gives the still on one A4 page", async () => {

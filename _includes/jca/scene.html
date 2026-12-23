@@ -97,6 +97,7 @@ The numbers of the cursor and the camera are in _includes/jca/css/data.css. No s
 {% unless include.steps == false %}<ol class="jca-steps">
 {%- for _q in _sc.sequences %}<li{% if forloop.index == _n %} aria-current="step"{% endif %}>{{ _q.label | escape }}</li>{% endfor -%}
 </ol>{% endunless %}
+<template data-jca-icons>{% include jca/icon.html name="play" %}{% include jca/icon.html name="pause" %}{% include jca/icon.html name="maximize" %}{% include jca/icon.html name="minimize" %}</template>
 <script type="application/json" data-jca-data>{"fps":{{ _sc.fps }},"layouts":{"wide":[{{ _sc.width }},{{ _sc.height }}],"compact":{{ site.data.jca.layouts.compact | jsonify }},"phone":{{ site.data.jca.layouts.phone | jsonify }}},"still":{{ _still | jsonify }},"cursor":{{ _sc.cursor | jsonify }},"states":{ {%- for _v in _first %}{% assign _t = _v | split: "=" %}{{ _t[0] | jsonify }}:{{ _t[1] | jsonify }}{% unless forloop.last %},{% endunless %}{% endfor -%} },"geometry":{{ site.data.jca.geometry[include.scene] | jsonify }},"sequences":{{ _sc.sequences | jsonify }},"labels":{{ _lb | jsonify }}}</script>
 </figure>
 {%- endif -%}

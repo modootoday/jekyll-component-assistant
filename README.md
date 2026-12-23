@@ -29,7 +29,7 @@ It has eleven scenes, one or more for each thing in the [coverage table](.spec/p
 
 `{% include jca/title.html title="…" text="…" canvas="wide" %}` draws a title card in the same shapes, for a slide or a film.
 
-Link `assets/jca/jca.css` on the page. Jekyll puts it together from the parts and the scene data. To change the colours, set its `--jca-*` properties in your own stylesheet. For playback, add `assets/jca/jca.js` as `<script type="module">`. To use the kit in another site, copy `_data/jca`, `_includes/jca` and `assets/jca`. A remote theme does not pass on `_data`.
+Link `assets/jca/jca.css` on the page. Jekyll puts it together from the parts and the scene data. To change the colours, set its `--jca-*` properties in your own stylesheet. For playback, add `assets/jca/jca.js` as `<script type="module">`; it adds a bar that looks and works like the one of a browser's video player. To use the kit in another site, copy `_data/jca`, `_includes/jca` and `assets/jca`. A remote theme does not pass on `_data`.
 
 The kit runs under a strict Content Security Policy (`script-src 'self'; style-src 'self'`): it has no inline styles or scripts, and the checks run with that policy on.
 

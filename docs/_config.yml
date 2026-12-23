@@ -22,6 +22,6 @@ modootoday:
   feedback: {issues: https://github.com/modootoday/jekyll-component-assistant/issues, helpful: true, labels: [docs-feedback]}
   site_css: [/assets/jca/jca.css, /assets/site/site.css]
   scripts:
-    site: {src: /assets/site/site.js, preload: [/assets/jca/jca.js, /assets/jca/screen.js, /assets/jca/state.js]}
+    site: {src: /assets/site/site.js, preload: [/assets/jca/jca.js, /assets/jca/bar.js, /assets/jca/screen.js, /assets/jca/state.js]}
 defaults:
   - {scope: {path: ""}, values: {layout: doc}}
