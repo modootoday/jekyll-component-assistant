@@ -1,13 +1,13 @@
-{%- comment -%}왼쪽 메뉴, 대화 화면, 입력창이 있는 채팅 앱. scene.html이 ui, brand, still 상태를 넘긴다.{%- endcomment -%}
+{%- comment -%}왼쪽 메뉴, 대화 화면, 입력창이 있는 채팅 앱. scene.html이 ui와 정지 화면의 상태(states, typed, marks)를 넘긴다.{%- endcomment -%}
 {%- assign _ui = include.ui -%}
 <div class="jca-side">
-  <div class="jca-brand"><b>{{ include.brand | escape }}</b>{% include jca/icon.html name="chevron" %}<i></i>{% include jca/icon.html name="search" %}{% include jca/icon.html name="panel" %}</div>
+  <div class="jca-brand"><b>{{ _ui.sidebar.title | escape }}</b>{% include jca/icon.html name="chevron-down" %}<i></i>{% include jca/icon.html name="search" %}{% include jca/icon.html name="panel-left" %}</div>
   <div class="jca-menu">
   {%- for _it in _ui.sidebar.items limit:4 %}
     <div class="jca-row">{% include jca/icon.html name=_it.icon %}<span>{{ _it.label | escape }}</span>{% if _it.add %}<i></i>{% include jca/icon.html name="plus" %}{% endif %}</div>
   {%- endfor %}
   </div>
-  <div class="jca-section"><span>{{ _ui.sidebar.section | escape }}</span><i></i>{% include jca/icon.html name="sliders" %}<span class="jca-add" data-jca-id="section-add"{% if include.highlight == "section-add" %} data-jca-highlight{% endif %}>{% include jca/icon.html name="plus" %}</span></div>
+  <div class="jca-section" data-jca-id="section"><span>{{ _ui.sidebar.section | escape }}</span><i></i>{% include jca/icon.html name="sliders-horizontal" %}<span class="jca-add" data-jca-id="section-add"{% if include.marks contains "|section-add|" %} data-jca-mark{% endif %}>{% include jca/icon.html name="plus" %}</span></div>
   <div class="jca-entries">
   {%- for _e in _ui.sidebar.entries limit:2 %}
     <div class="jca-row">{% include jca/icon.html name="folder" %}<span>{{ _e | escape }}</span></div>
@@ -16,18 +16,18 @@
 </div>
 <div class="jca-main">
   <div class="jca-greeting">{{ _ui.main.greeting | escape }}</div>
-  <div class="jca-composer"><span>{{ _ui.main.composer | escape }}</span><i></i><b>{% include jca/icon.html name="send" %}</b></div>
+  <div class="jca-composer"><span>{{ _ui.main.composer | escape }}</span><i></i><b>{% include jca/icon.html name="arrow-up" %}</b></div>
 </div>
 {%- if _ui.dialog -%}
 {%- assign _val = "" -%}{%- if include.typed contains "|dialog-field=" -%}{%- assign _val = include.typed | split: "|dialog-field=" | last | split: "|" | first -%}{%- endif -%}
-{%- assign _open = false -%}{%- if include.open contains "|dialog|" -%}{%- assign _open = true -%}{%- endif %}
-<div class="jca-overlay" data-jca-id="dialog"{% unless _open %} hidden{% endunless %}>
+{%- assign _open = include.states | split: "|dialog=" | last | split: "|" | first -%}
+<div class="jca-overlay" data-jca-id="dialog"{% unless _open == "open" %} hidden{% endunless %}>
   <div class="jca-dialog{% if _val != "" %} jca-filled{% endif %}">
-    <div class="jca-dialog-title"><b>{{ _ui.dialog.title | escape }}</b><i></i>{% include jca/icon.html name="close" %}</div>
-    <div class="jca-label">{{ _ui.dialog.label | escape }}</div>
-    <div class="jca-field{% if _val != "" %} jca-filled{% endif %}" data-jca-id="dialog-field"{% if include.highlight == "dialog-field" %} data-jca-highlight{% endif %}><span class="jca-field-icon">{% include jca/icon.html name="folder" %}</span><span class="jca-value" data-jca-value>{{ _val | escape }}</span><span class="jca-caret"></span><span class="jca-placeholder">{{ _ui.dialog.placeholder | escape }}</span></div>
-    <div class="jca-hint">{% include jca/icon.html name="bulb" %}<span>{{ _ui.dialog.hint | escape }}</span></div>
-    <div class="jca-dialog-foot"><span class="jca-option">{{ _ui.dialog.option | escape }}{% include jca/icon.html name="chevron" %}</span><i></i><span class="jca-submit">{{ _ui.dialog.submit | escape }}</span></div>
+    <div class="jca-dialog-title"><b data-jca-id="dialog-title">{{ _ui.dialog.title | escape }}</b><i></i>{% include jca/icon.html name="x" %}</div>
+    <div class="jca-label"><span data-jca-id="dialog-label">{{ _ui.dialog.label | escape }}</span></div>
+    <div class="jca-field{% if _val != "" %} jca-filled{% endif %}" data-jca-id="dialog-field"{% if include.marks contains "|dialog-field|" %} data-jca-mark{% endif %}><span class="jca-field-icon">{% include jca/icon.html name="folder" %}</span><span class="jca-value" data-jca-value>{{ _val | escape }}</span><span class="jca-caret"></span><span class="jca-placeholder">{{ _ui.dialog.placeholder | escape }}</span></div>
+    <div class="jca-hint">{% include jca/icon.html name="lightbulb" %}<span>{{ _ui.dialog.hint | escape }}</span></div>
+    <div class="jca-dialog-foot"><span class="jca-option">{{ _ui.dialog.option | escape }}{% include jca/icon.html name="chevron-down" %}</span><i></i><span class="jca-submit">{{ _ui.dialog.submit | escape }}</span></div>
   </div>
 </div>
 {%- endif -%}

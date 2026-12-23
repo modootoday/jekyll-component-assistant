@@ -1,71 +1,7 @@
 /*! jekyll-component-assistant 0.1.0 | MIT | https://github.com/modootoday/jekyll-component-assistant */
 // Jekyll이 그린 정지 화면 위에서 움직임만 맡는다. 화면은 프레임 번호만으로 정해지고 시계나 이전 상태를 읽지 않는다.
 
-const clamp = (n) => Math.min(1, Math.max(0, n));
-const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - 4 * (1 - t) ** 3);
-const round = (n) => Math.round(n * 1000) / 1000;
-
-const INITIALS = [..."ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ"];
-/** 글자를 치는 순서대로 화면에 보일 글을 돌려준다. 한글은 초성, 중성, 종성 순으로 쌓인다. */
-export function keystrokes(text) {
-  const out = [];
-  let done = "";
-  for (const ch of text) {
-    const i = ch.codePointAt(0) - 0xac00;
-    if (i >= 0 && i < 11172) {
-      out.push(done + INITIALS[Math.floor(i / 588)]);
-      if (i % 28) out.push(done + String.fromCodePoint(0xac00 + i - (i % 28)));
-    }
-    done += ch;
-    out.push(done);
-  }
-  return out;
-}
-
-export const durationInFrames = (scene) => scene.sequences.reduce((n, s) => n + s.durationInFrames, 0);
-
-/** 단계의 첫 프레임과 마지막 프레임 */
-export function ranges(scene) {
-  let from = 0;
-  return scene.sequences.map((s) => {
-    const r = { name: s.name, first: from, last: from + s.durationInFrames - 1 };
-    from += s.durationInFrames;
-    return r;
-  });
-}
-
-/** 한 프레임의 화면 상태. 같은 장면과 프레임이면 늘 같은 값이다. */
-export function stateAt(scene, frame) {
-  const total = durationInFrames(scene);
-  const f = Math.min(total - 1, Math.max(0, Math.floor(frame)));
-  const state = { frame: f, step: 0, x: scene.cursor.x, y: scene.cursor.y, click: 0, view: { ...scene.views.full }, open: {}, typed: {}, highlight: {} };
-  let start = 0;
-  for (const [i, seq] of scene.sequences.entries()) {
-    if (f < start) break;
-    state.step = i;
-    state.highlight = {}; // 강조는 그 단계 안에서만 보인다
-    for (const a of seq.actions ?? []) {
-      const p = clamp((f - start - a.fromFrame) / a.durationInFrames);
-      if (p <= 0) continue;
-      if (a.action === "move") {
-        const to = scene.targets[a.target];
-        state.x = round(state.x + (to.x - state.x) * ease(p));
-        state.y = round(state.y + (to.y - state.y) * ease(p));
-      } else if (a.action === "zoom") {
-        const to = scene.views[a.target];
-        for (const k of ["x", "y", "scale"]) state.view[k] = round(state.view[k] + (to[k] - state.view[k]) * ease(p));
-      } else if (a.action === "click") state.click = p < 1 ? round(p) : 0;
-      else if (a.action === "open") state.open[a.target] = round(1 - (1 - p) ** 3);
-      else if (a.action === "highlight") state.highlight[a.target] = round(p);
-      else if (a.action === "type") {
-        const keys = keystrokes(a.text);
-        state.typed[a.target] = p < 1 ? (keys[Math.floor(p * keys.length) - 1] ?? "") : a.text;
-      } else throw new Error(`jca: 모르는 동작 ${a.action}`);
-    }
-    start += seq.durationInFrames;
-  }
-  return state;
-}
+import { durationInFrames, ranges, stateAt } from "./state.js";
 
 const players = new WeakMap();
 export const getPlayer = (figure) => players.get(figure);
@@ -94,21 +30,21 @@ export class Player {
   }
 
   render(frame) {
-    const s = stateAt(this.scene, frame);
+    const s = stateAt(this.scene, Math.floor(frame));
     this.frame = s.frame;
     this.cursor.style.setProperty("--x", s.x);
     this.cursor.style.setProperty("--y", s.y);
-    this.cursor.style.setProperty("--click", s.click);
-    this.camera.style.setProperty("--vx", s.view.x);
-    this.camera.style.setProperty("--vy", s.view.y);
-    this.camera.style.setProperty("--vs", s.view.scale);
+    this.cursor.style.setProperty("--press", s.press);
+    ["--fx", "--fy", "--fw", "--fh"].forEach((name, i) => this.camera.style.setProperty(name, s.focus[i]));
     for (const [id, el] of this.items) {
-      const hl = s.highlight[id] ?? 0;
-      el.toggleAttribute("data-jca-highlight", hl > 0);
-      if (hl > 0) el.style.setProperty("--hl", hl);
+      const mark = s.mark[id] ?? 0;
+      el.toggleAttribute("data-jca-mark", mark > 0);
+      if (mark > 0) el.style.setProperty("--mark", mark);
       if (el.classList.contains("jca-overlay")) {
-        el.hidden = !s.open[id];
-        el.style.setProperty("--open", s.open[id] ?? 0);
+        const { state, p } = s.set[id] ?? { state: "closed", p: 1 };
+        const open = state === "open" ? p : 1 - p;
+        el.hidden = open === 0;
+        el.style.setProperty("--open", open);
       }
       const value = el.querySelector(":scope > [data-jca-value]");
       if (value) {

@@ -95,22 +95,24 @@ export async function launch() {
   return { open, close };
 }
 
-/** 장면의 화면 부분만 왼쪽 위에 원래 크기로 고정하고, 프레임을 찍는 함수를 돌려준다. */
-export async function stage(page, scene, theme) {
+/** 장면을 고른 캔버스로 바꿔 왼쪽 위에 원래 크기로 고정하고, 프레임을 찍는 함수를 돌려준다. */
+export async function stage(page, scene, canvas) {
   const info = await page.evaluate(`(async () => {
     const { getPlayer } = await import("/assets/jca/jca.js");
-    const fig = document.querySelector('figure[data-jca-scene="${scene}"][data-jca-theme="${theme}"]');
+    const fig = document.querySelector('figure[data-jca-scene="${scene}"]');
     if (!fig) return null;
     const p = (window.__jca = getPlayer(fig));
-    const css = getComputedStyle(fig), w = +css.getPropertyValue("--w"), h = +css.getPropertyValue("--h");
+    if (${JSON.stringify(canvas ?? null)}) fig.dataset.jcaCanvas = ${JSON.stringify(canvas ?? null)};
+    const css = getComputedStyle(fig), w = +css.getPropertyValue("--cw"), h = +css.getPropertyValue("--ch");
+    if (!w) return null; // 없는 캔버스
     const s = new CSSStyleSheet(); // CSP는 <style>을 막지만 이 방식은 막지 않는다
     s.replaceSync('body > * { visibility: hidden } .jca-export { visibility: visible; position: fixed; z-index: 9999; inset: 0 auto auto 0; width: ' + w + 'px; border: 0; border-radius: 0 }');
     document.adoptedStyleSheets.push(s);
     fig.querySelector(".jca-frame").classList.add("jca-export");
     await document.fonts.ready;
-    return { w, h, total: p.total, fps: p.scene.fps, still: p.stillFrame, ranges: p.ranges };
+    return { w, h, canvas: fig.dataset.jcaCanvas, total: p.total, fps: p.scene.fps, still: p.stillFrame, ranges: p.ranges };
   })()`);
-  if (!info) throw new Error(`데모 첫 화면에 장면 ${scene}, 테마 ${theme}가 없습니다.`);
+  if (!info) throw new Error(`데모 첫 화면에 장면 ${scene}이 없거나 캔버스 ${canvas}가 없습니다.`);
   const frame = async (n) => {
     // 1px보다 작게 움직인 것을 Chrome이 다시 칠하지 않아 앞 프레임의 가장자리가 남는다. 껐다 켜서 모두 새로 칠한다.
     await page.evaluate(`(() => { __jca.render(${n}); const f = document.querySelector(".jca-export"); f.style.display = "none"; f.getBoundingClientRect(); f.style.display = ""; })()`);

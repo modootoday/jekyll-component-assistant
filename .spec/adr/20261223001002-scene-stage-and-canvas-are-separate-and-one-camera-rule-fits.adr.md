@@ -1,7 +1,7 @@
 ---
 id: adr:jca/20261223001002
 title: "Scene, stage and canvas are separate, and one camera rule fits a focus to any canvas"
-status: draft
+status: active
 created: 2026-12-23T00:10:02Z
 updated: 2026-12-23T00:10:02Z
 rel:

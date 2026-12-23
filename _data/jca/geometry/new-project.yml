@@ -1,0 +1,11 @@
+# Written by script/measure.mjs. Do not edit.
+wide:
+  press-add:
+    focus: [0, 202, 268, 75]
+    points: {section-add: [230, 243]}
+  open-dialog:
+    focus: [54, 36, 254, 145]
+    points: {dialog-field: [274, 147]}
+  type-name:
+    focus: [54, 36, 254, 145]
+    points: {}
