@@ -91,8 +91,8 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: 24
-      # The runner has no Korean font, and the checks measure Korean text. A mirror that hangs is given up after two minutes.
-      - run: for _ in 1 2 3; do sudo timeout 120 sh -c 'apt-get update && apt-get install -y --no-install-recommends fonts-noto-cjk' && exit 0; done; exit 1
+      # The runner has no Korean font, and the checks measure Korean text. The runner's first mirror sometimes hangs: it is given up after two minutes, and the next one is used.
+      - run: for _ in 1 2 3; do sudo timeout 120 sh -c 'apt-get update && apt-get install -y --no-install-recommends fonts-noto-cjk' && exit 0; sudo sed -i /azure/d /etc/apt/apt-mirrors.txt; done; exit 1
       - run: npm test -- ${{ matrix.part }}
       # Every scene on every canvas, light and dark, for a person to look at. Kept when a check fails too.
       - uses: actions/upload-artifact@v7
@@ -169,7 +169,7 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: 24
-      - run: for _ in 1 2 3; do sudo timeout 120 sh -c 'apt-get update && apt-get install -y --no-install-recommends fonts-noto-cjk ffmpeg' && exit 0; done; exit 1
+      - run: for _ in 1 2 3; do sudo timeout 120 sh -c 'apt-get update && apt-get install -y --no-install-recommends fonts-noto-cjk ffmpeg' && exit 0; sudo sed -i /azure/d /etc/apt/apt-mirrors.txt; done; exit 1
       - name: Export the film
         if: matrix.part != 'scenes'
         env:
