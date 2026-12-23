@@ -20,7 +20,7 @@ rel:
 
 - Staging layers are drawn in canvas units, outside the camera, so they keep their size while the interface zooms: `ground` (background and window shadow), `caption` (the step's label in a reserved band), `spotlight`, `pointer`, `keys`, `callout`, `title`. They are built in that order.
 - The ground is a soft gradient. The screen has a shadow, and round corners only while the ground shows around it.
-- Captions are off by default, because a page lists the steps next to the picture. `captions=true` or `--captions` turns them on. The band's height is canvas data; the camera treats it as unsafe, so a caption never covers the screen's focus. It lies above the canvas's lower safe inset and holds at most two lines.
+- Captions are off by default, because a page lists the steps next to the picture. `captions=true` or `--captions` turns them on. The band's height is canvas data; the camera treats it as unsafe, so a caption never covers the screen's focus. It lies above the canvas's lower safe inset and holds at most two lines, on a rounded plate of its own colour: the interface goes on behind and below it, so a tall canvas has no blank slab under the caption. A canvas without a band refuses captions: `card` is a still for link previews, and with a band its text would fall below the floor.
 - A spotlight is `mark` with `spot: true`. It dims the screen around one part and is drawn inside the camera, at a box that `measure.mjs` writes, so that it stays on the part. While it shines, the step's text is what it lights.
 - A key is `press` with `key: Enter` or `key: [Ctrl, K]`. The key caps show at the top of the safe area while the press lasts, and not in a phone, which has no keys.
 - A title is a card of its own, `_includes/jca/title.html`, not a layer over a scene: it opens a film and each of its scenes, and can stand on a slide.
@@ -31,7 +31,7 @@ rel:
 **Export**
 
 - `script/render.mjs` takes `--canvas` and `--size` (`1080`, `4k`, `8k`) and renders the same layout at a higher device scale. 4K is the default for `wide`. It writes the H.264 4:2:0 file, one PNG per step, and a WebVTT file made from the step labels. `--master` adds a ProRes 4444 file, because many editors do not open H.264 4:4:4.
-- A **film** is data, `_data/jca/films/<name>.yml`: a title and a list of scenes. `script/film.mjs` renders the title cards and the scenes side by side, joins them by cuts, always with captions, and writes one WebVTT file for the whole. A film refers to scenes and changes nothing in them.
+- A **film** is data, `_data/jca/films/<name>.yml`: a title and a list of scenes. `script/film.mjs` renders the title cards and the scenes side by side, joins them by cuts, always with captions, at 30 fps, and writes one WebVTT file for the whole. A film refers to scenes and changes nothing in them.
 - Coloured text is never the only signal: diffs carry signs, states carry words or marks.
 
 **Quality is a test**
