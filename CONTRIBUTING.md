@@ -93,15 +93,21 @@ Every change passes `npm run test:project`, `npm test` and `spec check`, with th
 
 | Change | Files to touch |
 | --- | --- |
-| Scene | `_data/jca/scenes/`; the demo page; `test/check.mjs`, which names the scenes it checks |
+| Scene | `_data/jca/scenes/`; the demo page; `test/check.mjs`, which names the scenes it checks; look at `dist/sheet.light.png` and `dist/sheet.dark.png` |
 | Part or scene layout | `node script/measure.mjs`, and commit `_data/jca/geometry/` |
-| Canvas | `_data/jca/canvases.yml`; `CANVASES` in `test/check.mjs`; the list in both READMEs |
+| Canvas | `_data/jca/canvases.yml`, with its export size and smallest text; the list in both READMEs |
 | Icon | `node script/icons.mjs <name>`; never edit `_data/jca/icons.yml` by hand |
 | Action | `stateAt` in `state.js` and the same fold in `_includes/jca/scene.html` or, for the cursor and the camera, `assets/jca/scenes.css`; the action table in both READMEs; an ADR when it changes the format |
 | Include parameter | `_includes/jca/scene.html`; the parameter table in both READMEs |
 | File in `assets/jca/` | its cap in `test/project/layout.test.mjs`: measured gzip size plus 10 %, rounded up to 128 bytes |
 | Rule, limit or exception | an ADR; `AGENTS.md` and this file; the test that enforces it |
 | Release | [RELEASING.md](RELEASING.md) |
+
+## Showcase quality
+
+`npm test` measures every scene on every canvas, light and dark (`test/quality.mjs`, adr:jca/20261223001008): image size, focus, text size, pointer over text, text cut off, and contrast read from the pixels. The camera's pace is checked with the scene data. The rules cover the parts a step names; the rest of the screen is context.
+
+A passing run shows that nothing is wrong, not that the picture is good. It writes `dist/sheet.light.png` and `dist/sheet.dark.png` with every still, and CI keeps them as the `contact-sheet` artifact. Look at them before asking for a review. A new rule comes with a broken example in the check that breaks scenes on purpose.
 
 ## Project layout
 

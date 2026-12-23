@@ -1,10 +1,11 @@
 # 뽑거나 보여 줄 화면 모양. 길이는 캔버스 단위이고, 3배로 뽑으면 흔히 쓰는 크기가 된다.
 # safe는 위, 오른쪽, 아래, 왼쪽에서 비워 둘 너비다. 강조할 부분은 그 안에 들어온다.
 # zoom은 카메라가 확대하는 한도다.
-wide:     {width: 640, height: 360, safe: [0, 0, 0, 0], zoom: 1.75}   # 16:9, 1920×1080
-classic:  {width: 480, height: 360, safe: [0, 0, 0, 0], zoom: 1.75}   # 4:3, 1440×1080
-square:   {width: 360, height: 360, safe: [0, 0, 0, 0], zoom: 1.75}   # 1:1, 1080×1080
-portrait: {width: 360, height: 450, safe: [0, 0, 0, 0], zoom: 1.75}   # 4:5, 1080×1350
-tall:     {width: 360, height: 480, safe: [0, 0, 0, 0], zoom: 1.75}   # 3:4, 1080×1440
-vertical: {width: 360, height: 640, safe: [96, 64, 224, 22], zoom: 1.75}  # 9:16, 1080×1920. 쇼츠와 릴스의 단추를 피한다
-card:     {width: 400, height: 210, safe: [0, 0, 0, 0], zoom: 1.75}   # 1.91:1, 1200×630
+# size는 뽑은 파일의 크기(px), text는 단계에서 꼭 읽어야 할 글자의 최소 크기다(근거는 adr:jca/20261223001008).
+wide:     {width: 640, height: 360, safe: [0, 0, 0, 0], zoom: 1.75, size: [1920, 1080], text: 12}  # 16:9
+classic:  {width: 480, height: 360, safe: [0, 0, 0, 0], zoom: 1.75, size: [1440, 1080], text: 12}  # 4:3
+square:   {width: 360, height: 360, safe: [0, 0, 0, 0], zoom: 1.75, size: [1080, 1080], text: 11.1}  # 1:1
+portrait: {width: 360, height: 450, safe: [0, 0, 0, 0], zoom: 1.75, size: [1080, 1350], text: 11.1}  # 4:5
+tall:     {width: 360, height: 480, safe: [0, 0, 0, 0], zoom: 1.75, size: [1080, 1440], text: 11.1}  # 3:4
+vertical: {width: 360, height: 640, safe: [96, 64, 224, 22], zoom: 1.75, size: [1080, 1920], text: 11.1}  # 9:16. 쇼츠와 릴스의 단추를 피한다
+card:     {width: 400, height: 210, safe: [0, 0, 0, 0], zoom: 1.75, size: [1200, 630], text: 9.6}  # 1.91:1
