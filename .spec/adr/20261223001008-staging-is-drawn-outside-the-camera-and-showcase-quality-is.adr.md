@@ -32,22 +32,26 @@ rel:
 
 For every scene, canvas and scheme, on every step's last frame:
 
-1. the output has exactly the listed size;
+1. the image has exactly the size `_data/jca/canvases.yml` lists, and export stops instead of rounding an odd size;
 2. the focus lies inside the safe rectangle and fills at least a quarter of its width or height;
-3. text in the focus and the caption is at or above the canvas's floor;
-4. captions, callouts and pointer do not cover the focus text, except a pointer on its own target;
-5. no text is cut at the canvas edge unless its part is marked as context;
-6. contrast is at least 4.5:1 for text and 3:1 for outlines, after dimming;
+3. the step's text is at or above the canvas's floor;
+4. the pointer does not cover the step's text, except on its own target; typed text is never covered;
+5. the step's text is not cut at the edge of the canvas or of the screen;
+6. contrast, read from the pixels of the image, is at least 4.5:1 for the step's text and 3:1 for its icons and outlines;
 7. the still without JavaScript equals the playback frame, and drawing order does not change a frame;
-8. the camera moves for at most 40 % of a step, and each move lasts at least 15 frames;
+8. the camera moves for at most 40 % of a step, and each move lasts at least half a second;
 9. nothing is blocked by the CSP, and the gzip caps hold.
 
-The quarter in 2 and the numbers in 8 are starting values; they move with experience, in the commit that shows why. CI draws a contact sheet of every combination as an artifact. The tests show that nothing is wrong; the maintainer looks at the sheet to see that it is good.
+*The step's text* is the text in the parts named by `focus` and by `move`, `press`, `mark` and `type`. The rest of the screen is context: the camera may cut it, and it may be small. A `set` target does not count, because it is often a whole dialog. Captions and callouts join 3 to 6 when they are built.
+
+The floors, in canvas units (a third of an export pixel), come from research:jca/20261222235749: 12 for `wide` and `classic`, which is 18 pt on a slide; 11.1 for the 360-unit canvases, which is 12 CSS px on a phone 390 wide; 9.6 for `card`, which is 12 CSS px in a link preview 500 wide. The phone and preview widths are assumptions. `wide` seen in an upright phone feed is below the floor, so `vertical` or `square` is the shape for that.
+
+The quarter in 2, the numbers in 8 and the floors are starting values; they move with experience, in the commit that shows why. Checks 1 to 6 and 8 are also run on a scene broken on purpose, once per rule, so that a check that stopped working is noticed. CI keeps a contact sheet of every combination as an artifact. The tests show that nothing is wrong; the maintainer looks at the sheet to see that it is good.
 
 Alternatives: 1080p by default (faster, but coloured code suffers); HDR and 60 fps by default (no gain for a flat interface, twice the frames).
 
 ## Consequences
 
-- The checks grow with scenes × canvases. They run in parallel jobs per canvas, and pull requests check the scenes they touch; the weekly run checks all.
+- The checks grow with scenes × canvases. They run side by side in one job while the whole run stays short, and are split into jobs per canvas when it does not. Every pull request checks every scene.
 - An 8K minute takes about 12 minutes to capture, so CI exports 1080p only.
 - The computer's fonts still decide the letter shapes. Pinning an open font for export is left to a later decision with its own licence check.
