@@ -1,4 +1,4 @@
-/*! jekyll-component-assistant 0.1.0 | MIT | https://github.com/modootoday/jekyll-component-assistant */
+/*! jekyll-component-assistant 0.2.0 | MIT | https://github.com/modootoday/jekyll-component-assistant */
 // Computes the screen from a frame number. Reads no clock, no earlier state, no randomness and no document.
 
 const clamp = (n) => Math.min(1, Math.max(0, n));

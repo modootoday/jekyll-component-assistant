@@ -1,4 +1,4 @@
-/*! jekyll-component-assistant 0.1.0 | MIT | https://github.com/modootoday/jekyll-component-assistant */
+/*! jekyll-component-assistant 0.2.0 | MIT | https://github.com/modootoday/jekyll-component-assistant */
 // Puts a computed state on the screen Jekyll drew. Every value comes from state.js; nothing is computed here.
 
 /** The units that stream: rows in a group of rows, words in a text. */
