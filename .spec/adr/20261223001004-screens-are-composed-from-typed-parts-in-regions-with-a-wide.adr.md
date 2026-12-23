@@ -42,7 +42,7 @@ The one screen is a fixed file with coordinates typed by hand. The research foun
 - Nobody types coordinates. `script/measure.mjs` opens the built page, reads the box of every part that a focus names, at the last frame of the step, and of every part a cursor goes to, at the frame it arrives, and writes `_data/jca/geometry/<scene>.yml` for `wide`, `compact` and `phone`: per step the focus box with its padding, and the points the cursor goes to. A `move` may say where in the part, as `at: [0.6, 0.7]`; the centre is the default. The file is committed, so the still knows the positions without a script.
 - Text that can wrap declares its `lines`, one number or a pair for wide and compact. The layout reserves them, so a different font does not move the parts below. `measure.mjs` and a check name the text that needs more.
 - The pointer starts at a fraction of the screen, `cursor: [0.8, 0.6]`, because the screen has three sizes.
-- The tests check that every cursor tip lies in its part, again at the moment it presses, and every focus box contains its part, on the machine that runs them. They do not compare the numbers, because inline widths differ between fonts.
+- The tests check that every cursor tip lies in its part, again at the moment it presses, that what is pressed is in view at that moment, and every focus box contains its part, on the machine that runs them. They do not compare the numbers, because inline widths differ between fonts.
 
 Alternatives: CSS anchor positioning (cannot feed the camera's scale); measuring in the reader's browser (the still would need a script); one file per product screen, as now (six products, two layouts and monthly changes).
 
