@@ -22,9 +22,10 @@ export async function refusals() {
     for (const [name, [text]] of Object.entries(CASES)) writeFileSync(join(dir, `_data/jca/scenes/${name}.yml`), text);
     for (const name of ["talk", ...Object.keys(CASES)]) writeFileSync(join(dir, `${name}.html`), `---\n---\n{% include jca/scene.html scene="${name}" %}`);
     // 다른 검사가 함께 돌고 있어서 기다리는 동안 막지 않는 방식으로 부른다. 명령은 고정 문자열이다.
+    // CI의 gem 위치는 저장소의 .bundle/config에 있으므로 Bundler에는 저장소의 Gemfile을 알려 준다.
     const [code, log] = await new Promise((ok) => {
       let out = "";
-      const child = spawn("bundle exec jekyll build --safe --quiet", { cwd: dir, shell: true });
+      const child = spawn("bundle exec jekyll build --safe --quiet", { cwd: dir, shell: true, env: { ...process.env, BUNDLE_GEMFILE: join(root, "Gemfile") } });
       child.stdout.on("data", (d) => (out += d)); child.stderr.on("data", (d) => (out += d));
       child.on("close", (c) => ok([c, out]));
     });
