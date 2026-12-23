@@ -5,7 +5,7 @@ sections:
   - {name: chat, visual: stills, group: chat}
   - {name: work, visual: stills, group: work}
   - {name: code, visual: stills, group: code}
-  - {name: cards, visual: titles}
+  - {name: cards, visual: data, show: titles}
 ---
 # Kitchen sink
 

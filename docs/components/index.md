@@ -19,13 +19,12 @@ sections:
   - {name: dialog, visual: example, part: dialog, scene: new-project, still: type-name}
   - {name: nav, visual: example, part: nav, scene: new-project, still: press-add}
   - frame
-  - {name: states, visual: kinds}
 ---
 # Components
 
 Each component is a few lines of data. Every example below shows the source and then the result the kit draws from it, in the light or dark scheme you are using. The picture is a still; the [scene pages](../scenes/index.md) play.
 
-[Open the kitchen sink](kitchen-sink.md) [See the scenes](../scenes/index.md)
+[Open the kitchen sink](kitchen-sink.md) [Write a scene](../guides/scenes.md)
 
 ## Greeting
 
@@ -103,6 +102,4 @@ These are not written as a kind of part. A scene has them from the start.
 | `pointer` | The person's cursor, or a dot for a fingertip on a phone. |
 | `agent` | The assistant's cursor, in colour and with its name. |
 
-## States
-
-A step changes a part by setting one of its states. The first is the one a part starts with when the scene names none.
+The states each part can take are in [Scene data](../reference/data.md).

@@ -11,7 +11,7 @@ sections:
 
 Eleven scenes ready to use. Open one to play it, change its shape and copy its line.
 
-[Install the kit](../guides/install.md) [Components](../components/index.md)
+[Write your own](../guides/scenes.md) [Components](../components/index.md)
 
 ## Conversation
 

@@ -36,7 +36,7 @@ Each commit lands with its own message, so tidy the branch before it merges: fol
 | workflows and decisions | `actionlint`, `spec check` and the public-surface guard |
 | build and browser checks | `npm test` on the versions GitHub Pages runs, in four jobs at once: `pages`, `frames`, `stills`, `pixels`. `npm test -- stills` runs one of them |
 | showcase site | `npm run test:site`, then the theme's own checker from its release; every page as a picture is in the `site-pages` artifact |
-| MP4 and image export | every scene at 720p, and the showcase film at 1080p, wide and vertical; the files are in the `export-*` artifacts |
+| film and image export | every scene and the showcase film at 1080p, wide and vertical; the files are in the `export-*` artifacts |
 | required | all of the above; the only check the ruleset names |
 
 The rulesets are in `.github/rulesets/`. After changing one, the maintainer applies it:
@@ -120,6 +120,8 @@ A passing run shows that nothing is wrong, not that the picture is good. It writ
 `docs/` is a site of its own that installs the kit as any site does (adr:jca/20261223062019). `npm run site` copies the kit in, builds with the command GitHub Pages runs and serves the result on port 4000. It needs a network, because the theme is downloaded. Run it again after a change. The copies and the build stay in `dist/site/`.
 
 `npm run test:site` opens every page at 390 and 1280 pixels, light and dark. The home page holds at most four scenes and no scene that names a service, and its HTML has a gzip cap, `HOME_CAP` in `test/site.mjs`, set like the other caps. Nothing is published yet.
+
+Films and images are never committed. The build takes what it finds in `dist/media` (`--out dist/media` on `render.mjs` and `film.mjs`, at `--size 1080`) and leaves out what is missing; CI renders them all in the `export` job and gives them to the `site` job. Write Liquid in a page's code as a reader copies it: the build escapes it. `docs/_scenes/` holds scenes only the site has. When one changes, measure it as a scene of the kit and move its geometry back.
 
 ## Project layout
 

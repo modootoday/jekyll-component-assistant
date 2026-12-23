@@ -3,7 +3,7 @@ title: Shapes
 description: The seven shapes a scene fits, with their sizes and where each is used.
 sections:
   - {name: all, visual: gallery, scene: ask-sources, script: site}
-  - {name: sizes, visual: canvases}
+  - {name: sizes, visual: data, show: shapes}
   - choose
   - safe
 ---

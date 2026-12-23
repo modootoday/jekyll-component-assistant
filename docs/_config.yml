@@ -14,6 +14,8 @@ modootoday:
   logo: brand
   favicon: brand
   nav: main
+  llms: {group_by: nav}
+  og_image: {path: /assets/share/plan-approve.webp, alt: "An assistant shows a plan of three steps and asks whether to go ahead", width: 1200, height: 630}
   lists: {link_chips: true, titled_items: true}
   heading_anchors: true
   csp: strict
