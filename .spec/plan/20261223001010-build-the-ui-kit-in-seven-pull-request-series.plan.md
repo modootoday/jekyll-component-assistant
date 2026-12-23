@@ -50,7 +50,7 @@ Each series is one or more pull requests, and `main` works after each one. A dec
 | # | Series | Done when |
 | --- | --- | --- |
 | 1 | **Foundation.** No themes, Lucide icons, the action names `move`, `press`, `set`, `type`, `mark`, `canvases.yml`, the camera rule, `stateAt` split into a pure module, `measure.mjs`; `new-project` converted | the scene passes on all seven canvases, still equals playback on each |
-| 2 | **Quality gate.** The nine checks, contact sheet, checks in parallel per canvas | a scene broken on purpose fails each check once |
+| 2 | **Quality gate.** The nine checks, contact sheet, checks side by side | a scene broken on purpose fails each check once |
 | 3 | **Conversation.** `message`, `answer`, `activity`, `composer`, `sources`; `set`, `stream`, `progress`; compact layout and `phone` | scene "ask, think, answer with sources" |
 | 4 | **Agent work.** `card`, `list`, `menu`, right region, agent pointer | scenes "plan, approve, proceed" and "approve from the phone" |
 | 5 | **Code.** `terminal` and `editor` shells, `code`, `diff` | scenes "fix a failing test in the terminal" and "review a change" |
