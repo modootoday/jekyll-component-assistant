@@ -31,6 +31,6 @@ Alternatives: a view per canvas by hand (an override for one step can be added w
 
 ## Consequences
 
-- This is format 2 of the scene data, a breaking change. The one existing scene is converted in the same series.
+- The scene data changes and the old form is not read. Nothing has been released, so there are no aliases, no upgrade path and no version field; the one scene is converted in the same change.
 - The height comes from the width and the canvas numbers, so only `cqw` is needed. The canvas is an attribute on the figure: changing it needs no other markup, and `jca.js` does not know about it.
 - A focus too large for a canvas cannot be shown readably. The quality checks report it, and the author names a smaller focus.

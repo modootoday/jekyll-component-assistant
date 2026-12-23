@@ -21,16 +21,17 @@ It also found that the products share almost all of their structure: sidebar, th
 
 ## Decision
 
-The maintainer chose this on 2026-12-23 over lookalike themes. It replaces the earlier plan of one theme per service (ChatGPT, Claude, Grok, Gemini). The record stays `draft` until the change that implements it.
+The maintainer chose this on 2026-12-23. The kit is not a set of themes. It is one assistant interface of our own that can explain how any of these services works.
 
-- The kit draws one interface of its own design. Its themes (`default`, and later ones) are ours and are named for how they look. No theme, class, file or parameter of the kit is named after a service.
+- **Functional compatibility is the measure.** For each thing a service lets people do, such as thinking, asking for approval or showing a diff, the kit has a part with states that can tell it. How the service looks is not a goal. The plan keeps the table of functions, services and parts (plan:jca/20261223001010).
+- A function that several services share is one part. A function that only one service has is added when a scene needs it, as a part or a state named for what it does.
+- There is one design, in light and dark. There are no themes and no `theme` parameter. A site may change the colours through the `--jca-*` properties. No class, file or parameter is named after a service.
 - A scene that explains a service says so in data: `explains: chatgpt`. `_data/jca/services.yml` holds each service's current name, owner, former names, notice, link to its rules and the date they were checked.
 - A scene with `explains` shows a caption with the name and a notice: drawn for explanation, not a screenshot, not affiliated. The caption is part of the still, the print, the images and the last step of the video. An export can leave it out only with an explicit option.
-- The drawn screen carries a neutral label where a product would carry its logo.
+- The drawn screen carries a neutral label, such as "Assistant", where a product would carry its logo.
 - A scene has `purpose: explain` (the default) or `promote`. `promote` together with `explains` is refused by the build and by the exporter.
 - Scene data records `as_of`, the date of the product it describes. Labels, model names and plan names live only in scene data.
 - For Google's products the published route for showing the real interface is an unaltered screenshot. The kit does not imitate one.
-- The `chatgpt` theme is deprecated in the release that brings the new design, and removed in the next.
 
 Alternatives: lookalike themes for `explain` only, except Google's (more recognisable for learners, but each one ages monthly and stays in conflict with "promote" uses the kit cannot see); lookalike themes for all (contradicts Google's rule outright).
 
@@ -38,4 +39,5 @@ Alternatives: lookalike themes for `explain` only, except Google's (more recogni
 
 - A learner matches the drawing to the product by labels, order and position, not by colour. Lessons that need the exact look use a real screenshot.
 - One design can be polished to showcase level; six could not.
+- Our own drawing, open icons and no brand assets lower the risk of teaching material. They do not guarantee that no claim is possible.
 - This is a reading of published rules, not legal advice. The open questions for a lawyer are listed in the research.
