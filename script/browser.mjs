@@ -38,7 +38,8 @@ function findChrome() {
   return found;
 }
 
-export async function launch() {
+/** Starts Chrome and connects to it. Chrome picks a free port, and WebSocket refuses a few of them (6000, 10080 …), so a refusal needs a new Chrome with another port. */
+async function start(left = 5) {
   const profile = mkdtempSync(join(tmpdir(), "jca-chrome-"));
   const child = spawn(findChrome(), ["--headless=new", "--remote-debugging-port=0", `--user-data-dir=${profile}`, "--no-first-run", "--no-default-browser-check", "--disable-gpu", "--hide-scrollbars", "--force-color-profile=srgb", "--font-render-hinting=none", "--disable-lcd-text", "--lang=ko", "about:blank"], { stdio: ["ignore", "ignore", "pipe"] });
   const exited = new Promise((ok) => child.on("exit", ok));
@@ -48,15 +49,18 @@ export async function launch() {
     child.stderr.on("data", (d) => { const m = (log += d).match(/DevTools listening on (ws:\S+)/); if (m) { clearTimeout(timer); ok(m[1]); } });
     child.on("error", no);
   });
-  // A busy computer sometimes refuses the first connection. Try again, and leave no Chrome behind when it keeps failing.
-  let ws;
-  for (let left = 5; ; ) {
-    ws = new WebSocket(endpoint);
-    await new Promise((ok) => { ws.onopen = ws.onerror = ok; });
-    if (ws.readyState === WebSocket.OPEN) break;
-    if (!--left) { child.kill(); throw new Error("Chrome opened but refused the connection five times"); }
-    await new Promise((ok) => setTimeout(ok, 300));
-  }
+  const ws = new WebSocket(endpoint);
+  await new Promise((ok) => { ws.onopen = ws.onerror = ok; });
+  if (ws.readyState === WebSocket.OPEN) return { ws, exited, profile };
+  child.kill();
+  await exited;
+  try { rmSync(profile, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 }); } catch { /* a temporary folder may stay */ }
+  if (left === 1) throw new Error(`Chrome refused the connection five times, last at ${endpoint}`);
+  return start(left - 1);
+}
+
+export async function launch() {
+  const { ws, exited, profile } = await start();
   let id = 0;
   const waiting = new Map(), listeners = new Set();
   ws.onmessage = ({ data }) => {
