@@ -70,7 +70,7 @@ export async function parts({ dir }, chrome) {
       const { ranges } = await import("/assets/jca/state.js"), all = ranges(ps[0].scene), whole = ps[3];
       // Values only: the order of attributes, and a --mark left on a part that is no longer marked, draw nothing
       const look = (p) => p.screen.camera.textContent + [p.screen.camera, ...p.screen.camera.querySelectorAll("*")].map((e) => [...e.attributes].filter((a) => (a.value || !/^(style|class)$/.test(a.name)) && !(a.name === "style" && a.value.startsWith("--mark: ") && !e.hasAttribute("data-jca-mark"))).map((a) => a.name + a.value).sort().join()).join("|");
-      return ${JSON.stringify(PARTS)}.map(([a, b], i) => {
+      return [[${PARTS.join("], [")}]].map(([a, b], i) => {
         const p = ps[i], seek = figs[i].querySelector(".jca-seek"), out = { rest: p.frame === all[b].last, first: p.first === all[a].first, last: p.last === all[b].last, max: +seek.max === all[b].last - all[a].first };
         const same = (n) => { p.render(n); whole.render(n); return look(p) === look(whole); };
         out.same = [all[a].first, all[a].first + 20, all[b].last].every(same); // the steps before are in the first frame
