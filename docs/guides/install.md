@@ -53,7 +53,7 @@ Leave out the script if you only want still pictures.
 
 ## See the result
 
-This is what the line above draws. Press **Play**, or use **Previous** and **Next** to go one step at a time.
+This is what the line above draws. It plays like a video: press **Play** or the picture, and drag the timeline. With the bar in focus, the left and right arrow keys go one step at a time.
 
 ## Parameters
 

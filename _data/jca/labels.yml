@@ -1,2 +1,2 @@
-ko: {play: 재생, pause: 멈춤, prev: 이전 단계, next: 다음 단계, controls: 화면 재생, step: 단계}
-en: {play: Play, pause: Pause, prev: Previous, next: Next, controls: Playback, step: Step}
+ko: {play: 재생, pause: 멈춤, seek: 재생 위치, full: 전체 화면, exit: 전체 화면 끝내기, controls: 화면 재생, step: 단계}
+en: {play: Play, pause: Pause, seek: Timeline, full: Full screen, exit: Exit full screen, controls: Playback, step: Step}

@@ -2,12 +2,28 @@
 .jca-steps { margin: .75rem 0 0; padding: 0 0 0 1.5rem; font-size: .9375rem; line-height: 1.6; }
 .jca-steps > li { margin: 0; padding: 0; opacity: .8; }
 .jca-steps > li[aria-current] { font-weight: 700; opacity: 1; }
-.jca-controls { display: flex; align-items: center; gap: .375rem; margin-top: .75rem; }
-.jca-controls button { min-height: 2.75rem; padding: 0 .625rem; white-space: nowrap; border: 1px solid var(--jca-line); border-radius: .5rem; background: var(--jca-panel); color: var(--jca-fg); font: 600 .875rem/1 inherit; font-family: inherit; cursor: pointer; }
-.jca-controls .jca-play { min-width: 4rem; border-color: var(--jca-solid); background: var(--jca-solid); color: var(--jca-on-solid); }
-.jca-controls button[aria-disabled="true"] { color: var(--jca-sub); cursor: default; }
-.jca-controls button:focus-visible { outline: 3px solid var(--jca-focus); outline-offset: 2px; }
-.jca-count { margin-inline-start: .125rem; font-size: .875rem; font-variant-numeric: tabular-nums; }
+/* The bar lies over the picture and is white on dark in every scheme, as in a video. Only its buttons and the timeline take the pointer. */
+.jca-controls { position: relative; z-index: 1; display: flex; flex-wrap: wrap; align-items: center; height: 4.75rem; margin: -4.75rem 0 0; padding: .5rem .25rem 0; border-radius: 0 0 12px 12px; color: #fff; font-size: .875rem; line-height: 1; transition: opacity .3s; pointer-events: none; }
+/* Dark and blurred, so that the bar can be read over the text of a light screen */
+.jca-controls::before { content: ""; position: absolute; z-index: -1; inset: -.75rem 0 0; border-radius: inherit; background: rgba(0,0,0,.72); -webkit-backdrop-filter: blur(5px); backdrop-filter: blur(5px); -webkit-mask: linear-gradient(transparent, #000 45%); mask: linear-gradient(transparent, #000 45%); }
+.jca[data-jca-idle] .jca-controls:not(:has(:focus-visible)) { opacity: 0; }
+.jca[data-jca-idle] { cursor: none; }
+.jca-controls > button { display: grid; place-items: center; width: 2.75rem; height: 2.5rem; margin: 0; padding: 0; border: 0; border-radius: .5rem; background: none; color: inherit; cursor: pointer; pointer-events: auto; }
+.jca-controls svg { display: block; width: 1.5rem; height: 1.5rem; fill: none; stroke: currentColor; stroke-width: 2.25; stroke-linecap: round; stroke-linejoin: round; }
+.jca-controls > .jca-play svg { fill: currentColor; stroke-width: 1; }
+.jca-time { padding: 0 .375rem; font-variant-numeric: tabular-nums; }
+.jca-controls > .jca-full { margin-inline-start: auto; }
+.jca-controls > .jca-seek { appearance: none; flex: 1 0 100%; width: 100%; height: 1.5rem; margin: 0; padding: 0 .75rem; border: 0; border-radius: .5rem; background: none; cursor: pointer; pointer-events: auto; }
+.jca-seek::-webkit-slider-runnable-track { height: 4px; border-radius: 2px; background: linear-gradient(to right, #fff var(--at), rgba(255,255,255,.35) var(--at)); }
+.jca-seek::-webkit-slider-thumb { appearance: none; width: 12px; height: 12px; margin-top: -4px; border-radius: 50%; background: #fff; }
+.jca-seek::-moz-range-track { height: 4px; border-radius: 2px; background: rgba(255,255,255,.35); }
+.jca-seek::-moz-range-progress { height: 4px; border-radius: 2px; background: #fff; }
+.jca-seek::-moz-range-thumb { width: 12px; height: 12px; border: 0; border-radius: 50%; background: #fff; }
+.jca-controls > :focus-visible { outline: 2px solid #fff; outline-offset: -3px; }
+.jca:fullscreen { display: grid; place-content: center; max-width: none; margin: 0; background: #000; }
+.jca:fullscreen .jca-frame { width: min(100vw, calc(100vh * var(--cw) / var(--ch))); border: 0; border-radius: 0; }
+.jca:fullscreen .jca-steps { display: none; }
+.jca:fullscreen .jca-controls { position: absolute; inset: auto 0 0; border-radius: 0; }
 .jca-status { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
 @media print {
