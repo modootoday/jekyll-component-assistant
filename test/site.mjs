@@ -4,6 +4,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { gzipSync } from "node:zlib";
 import { launch, root } from "../script/browser.mjs";
+import { studio } from "./studio.mjs";
 import { BASE, buildSite, serveSite } from "../script/site.mjs";
 
 const HOME_CAP = 9344; // gzip size of the home page's HTML: measured plus 10 %, rounded up to 128 bytes
@@ -14,7 +15,9 @@ const check = async (name, run) => {
   try { const note = await run(); console.log(`ok    ${name}${note ? `: ${note}` : ""} (${Date.now() - t}ms)`); }
   catch (e) { failed++; console.error(`FAIL  ${name}\n      ${e.message.replaceAll("\n", "\n      ")}`); }
 };
-const settle = (page) => page.evaluate(`(async () => { for (let i = 0; i < 100 && [...document.querySelectorAll("figure.jca")].some((f) => !f.querySelector("button")); i++) await new Promise((ok) => setTimeout(ok, 50)); await document.fonts.ready; })()`);
+// Pages that only show stills load no script, so there is nothing to wait for.
+const PLAYS = `!!document.querySelector('script[src*="/assets/site/site.js"]')`;
+const settle = (page) => page.evaluate(`(async () => { for (let i = 0; i < 100 && ${PLAYS} && [...document.querySelectorAll("figure.jca")].some((f) => !f.querySelector("button")); i++) await new Promise((ok) => setTimeout(ok, 50)); await document.fonts.ready; })()`);
 
 await check("builds with the command GitHub Pages runs", () => { const log = buildSite(); assert.doesNotMatch(log, /does not exist|Liquid Warning|Liquid Exception/); });
 if (failed) process.exit(1);
@@ -31,7 +34,7 @@ try {
         const page = await chrome.open(site.url + path, { width, scheme }); await settle(page);
         const r = await page.evaluate(`({
           wide: document.documentElement.scrollWidth - innerWidth, height: document.documentElement.scrollHeight, wrong: document.querySelectorAll(".jca-error").length,
-          buttons: [...document.querySelectorAll("figure.jca")].map((f) => f.querySelectorAll(".jca-controls").length).filter((n) => n !== 1),
+          buttons: [...document.querySelectorAll("figure.jca")].map((f) => f.querySelectorAll(".jca-controls").length).filter((n) => n !== (${PLAYS} ? 1 : 0)),
           policy: document.querySelectorAll('meta[http-equiv="Content-Security-Policy"]').length, h1: document.querySelectorAll("h1").length })`);
         const at = `/${path} ${width} ${scheme}: `;
         if (r.wide > 0) bad.push(`${at}scrolls sideways by ${r.wide}`);
@@ -93,7 +96,8 @@ try {
       await page.close(); await plain.close();
     }),
   ]);
-  // On its own: a page in front stops playback in the ones behind.
+  // On their own: a page in front stops playback in the ones behind.
+  await check("every scene page offers every shape, frame and colour", () => studio(chrome, site.url, settle));
   await check("full screen covers the page whatever width the site gives a scene", async () => {
     const bad = [];
     for (const path of pages) {
@@ -101,7 +105,7 @@ try {
       bad.push(...await page.evaluate(`(async () => {
         const out = []; Object.defineProperty(document, "fullscreenEnabled", { value: false }); // so that the figure fills the page
         for (const f of document.querySelectorAll("figure.jca")) {
-          const b = f.querySelector(".jca-full"); if (!b.offsetHeight) continue; // the three shapes have no bar
+          const b = f.querySelector(".jca-full"); if (!b?.offsetHeight) continue; // stills, and shapes that play together, have no bar
           b.click(); await new Promise((ok) => setTimeout(ok, 50));
           const g = f.getBoundingClientRect(), r = f.querySelector(".jca-frame").getBoundingClientRect();
           if (!f.popover || g.x || g.y || g.width < innerWidth - 1 || g.height < innerHeight - 1 || r.x < -1 || r.right > innerWidth + 1 || r.y < -1 || r.bottom > innerHeight + 1) out.push([location.pathname, f.dataset.jcaScene, g.width, g.height, r.x, r.y].join(" "));

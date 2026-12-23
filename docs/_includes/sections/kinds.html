@@ -1,0 +1,1 @@
+<div class="site-table"><table><thead><tr><th scope="col">Part</th><th scope="col">States</th></tr></thead><tbody>{% for k in site.data.jca.kinds %}<tr><td><code>{{ k[0] }}</code></td><td>{% for v in k[1] %}<code>{{ v }}</code>{% unless forloop.last %} {% endunless %}{% endfor %}</td></tr>{% endfor %}</tbody></table></div>

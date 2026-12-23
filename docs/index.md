@@ -13,7 +13,7 @@ sections:
 
 jekyll-component-assistant draws an AI assistant's screen in code. One scene file gives the still, the playable figure, the printed page and the film. The design is our own, so no product's screen is copied.
 
-[Get started](guides/install.md) [GitHub](https://github.com/modootoday/jekyll-component-assistant)
+[Get started](guides/install.md) [Browse scenes](scenes/index.md) [GitHub](https://github.com/modootoday/jekyll-component-assistant)
 
 ## Why modoo.today assistant
 
@@ -57,4 +57,4 @@ sequences:
 
 ## Start now
 
-[Install the kit](guides/install.md) [Read the source](https://github.com/modootoday/jekyll-component-assistant)
+[Install the kit](guides/install.md) [See every scene](scenes/index.md)

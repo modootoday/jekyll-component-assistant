@@ -2,6 +2,9 @@ columns:
   - title: Docs
     items:
       - {title: Install, url: /guides/install/}
+      - {title: Components, url: /components/}
+      - {title: Scenes, url: /scenes/}
+      - {title: Shapes, url: /recipes/shapes/}
   - title: Reference
     items:
       - {title: Changelog, url: "https://github.com/modootoday/jekyll-component-assistant/blob/main/CHANGELOG.md"}
