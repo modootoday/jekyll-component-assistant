@@ -3,8 +3,14 @@
 .jca[data-jca-caption] .jca-caption { display: grid; place-content: center; }
 .jca-caption span { margin: 0 calc(6 * var(--u)); padding: calc(6 * var(--u)) calc(12 * var(--u)); border-radius: calc(16 * var(--u)); color: var(--jca-panel); background: var(--jca-fg); font-size: calc(14 * var(--u)); font-weight: 600; line-height: calc(19 * var(--u)); text-align: center; text-wrap: balance; }
 .jca:not([data-jca-layout="wide"]) .jca-caption span { max-width: calc(280 * var(--u)); }
+/* 어느 서비스를 설명하는 그림인지 알리는 띠. 늘 보이고, 화면은 이 띠 아래에서 시작한다. */
+.jca-notice { display: none; position: absolute; z-index: 1; inset: 0 0 auto; height: calc(var(--head) * var(--u)); padding: calc(var(--st) * var(--u)) calc((var(--sr) + 8) * var(--u)) 0 calc((var(--sl) + 8) * var(--u)); background: var(--jca-ground-end); }
+.jca[data-jca-notice] .jca-notice { display: grid; place-content: center; }
+.jca-notice span > span { display: inline-block; }
+.jca-notice > span { font-size: calc(12 * var(--u)); line-height: calc(17 * var(--u)); text-align: center; text-wrap: balance; }
+.jca[data-jca-canvas="card"] .jca-notice > span { font-size: calc(10 * var(--u)); }
 .jca-spot { position: absolute; z-index: 2; top: calc(var(--spy) * var(--u)); left: calc(var(--spx) * var(--u)); width: calc(var(--spw) * var(--u)); height: calc(var(--sph) * var(--u)); border-radius: calc(8 * var(--u)); box-shadow: 0 0 0 calc(2000 * var(--u)) var(--jca-dim); opacity: var(--spot); }
-.jca-keys { position: absolute; z-index: 1; top: calc((var(--st) + 18) * var(--u)); right: calc(var(--sr) * var(--u)); left: calc(var(--sl) * var(--u)); display: flex; justify-content: center; gap: calc(6 * var(--u)); }
+.jca-keys { position: absolute; z-index: 1; top: calc((var(--st) + var(--note) + 18) * var(--u)); right: calc(var(--sr) * var(--u)); left: calc(var(--sl) * var(--u)); display: flex; justify-content: center; gap: calc(6 * var(--u)); }
 .jca-keys > span { padding: calc(5 * var(--u)) calc(13 * var(--u)); border: 1px solid var(--jca-line); border-bottom-width: calc(3 * var(--u)); border-radius: calc(8 * var(--u)); background: var(--jca-panel); font-size: calc(16 * var(--u)); font-weight: 600; }
 .jca[data-jca-layout="phone"] .jca-keys { display: none; }
 /* 제목 카드 */

@@ -1,0 +1,6 @@
+{%- comment -%}어시스턴트가 만드는 그림. working은 만드는 중, ready는 다 됨. picture는 _includes/jca/pictures의 파일 이름이다. 글의 {n}은 progress가 바꾸는 숫자다.{%- endcomment -%}
+{%- assign _l = _p.working | escape | split: "{n}" -%}
+<div class="jca-part jca-media"{{ _at }}>
+<div class="jca-making">{% include jca/icon.html name="image" %}<span>{{ _l[0] }}{% if _p.working contains "{n}" %}<span data-jca-number>{{ _num }}</span>{% endif %}{{ _l[1] }}</span><progress max="100" value="{{ _num }}"></progress></div>
+{% include jca/pictures/{{ _p.picture }}.html %}
+</div>

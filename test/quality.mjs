@@ -43,12 +43,14 @@ const inspect = (i, css, captions = false) => `(() => {
   }
   const cap = f.querySelector(".jca-caption > span"), band = f.querySelector(".jca-caption");
   if (seen(cap)) { const r = document.createRange(); r.selectNodeContents(cap); texts.push({ id: "caption", text: cap.textContent, size: parseFloat(getComputedStyle(cap).fontSize), boxes: [...r.getClientRects()].map((q) => [q.left, q.top, q.right, q.bottom]), own: [], room: [n("sl"), n("ch") - n("sb") - n("band"), n("cw") - n("sr"), n("ch") - n("sb")] }); }
+  const note = f.querySelector(".jca-notice > span");
+  if (note && seen(note)) { texts.push({ id: "notice", text: note.textContent, size: parseFloat(getComputedStyle(note).fontSize), boxes: [...note.children].map(box), own: [], room: [n("sl"), n("st"), n("cw") - n("sr"), n("st") + n("note")] }); }
   // 휴대폰에서는 화살표가 없고 손끝 자리의 점이 보인다
   const arrow = f.querySelector(".jca-cursor path"), dot = box(arrow.closest(".jca-cursor")), r = 11 * k;
   const agent = f.querySelector(".jca-agent"), pointers = [];
   if (!arrow.closest("[data-jca-away]")) pointers.push({ by: "person", box: arrow.getBoundingClientRect().width ? box(arrow) : [dot[0] - r, dot[1] - r, dot[0] + r, dot[1] + r] });
   if (!agent.hasAttribute("data-jca-away")) for (const e of agent.querySelectorAll("path, .jca-tag")) pointers.push({ by: "agent", box: box(e) });
-  const [sx, sy, sr, sb] = [n("sl"), n("st"), n("cw") - n("sr"), n("ch") - n("sb") - n("band")], fx = c[0] + n("fx") * k, fy = c[1] + n("fy") * k;
+  const [sx, sy, sr, sb] = [n("sl"), n("st") + n("note"), n("cw") - n("sr"), n("ch") - n("sb") - n("band")], fx = c[0] + n("fx") * k, fy = c[1] + n("fy") * k;
   const out = { name: [f.dataset.jcaScene, f.dataset.jcaCanvas, f.dataset.jcaLayout, seq.name].join(" "), canvas: f.dataset.jcaCanvas, shot: { x: 0, y: 0, width: frame.offsetWidth, height: frame.offsetHeight }, view: [0, 0, n("cw"), n("ch")], cam: c, safe: [sx, sy, sr, sb], focus: [fx, fy, fx + n("fw") * k, fy + n("fh") * k], texts, shapes, lines, pointers };
   sheet(" .jca-cursor { display: none }");
   f.toggleAttribute("data-jca-caption", had);

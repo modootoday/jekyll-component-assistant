@@ -13,5 +13,5 @@ _v 상태, _at 부품의 속성, _val 입력한 글, _num 숫자, _empty 아직 
   {%- if _wait contains _t -%}{%- assign _empty = true -%}{%- endif -%}
 {%- endif -%}
 {%- capture _at %}{% if _p.id %} data-jca-id="{{ _p.id }}"{% endif %} data-jca-state="{{ _v }}"{% if _v == "hidden" or _v == "closed" %} data-jca-away{% endif %}{% if _val != "" %} data-jca-filled{% endif %}{% if _p.id and _mk contains _t %} data-jca-mark{% endif %}{% endcapture -%}
-{%- assign _file = _p.kind -%}{%- if _file == "code" or _file == "command" -%}{%- assign _file = _file | prepend: "code/" -%}{%- endif -%}
+{%- assign _file = _p.kind -%}{%- if _file == "code" or _file == "command" -%}{%- assign _file = _file | prepend: "code/" -%}{%- elsif _file == "media" or _file == "worker" or _file == "page" -%}{%- assign _file = _file | prepend: "work/" -%}{%- endif -%}
 {% include jca/parts/{{ _file }}.html %}

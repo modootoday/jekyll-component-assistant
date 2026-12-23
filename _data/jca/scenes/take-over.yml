@@ -1,0 +1,92 @@
+title: 웹 페이지를 맡기고, 필요할 때 넘겨받습니다
+description: 어시스턴트가 예약 페이지의 날짜와 인원을 채우다가 연락처에서 멈추고, 사람이 넘겨받아 적은 뒤 돌려주자 예약을 마치는 화면
+shell: browser
+width: 700
+height: 400
+fps: 30
+still: person
+canvas: portrait
+cursor: [0.6, 0.6]
+pointer: hidden
+
+name: 어시스턴트
+right:
+  name: booking.example      # 설명용으로 지은 주소다
+  state: open
+  parts:
+    - id: form
+      kind: page
+      state: agent
+      title: 모임방 예약
+      agent: 어시스턴트가 쓰는 중
+      person: 내가 쓰는 중
+      done: 예약됨
+      fields:
+        - {id: date, label: 날짜}
+        - {id: people, label: 인원}
+        - {id: phone, label: 연락처}
+      buttons:
+        - {id: book, label: 예약하기, main: true}
+main:
+  - {id: question, kind: message, text: 토요일 모임방 예약해 줘}
+  - id: hand
+    kind: card
+    state: hidden
+    icon: lock
+    title: 연락처는 직접 적어 주세요
+    text: 개인 정보라서 대신 적지 않습니다.
+    lines: [2, 1]
+    buttons:
+      - {id: take, label: 넘겨받기, main: true}
+    allowed: 넘겨받음
+  - {id: composer, kind: composer, state: working, placeholder: 무엇이든 맡겨 보세요}
+
+sequences:
+  - name: fill
+    label: 어시스턴트가 예약 페이지의 빈칸을 채웁니다.
+    durationInFrames: 126
+    focus: [form]
+    actions:
+      - {action: set, target: agent, state: shown, fromFrame: 0, durationInFrames: 8}
+      - {action: move, target: form-date, by: agent, at: [0.62, 0.7], fromFrame: 4, durationInFrames: 22}
+      - {action: type, target: form-date, text: 토요일 오후 2시, fromFrame: 28, durationInFrames: 30}
+      - {action: move, target: form-people, by: agent, at: [0.4, 0.7], fromFrame: 62, durationInFrames: 16}
+      - {action: type, target: form-people, text: 8명, fromFrame: 80, durationInFrames: 12}
+  - name: stop
+    label: 개인 정보가 필요하면 멈추고 사람에게 넘깁니다.
+    durationInFrames: 108
+    focus: [question, hand]
+    actions:
+      - {action: set, target: agent, state: hidden, fromFrame: 0, durationInFrames: 8}
+      - {action: set, target: form, state: shown, fromFrame: 0, durationInFrames: 2}
+      - {action: set, target: right, state: closed, fromFrame: 2, durationInFrames: 12}
+      - {action: set, target: hand, state: waiting, fromFrame: 14, durationInFrames: 10}
+      - {action: set, target: pointer, state: shown, fromFrame: 34, durationInFrames: 8}
+      - {action: move, target: hand-take, at: [0.6, 0.7], fromFrame: 40, durationInFrames: 24}
+      - {action: press, target: hand-take, fromFrame: 70, durationInFrames: 14}
+      - {action: set, target: hand, state: allowed, fromFrame: 78, durationInFrames: 2}
+      - {action: set, target: composer, state: idle, fromFrame: 78, durationInFrames: 2}
+  - name: person
+    label: 사람이 넘겨받아 연락처를 적습니다.
+    durationInFrames: 108
+    focus: [form]
+    actions:
+      - {action: set, target: form, state: person, fromFrame: 0, durationInFrames: 2}
+      - {action: set, target: right, state: open, fromFrame: 2, durationInFrames: 14}
+      - {action: move, target: form-phone, at: [0.88, 0.6], fromFrame: 16, durationInFrames: 24}
+      - {action: press, target: form-phone, fromFrame: 42, durationInFrames: 12}
+      - {action: type, target: form-phone, text: 010-0000-0000, fromFrame: 54, durationInFrames: 36}
+  - name: finish
+    label: 돌려받은 어시스턴트가 예약을 마칩니다.
+    durationInFrames: 96
+    focus: [form]
+    actions:
+      - {action: set, target: form, state: agent, fromFrame: 0, durationInFrames: 2}
+      - {action: set, target: composer, state: working, fromFrame: 0, durationInFrames: 2}
+      - {action: set, target: pointer, state: hidden, fromFrame: 0, durationInFrames: 8}
+      - {action: set, target: agent, state: shown, fromFrame: 4, durationInFrames: 8}
+      - {action: move, target: form-book, by: agent, at: [0.3, 0.8], fromFrame: 8, durationInFrames: 24}
+      - {action: press, target: form-book, by: agent, fromFrame: 38, durationInFrames: 14}
+      - {action: set, target: form, state: done, fromFrame: 48, durationInFrames: 2}
+      - {action: set, target: agent, state: hidden, fromFrame: 56, durationInFrames: 10}
+      - {action: set, target: composer, state: idle, fromFrame: 56, durationInFrames: 2}

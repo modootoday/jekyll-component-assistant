@@ -8,7 +8,7 @@ AI 서비스가 어떻게 작동하는지 강의자료, 문서, 영상에서 설
 
 ChatGPT, Codex, Gemini, Antigravity, Grok 같은 서비스의 생김새를 베끼지 않습니다. 그 서비스들이 하는 일을 설명할 수 있는 부품을 갖춥니다. 각 AI 서비스 회사와 관계없으며, 회사의 로고, 전용 글꼴, 공식 아이콘, 서비스 코드나 CSS를 넣지 않습니다. 아이콘은 [Lucide](https://lucide.dev)를 씁니다.
 
-지금은 장면이 여섯 개 있습니다. `ask-sources`(묻고, 생각하고, 출처와 함께 답하기), `plan-approve`(계획을 승인하고 맡기기), `phone-approve`(휴대폰에서 허락하거나 거절하기), `fix-test`(터미널에서 실패한 테스트 고치기), `review-change`(편집기에서 바꾼 코드 살펴보기), `new-project`입니다. 나머지 부품은 [개발 계획](.spec/plan/20261223001010-build-the-ui-kit-in-seven-pull-request-series.plan.md)에 따라 더합니다. 아직 릴리스하지 않았으며, 장면 형식은 예고 없이 바뀔 수 있습니다.
+장면은 열한 개이고, [기능 표](.spec/plan/20261223001010-build-the-ui-kit-in-seven-pull-request-series.plan.md)의 모든 줄에 장면이 있습니다. `ask-sources`(묻고, 생각하고, 출처와 함께 답하기), `limit-model`(한도에 닿아 모델 바꾸기), `plan-approve`(계획을 승인하고 맡기기), `phone-approve`(휴대폰에서 허락하거나 거절하기), `take-over`(웹 페이지를 맡기고 넘겨받기), `many-agents`(여러 에이전트가 함께 일하기), `fix-test`(터미널에서 실패한 테스트 고치기), `review-change`(편집기에서 바꾼 코드 살펴보기), `make-image`(그림 만들기), `talk`(말로 묻기), `new-project`입니다. 아직 릴리스하지 않았으며, 장면 형식은 예고 없이 바뀔 수 있습니다.
 
 ## 쓰기
 
@@ -20,7 +20,7 @@ ChatGPT, Codex, Gemini, Antigravity, Grok 같은 서비스의 생김새를 베�
 |---|---|
 | `scene` | `_data/jca/scenes/`의 파일 이름(필수) |
 | `canvas` | 화면 모양. `_data/jca/canvases.yml`의 이름인 `wide`, `classic`, `square`, `portrait`, `tall`, `vertical`, `card` 가운데 하나. 기본값은 장면의 `canvas` |
-| `shell` | `window`, `terminal`, `editor`, `phone` 가운데 하나. 기본값은 장면에 적은 것 |
+| `shell` | `window`, `terminal`, `editor`, `browser`, `phone` 가운데 하나. 기본값은 장면에 적은 것 |
 | `still` | 정지 화면으로 보일 단계 이름. 기본값은 장면의 `still` |
 | `scheme` | `light`나 `dark`로 고정. 없으면 페이지를 따릅니다 |
 | `steps` | `false`면 아래의 단계 글을 숨깁니다 |
@@ -39,12 +39,13 @@ ChatGPT, Codex, Gemini, Antigravity, Grok 같은 서비스의 생김새를 베�
 | 자리 | 하는 일 |
 |---|---|
 | `_data/jca/scenes/` | 장면 데이터 |
-| `_data/jca/canvases.yml` | 화면 모양: 크기, 안전 영역, 자막 자리, 확대 한도, 배치, 뽑는 크기, 가장 작은 글자 |
-| `_data/jca/films/` | 영상: 제목과 이을 장면의 순서 |
+| `_data/jca/canvases.yml` | 화면 모양: 크기, 안전 영역, 안내 띠와 자막 자리, 확대 한도, 배치, 뽑는 크기, 가장 작은 글자 |
+| `_data/jca/films/` | 영상: 제목, 용도, 이을 장면의 순서 |
+| `_data/jca/services.yml` | 장면이 설명할 수 있는 서비스와 안내 글, 소유자의 규칙 |
 | `_data/jca/kinds.yml`, `layouts.yml` | 부품의 종류와 상태, 좁은 화면과 휴대폰 화면의 크기 |
 | `_data/jca/geometry/` | 측정한 위치. `script/measure.mjs`가 씁니다 |
 | `_data/jca/icons.yml` | 쓰고 있는 Lucide 아이콘. `script/icons.mjs`가 씁니다 |
-| `_includes/jca/` | 정지 화면을 그리는 Liquid. 부품마다 `parts/`와 `css/`에 파일이 하나씩 있습니다 |
+| `_includes/jca/` | 정지 화면을 그리는 Liquid. 부품마다 `parts/`와 `css/`에 파일이 하나씩 있고, 그림은 `pictures/`에 있습니다 |
 | `assets/jca/` | CSS와 재생 엔진(의존성 없음) |
 | `script/render.mjs` | 장면 하나를 MP4, 이미지, WebVTT 자막으로 뽑기 |
 | `script/film.mjs` | 장면을 제목 카드와 함께 한 편으로 잇기 |
@@ -81,12 +82,15 @@ sequences:                  # 단계. 앞 단계가 끝나면 다음 단계가 �
 | `nav`, `greeting`, `message`, `answer` | `shown`, `hidden` |
 | `activity`(생각, 검색, 도구 사용) | `live`, `folded`, `open`, `hidden` |
 | `sources`(출처) | `folded`, `open`, `hidden` |
-| `composer`(입력창) | `idle`, `ready`(입력하는 중), `working` |
+| `composer`(입력창) | `idle`, `ready`(입력하는 중), `working`. `voice: true`면 `listening`, `speaking`도 씁니다 |
 | `menu`(입력창이 여는 메뉴) | `closed`, `open`. 고른 것은 `<id>-choice`로 바꿉니다 |
-| `card`(계획, 권한 요청) | `waiting`, `allowed`, `denied`, `hidden` |
+| `card`(계획, 권한 요청. `buttons`가 없으면 한도나 오류 알림) | `waiting`, `allowed`, `denied`, `hidden` |
 | `list`(할 일) | `shown`, `hidden`. 숫자가 끝난 개수입니다 |
 | `command`(명령과 출력) | `live`, `done`, `failed`, `hidden` |
 | `code`(줄마다 `text`, `add`, `del`) | `shown`, `accepted`, `rejected`, `hidden` |
+| `worker`(함께 일하는 에이전트 하나) | `live`, `done`, `hidden`. 숫자는 퍼센트입니다 |
+| `media`(만드는 그림) | `working`, `ready`, `hidden`. `picture`에 그림 이름을 적습니다 |
+| `page`(칸이 있는 웹 페이지) | `shown`, `agent`, `person`, `done`, `hidden`. 누가 쓰는 중인지 나타냅니다 |
 | `dialog`(창), `side`(메뉴), `right`(오른쪽 영역) | `closed`, `open` |
 | `pointer`(사람의 커서) | `shown`, `hidden` |
 | `agent`(어시스턴트의 커서) | `hidden`, `shown` |
@@ -104,10 +108,21 @@ sequences:                  # 단계. 앞 단계가 끝나면 다음 단계가 �
 | `press` | 누른 자리에 원이 퍼집니다. `key: Enter`나 `key: [Ctrl, K]`를 적으면 원 대신 누른 키를 보입니다 |
 | `set` | `target`을 그 부품의 다른 상태(`state`)로 바꿉니다 |
 | `stream` | `target`의 내용이 흘러나옵니다. 답은 낱말마다, 활동과 출력, 코드는 줄마다 나옵니다 |
-| `progress` | `target`의 숫자가 `to`까지 바뀝니다. 글에 적은 `{n}`이나 할 일에서 끝난 개수입니다 |
+| `progress` | `target`의 숫자가 `to`까지 바뀝니다. 글에 적은 `{n}`, 할 일에서 끝난 개수, 막대의 길이입니다 |
 | `type` | `text`를 입력합니다. 한글은 자모 순서로 쌓입니다 |
 
 `state.js`의 `stateAt(scene, frame)`이 프레임 번호만으로 화면 상태를 계산합니다. 시계나 이전 프레임을 읽지 않으므로 같은 프레임은 늘 같은 화면입니다. Web Animations API는 쓰지 않았습니다. 글자 입력과 창 열림은 결국 따로 계산해야 해서 방식이 둘로 나뉘기 때문입니다.
+
+## 실제 서비스 설명하기
+
+```yaml
+explains: chatgpt           # services.yml에 있는 이름
+as_of: 2026-12-23           # 서비스가 어떻게 작동하는지 확인한 날
+```
+
+이 두 줄을 적은 장면에는 서비스 이름과 함께, 설명용으로 그린 그림이고 실제 화면이 아니며 소유자와 관계없다는 안내 띠가 나옵니다. 띠는 정지 화면, 인쇄, 영상의 모든 프레임에 남습니다. `as_of`가 없거나 목록에 없는 서비스를 적으면 그림 대신 오류가 나옵니다. `purpose: promote`는 자기 제품을 홍보할 때 씁니다. 이런 장면과 영상은 다른 서비스를 설명할 수 없고, 빌드나 뽑기가 거부합니다. 그림 둘레의 글이 같은 내용을 알린다면 `render.mjs --no-notice`로 띠를 뺄 수 있습니다.
+
+안내 띠는 혼동할 위험을 줄일 뿐이며, 법률 자문이 아니고 그것만으로 문제가 해결되지도 않습니다. 공개하기 전에 `services.yml`에 링크한 소유자의 규칙을 읽으세요. 예를 들어 Google은 자사 제품을 보일 때 고치지 않은 실제 스크린샷을 쓰라고 합니다.
 
 ## 데모, 뽑기, 검사
 

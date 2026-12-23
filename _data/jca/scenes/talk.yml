@@ -1,0 +1,53 @@
+title: 말로 묻고, 말과 글로 답을 받습니다
+description: 마이크를 눌러 내일 우산이 필요한지 말로 묻자, 어시스턴트가 말로 답하면서 같은 내용을 대화에 글로 남기는 화면
+explains: chatgpt      # 음성은 대화 안에서 이루어지고 답이 글로도 보인다
+as_of: 2026-12-23
+shell: window
+width: 480
+height: 360
+fps: 30
+still: answer
+canvas: portrait
+cursor: [0.6, 0.55]
+
+name: 어시스턴트
+main:
+  - {id: greeting, kind: greeting, text: 무엇을 도와드릴까요?}
+  - {id: question, kind: message, state: hidden, text: 내일 우산 챙겨야 할까?}
+  - id: answer
+    kind: answer
+    state: hidden
+    blocks:
+      - {text: 오후 세 시쯤 비가 올 것 같습니다., lines: [1, 1]}
+      - {text: 작은 우산 하나면 충분합니다., lines: [1, 1]}
+  - {id: composer, kind: composer, voice: true, placeholder: 무엇이든 물어보세요, listening: 듣는 중, speaking: 말하는 중}
+
+sequences:
+  - name: listen
+    label: 마이크를 누르고 말로 묻습니다.
+    durationInFrames: 96
+    focus: [composer]
+    actions:
+      - {action: move, target: composer-voice, at: [0.6, 0.65], fromFrame: 4, durationInFrames: 22}
+      - {action: press, target: composer-voice, fromFrame: 30, durationInFrames: 12}
+      - {action: set, target: composer, state: listening, fromFrame: 38, durationInFrames: 2}
+      - {action: set, target: pointer, state: hidden, fromFrame: 44, durationInFrames: 8}
+  - name: answer
+    label: 말로 답하면서 같은 내용을 글로도 보여 줍니다.
+    durationInFrames: 126
+    focus: [question, answer]
+    actions:
+      - {action: set, target: greeting, state: hidden, fromFrame: 0, durationInFrames: 2}
+      - {action: set, target: question, state: shown, fromFrame: 0, durationInFrames: 10}
+      - {action: set, target: composer, state: speaking, fromFrame: 14, durationInFrames: 2}
+      - {action: set, target: answer, state: shown, fromFrame: 16, durationInFrames: 2}
+      - {action: stream, target: answer, fromFrame: 18, durationInFrames: 80}
+  - name: end
+    label: 멈춤을 눌러 끝냅니다. 대화는 글로 남습니다.
+    durationInFrames: 78
+    focus: [composer]
+    actions:
+      - {action: set, target: pointer, state: shown, fromFrame: 0, durationInFrames: 8}
+      - {action: move, target: composer-send, at: [0.6, 0.65], fromFrame: 6, durationInFrames: 24}
+      - {action: press, target: composer-send, fromFrame: 34, durationInFrames: 14}
+      - {action: set, target: composer, state: idle, fromFrame: 42, durationInFrames: 2}

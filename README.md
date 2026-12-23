@@ -6,7 +6,7 @@ A Jekyll kit with one assistant interface of its own, drawn in code, for explain
 
 It does not copy the look of ChatGPT, Codex, Gemini, Antigravity, Grok or any other service. It has parts that can explain what they do. The kit is not affiliated with any AI service company and contains no company logos, brand fonts, official icons, service code or CSS. Icons come from [Lucide](https://lucide.dev).
 
-It currently has six scenes: `ask-sources` (ask, think, answer with sources), `plan-approve` (approve a plan, then watch the work), `phone-approve` (allow or refuse on a phone), `fix-test` (fix a failing test in a terminal), `review-change` (review a change in an editor) and `new-project`. More parts follow the [build plan](.spec/plan/20261223001010-build-the-ui-kit-in-seven-pull-request-series.plan.md). Nothing is released yet, and the scene format may change without an upgrade path.
+It has eleven scenes, one or more for each thing in the [coverage table](.spec/plan/20261223001010-build-the-ui-kit-in-seven-pull-request-series.plan.md): `ask-sources` (ask, think, answer with sources), `limit-model` (reach a limit and change the model), `plan-approve` (approve a plan, then watch the work), `phone-approve` (allow or refuse on a phone), `take-over` (hand over a web page and take it back), `many-agents` (several agents at once), `fix-test` (fix a failing test in a terminal), `review-change` (review a change in an editor), `make-image`, `talk` (ask by voice) and `new-project`. Nothing is released yet, and the scene format may change without an upgrade path.
 
 ## Use
 
@@ -18,7 +18,7 @@ It currently has six scenes: `ask-sources` (ask, think, answer with sources), `p
 |---|---|
 | `scene` | a file name in `_data/jca/scenes/` (required) |
 | `canvas` | the shape, a name in `_data/jca/canvases.yml`: `wide`, `classic`, `square`, `portrait`, `tall`, `vertical` or `card`; the scene's `canvas` when left out |
-| `shell` | `window`, `terminal`, `editor` or `phone`; the one the scene names when left out |
+| `shell` | `window`, `terminal`, `editor`, `browser` or `phone`; the one the scene names when left out |
 | `still` | the step shown as the still; the scene's `still` when left out |
 | `scheme` | `light` or `dark` to fix the colour scheme; follows the page when left out |
 | `steps` | `false` hides the step list below the screen |
@@ -37,12 +37,13 @@ The kit runs under a strict Content Security Policy (`script-src 'self'; style-s
 | Path | What it does |
 |---|---|
 | `_data/jca/scenes/` | scene data |
-| `_data/jca/canvases.yml` | the shapes: size, safe area, caption band, zoom limit, layout, export size, smallest text |
-| `_data/jca/films/` | films: a title and the scenes in order |
+| `_data/jca/canvases.yml` | the shapes: size, safe area, bands for the notice and the caption, zoom limit, layout, export size, smallest text |
+| `_data/jca/films/` | films: a title, a purpose and the scenes in order |
+| `_data/jca/services.yml` | the services a scene can explain, with the notice and the owner's rules |
 | `_data/jca/kinds.yml`, `layouts.yml` | the kinds of parts with their states; the size of the narrow and phone screens |
 | `_data/jca/geometry/` | measured positions, written by `script/measure.mjs` |
 | `_data/jca/icons.yml` | the Lucide icons in use, written by `script/icons.mjs` |
-| `_includes/jca/` | the Liquid that draws the still, with one file per part in `parts/` and `css/` |
+| `_includes/jca/` | the Liquid that draws the still, with one file per part in `parts/` and `css/`, and drawings in `pictures/` |
 | `assets/jca/` | CSS and the playback engine (no dependencies) |
 | `script/render.mjs` | exports one scene: MP4, images, WebVTT captions |
 | `script/film.mjs` | joins scenes with title cards into one film |
@@ -79,12 +80,15 @@ sequences:                  # steps; each starts when the one before ends
 | `nav`, `greeting`, `message`, `answer` | `shown`, `hidden` |
 | `activity` (thinking, searching, tools) | `live`, `folded`, `open`, `hidden` |
 | `sources` | `folded`, `open`, `hidden` |
-| `composer` | `idle`, `ready` (typing), `working` |
+| `composer` | `idle`, `ready` (typing), `working`; with `voice: true` also `listening`, `speaking` |
 | `menu` (opened by the composer) | `closed`, `open`; its choice is set as `<id>-choice` |
-| `card` (a plan, a permission) | `waiting`, `allowed`, `denied`, `hidden` |
+| `card` (a plan, a permission; a limit or an error without `buttons`) | `waiting`, `allowed`, `denied`, `hidden` |
 | `list` (tasks) | `shown`, `hidden`; its number is how many are done |
 | `command` (a command and its output) | `live`, `done`, `failed`, `hidden` |
 | `code` (lines as `text`, `add` or `del`) | `shown`, `accepted`, `rejected`, `hidden` |
+| `worker` (one of several agents) | `live`, `done`, `hidden`; its number is a percentage |
+| `media` (a picture being made) | `working`, `ready`, `hidden`; `picture` names a drawing |
+| `page` (a web page with fields) | `shown`, `agent`, `person`, `done`, `hidden`: who is using it |
 | `dialog`, `side` (the menu), `right` (a second region) | `closed`, `open` |
 | `pointer` (the person's cursor) | `shown`, `hidden` |
 | `agent` (the assistant's cursor) | `hidden`, `shown` |
@@ -102,10 +106,21 @@ The camera fits the parts in `focus`, and the cursor, into the safe area of whic
 | `press` | a circle spreads from the pressed point; `key: Enter` or `key: [Ctrl, K]` shows key caps instead |
 | `set` | changes `target` to one of its states |
 | `stream` | the content of `target` appears: an answer word by word, an activity, output or code row by row |
-| `progress` | the number in `target` runs to `to`: `{n}` in a text, or the tasks done in a list |
+| `progress` | the number in `target` runs to `to`: `{n}` in a text, the tasks done in a list, or a bar |
 | `type` | types `text`; Korean syllables build up letter by letter |
 
 `stateAt(scene, frame)` in `state.js` computes the screen from the frame number alone. It reads no clock and no earlier frame, so the same frame is always the same screen. The Web Animations API is not used: typing and opening dialogs would need their own calculation anyway, which would leave two methods side by side.
+
+## Explaining a real service
+
+```yaml
+explains: chatgpt           # a name in services.yml
+as_of: 2026-12-23           # the day you checked how the service works
+```
+
+A scene with these lines shows the service's name and says that the picture is drawn for explanation, is not a screenshot and is not affiliated with the owner. The band stays in the still, the print and every frame. Without `as_of`, or with a service that is not in the list, the build shows an error instead. `purpose: promote` is for adverts of your own product: such a scene or film cannot explain a service, and the build or the export refuses it. `render.mjs --no-notice` leaves the band out when the text around the picture says the same.
+
+The notice lowers the risk of confusion; it is not legal advice and settles nothing by itself. Read the owner's rules, linked in `services.yml`, before publishing. Google, for one, asks for real, unaltered screenshots when its products are shown.
 
 ## Demo, export and checks
 

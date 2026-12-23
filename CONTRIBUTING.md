@@ -34,7 +34,7 @@ Each commit lands with its own message, so tidy the branch before it merges: fol
 | --- | --- |
 | project rules | `npm run test:project` and the commit messages |
 | workflows and decisions | `actionlint`, `spec check` and the public-surface guard |
-| build and browser checks | `npm test` on the versions GitHub Pages runs, in three jobs at once: `pages`, `frames`, `stills`. `npm test -- stills` runs one of them |
+| build and browser checks | `npm test` on the versions GitHub Pages runs, in four jobs at once: `pages`, `frames`, `stills`, `pixels`. `npm test -- stills` runs one of them |
 | MP4 and image export | every scene at 720p, and the showcase film at 1080p, wide and vertical; the files are in the `export-*` artifacts |
 | required | all of the above; the only check the ruleset names |
 
@@ -93,10 +93,11 @@ Every change passes `npm run test:project`, `npm test` and `spec check`, with th
 
 | Change | Files to touch |
 | --- | --- |
-| Scene | `_data/jca/scenes/`; the demo page; `test/check.mjs`, which names the scenes it checks, and `measure.mjs`; look at `dist/sheet.light.png` and `dist/sheet.dark.png` |
+| Scene | `_data/jca/scenes/`; the demo page; `test/check.mjs`, which names the scenes it checks, and `measure.mjs`; look at `dist/sheet.*.png` |
+| Service | `_data/jca/services.yml`: read the owner's rules and set `checked`; `test/project/services.test.mjs` warns after 90 days |
 | Part or scene layout | `node script/measure.mjs`, and commit `_data/jca/geometry/` |
 | Kind of part | `_data/jca/kinds.yml`, `_includes/jca/parts/`, `_includes/jca/css/`; how it is drawn from a state in `assets/jca/screen.js`; the list in both READMEs |
-| Canvas | `_data/jca/canvases.yml`, with its caption band, export size and smallest text; the list in both READMEs |
+| Canvas | `_data/jca/canvases.yml`, with its bands for the notice and the caption, export size and smallest text; the list in both READMEs |
 | Film | `_data/jca/films/`; look at `films.html` |
 | Icon | `node script/icons.mjs <name>`; never edit `_data/jca/icons.yml` by hand |
 | Action | `stateAt` in `state.js` and the same fold in `_includes/jca/scene.html` or, for the cursor and the camera, `_includes/jca/css/data.css`; the action table in both READMEs; an ADR when it changes the format |
@@ -109,7 +110,7 @@ Every change passes `npm run test:project`, `npm test` and `spec check`, with th
 
 `npm test` measures every scene on every canvas, light and dark (`test/quality.mjs`, adr:jca/20261223001008): image size, focus, text size, pointer over text, text cut off, and contrast read from the pixels. Every press is checked in playback: the cursor must be on its target at that moment, and the target in view. Focus, text size and cut text are measured a second time with captions on. The camera's pace is checked with the scene data. The rules cover the parts a step names; the rest of the screen is context.
 
-A passing run shows that nothing is wrong, not that the picture is good. It writes `dist/sheet.light.png` and `dist/sheet.dark.png` with every still, and CI keeps them as the `contact-sheet` artifact. Look at them before asking for a review. A new rule comes with a broken example in the check that breaks scenes on purpose.
+A passing run shows that nothing is wrong, not that the picture is good. It writes `dist/sheet.<scheme>.<part>.png` with every still, and CI keeps them as the `contact-sheet` artifact. Look at them before asking for a review. A new rule comes with a broken example in the check that breaks scenes on purpose.
 
 ## Project layout
 

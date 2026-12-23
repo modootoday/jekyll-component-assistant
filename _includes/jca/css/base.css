@@ -7,7 +7,7 @@
 
 /* 정지 화면의 값. 재생할 때는 jca.js가 요소마다 바꾼다. 장면마다 다른 값은 data.css에 있다. */
 .jca { --jca-mono: ui-monospace, "SF Mono", Menlo, Consolas, "DejaVu Sans Mono", "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", monospace; }
-.jca { --press: 0; --in: 1; --band: 0; --spot: 0; --fold: 1; --mark: 1; --wave: 0; }
+.jca { --press: 0; --in: 1; --band: 0; --note: 0; --head: 0; --spot: 0; --fold: 1; --mark: 1; --wave: 0; }
 .jca { --u: .7px; box-sizing: border-box; width: 100%; max-width: min(35rem, calc(36rem * var(--cw) / var(--ch))); margin: 1.5rem auto; padding: 0; color: inherit; }
 .jca *, .jca *::before, .jca *::after { box-sizing: border-box; }
 .jca [hidden] { display: none !important; }
@@ -23,15 +23,15 @@
 
 /* 카메라: 상자(--fx, --fy, --fw, --fh)가 안전 영역에 꽉 차는 배율(--s)과 위치(--tx, --ty). */
 /* 가운데에 맞추고(--mx, --my), 화면 끝이 드러나지 않게 당기고(--ex, --ey), 화면이 캔버스보다 작으면 캔버스 가운데에 두고(--rx, --ry), 그래도 상자가 안전 영역을 벗어나지 않게 한다. */
-.jca-camera { --bottom: calc(var(--sb) + var(--band)); position: absolute; top: 0; left: 0; overflow: hidden; width: calc(var(--w) * var(--u)); height: calc(var(--h) * var(--u)); background: var(--jca-bg); transform-origin: 0 0;
+.jca-camera { --top: calc(var(--st) + var(--note)); --bottom: calc(var(--sb) + var(--band)); position: absolute; top: 0; left: 0; overflow: hidden; width: calc(var(--w) * var(--u)); height: calc(var(--h) * var(--u)); background: var(--jca-bg); transform-origin: 0 0;
   border-radius: calc(clamp(0, max(var(--gx), var(--gy)), 12) * var(--u)); box-shadow: 0 0 0 calc(1 * var(--u)) var(--jca-line), 0 calc(10 * var(--u)) calc(36 * var(--u)) rgba(0,0,0,.2);
-  --s: min(var(--zoom), (var(--cw) - var(--sl) - var(--sr)) / var(--fw), (var(--ch) - var(--st) - var(--bottom)) / var(--fh));
+  --s: min(var(--zoom), (var(--cw) - var(--sl) - var(--sr)) / var(--fw), (var(--ch) - var(--top) - var(--bottom)) / var(--fh));
   --gx: calc(var(--cw) - var(--w) * var(--s)); --gy: calc(var(--ch) - var(--h) * var(--s));
-  --mx: calc((var(--cw) + var(--sl) - var(--sr)) / 2 - (var(--fx) + var(--fw) / 2) * var(--s)); --my: calc((var(--ch) + var(--st) - var(--bottom)) / 2 - (var(--fy) + var(--fh) / 2) * var(--s));
-  --rx: calc(max(0, var(--gx)) / 2); --ry: calc(max(0, var(--gy)) / 2);
+  --mx: calc((var(--cw) + var(--sl) - var(--sr)) / 2 - (var(--fx) + var(--fw) / 2) * var(--s)); --my: calc((var(--ch) + var(--top) - var(--bottom)) / 2 - (var(--fy) + var(--fh) / 2) * var(--s));
+  --rx: calc(max(0, var(--gx)) / 2); --ry: calc(var(--head) + max(0, var(--gy) - var(--head)) / 2);
   --ex: clamp(min(var(--gx), var(--rx)), var(--mx), var(--rx)); --ey: clamp(min(var(--gy), var(--ry)), var(--my), var(--ry));
   --tx: clamp(var(--sl) - var(--fx) * var(--s), var(--ex), var(--cw) - var(--sr) - (var(--fx) + var(--fw)) * var(--s));
-  --ty: clamp(var(--st) - var(--fy) * var(--s), var(--ey), var(--ch) - var(--bottom) - (var(--fy) + var(--fh)) * var(--s));
+  --ty: clamp(var(--top) - var(--fy) * var(--s), var(--ey), var(--ch) - var(--bottom) - (var(--fy) + var(--fh)) * var(--s));
   transform: translate(calc(var(--tx) * var(--u)), calc(var(--ty) * var(--u))) scale(var(--s)); }
 
 /* 줄이 바뀔 수 있는 글은 줄 수를 미리 잡아 둔다. 글꼴이 달라도 아래 부품이 움직이지 않는다. 앞 숫자는 넓은 배치, 뒤는 좁은 배치다. */
