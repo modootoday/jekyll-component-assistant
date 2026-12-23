@@ -21,6 +21,8 @@ It has eleven scenes, one or more for each thing in the [coverage table](.spec/p
 | `shell` | `window`, `terminal`, `editor`, `browser` or `phone`; the one the scene names when left out |
 | `still` | the step shown as the still; the scene's `still` when left out |
 | `scheme` | `light` or `dark` to fix the colour scheme; follows the page when left out |
+| `controls` | `below` puts the bar under the picture, `button` leaves only a Play button there; over the picture when left out |
+| `from`, `to` | the first and the last step to play, for showing one part of a scene; the still is then the step `to` names |
 | `steps` | `false` hides the step list below the screen |
 | `captions` | `true` also shows the step as a caption inside the picture; not for `card` |
 | `lang` | `en` or `ko` for the buttons and the notice; the page's or the site's `lang` when left out |
@@ -29,7 +31,7 @@ It has eleven scenes, one or more for each thing in the [coverage table](.spec/p
 
 `{% include jca/title.html title="…" text="…" canvas="wide" %}` draws a title card in the same shapes, for a slide or a film.
 
-Link `assets/jca/jca.css` on the page. Jekyll puts it together from the parts and the scene data. To change the colours, set its `--jca-*` properties in your own stylesheet. For playback, add `assets/jca/jca.js` as `<script type="module">`; it adds a bar that looks and works like the one of a browser's video player. To use the kit in another site, copy `_data/jca`, `_includes/jca` and `assets/jca` from the zip of a [release](https://github.com/modootoday/jekyll-component-assistant/releases). A remote theme does not pass on `_data`.
+Link `assets/jca/jca.css` on the page. Jekyll puts it together from the parts and the scene data. To change the colours, set its `--jca-*` properties in your own stylesheet; `--jca-print-width` and `--jca-print-height` limit its size on paper. For playback, add `assets/jca/jca.js` as `<script type="module">`; it adds a bar that looks and works like the one of a browser's video player. To use the kit in another site, copy `_data/jca`, `_includes/jca` and `assets/jca` from the zip of a [release](https://github.com/modootoday/jekyll-component-assistant/releases). A remote theme does not pass on `_data`.
 
 The kit runs under a strict Content Security Policy (`script-src 'self'; style-src 'self'`): it has no inline styles or scripts, and the checks run with that policy on.
 

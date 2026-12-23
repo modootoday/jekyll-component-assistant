@@ -4,7 +4,9 @@ Draws one scene as a still. Needs no plugin and no JavaScript.
 scene  a file name in _data/jca/scenes (required)
 canvas a name in _data/jca/canvases.yml; the scene's canvas when left out
 shell  window, terminal, editor, browser or phone; the scene's shell when left out
-still  the step shown as the still; the scene's still when left out
+still  the step shown as the still; when left out, the step `to` names, or the scene's still
+from   the first step to play, to  the last one; the steps before are folded into the first frame
+controls  below puts the bar under the picture, button leaves only a Play button there; over the picture when left out
 scheme light or dark to fix it; follows the page when left out
 captions true also shows the step text as a caption at the bottom of the screen
 steps  false hides the step text (it stays in the description of the picture)
@@ -14,7 +16,8 @@ The numbers of the cursor and the camera are in _includes/jca/css/data.css. No s
 {%- assign _sc = site.data.jca.scenes[include.scene] -%}
 {%- assign _cn = include.canvas | default: _sc.canvas -%}
 {%- assign _shell = include.shell | default: _sc.shell | default: "window" -%}
-{%- assign _still = include.still | default: _sc.still -%}
+{%- assign _q = _sc.sequences | last -%}{%- assign _to = include.to | default: _q.name -%}{%- assign _from = include.from | default: _sc.sequences[0].name -%}
+{%- assign _still = _sc.still -%}{%- if include.from or include.to -%}{%- assign _still = _to -%}{%- endif -%}{%- assign _still = include.still | default: _still -%}
 {%- assign _sv0 = site.data.jca.services[_sc.explains] -%}{%- assign _err = "" -%}{%- assign _none = "" | split: "" -%}
 {%- if _sc == nil -%}{%- capture _err %}There is no scene “{{ include.scene }}”.{% endcapture -%}
 {%- elsif site.data.jca.canvases[_cn] == nil -%}{%- capture _err %}There is no canvas “{{ _cn }}”.{% endcapture -%}
@@ -23,6 +26,7 @@ The numbers of the cursor and the camera are in _includes/jca/css/data.css. No s
 {%- elsif _sc.explains and _sv0 == nil -%}{%- capture _err %}Service “{{ _sc.explains }}” is not in services.yml.{% endcapture -%}
 {%- elsif _sc.explains and _sc.purpose == "promote" -%}{%- capture _err %}A scene that promotes cannot explain a service.{% endcapture -%}
 {%- elsif _sc.explains and _sc.as_of == nil -%}{%- capture _err %}A scene that explains a service needs as_of.{% endcapture -%}
+{%- elsif include.controls and include.controls != "over" and include.controls != "below" and include.controls != "button" -%}{%- capture _err %}Unknown controls “{{ include.controls }}”.{% endcapture -%}
 {%- elsif _shell != "window" and _shell != "terminal" and _shell != "editor" and _shell != "browser" and _shell != "phone" -%}{%- capture _err %}There is no shell “{{ _shell }}”.{% endcapture -%}
 {%- endif -%}
 {%- assign _layout = site.data.jca.canvases[_cn].layout -%}{%- if _shell == "phone" -%}{%- assign _layout = "phone" -%}{%- endif -%}
@@ -47,8 +51,9 @@ The numbers of the cursor and the camera are in _includes/jca/css/data.css. No s
   {%- endif -%}
 {%- endfor -%}
 {%- assign _first = _st | remove_first: "|" | split: "|" -%}
-{%- assign _ty = "" -%}{%- assign _pr = "|" -%}{%- assign _mk = "|" -%}{%- assign _wait = "|" -%}{%- assign _n = 0 -%}{%- assign _found = false -%}
+{%- assign _ty = "" -%}{%- assign _pr = "|" -%}{%- assign _mk = "|" -%}{%- assign _wait = "|" -%}{%- assign _n = 0 -%}{%- assign _n1 = 0 -%}{%- assign _n2 = 0 -%}{%- assign _found = false -%}
 {%- for _q in _sc.sequences -%}
+  {%- if _q.name == _from -%}{%- assign _n1 = forloop.index -%}{%- endif -%}{%- if _q.name == _to -%}{%- assign _n2 = forloop.index -%}{%- endif -%}
   {%- unless _found -%}{%- assign _mk = "|" -%}{%- assign _n = forloop.index -%}{%- endunless -%}
   {%- for _a in _q.actions -%}
     {%- case _a.action -%}
@@ -67,6 +72,13 @@ The numbers of the cursor and the camera are in _includes/jca/css/data.css. No s
   {%- if _q.name == _still -%}{%- assign _found = true -%}{%- assign _say = _q.label -%}{%- endif -%}
 {%- endfor -%}
 {%- if _err == "" and _found == false -%}{%- capture _err %}Scene “{{ include.scene }}” has no step “{{ _still }}”.{% endcapture -%}{%- endif -%}
+{%- if _err == "" -%}
+  {%- if _n1 == 0 -%}{%- capture _err %}Scene “{{ include.scene }}” has no step “{{ _from }}”.{% endcapture -%}
+  {%- elsif _n2 == 0 -%}{%- capture _err %}Scene “{{ include.scene }}” has no step “{{ _to }}”.{% endcapture -%}
+  {%- elsif _n1 > _n2 -%}{%- capture _err %}Step “{{ _from }}” comes after “{{ _to }}”.{% endcapture -%}
+  {%- elsif _n < _n1 or _n > _n2 -%}{%- capture _err %}The still “{{ _still }}” is not between “{{ _from }}” and “{{ _to }}”.{% endcapture -%}
+  {%- endif -%}
+{%- endif -%}
 {%- if _err != "" -%}
 <p class="jca-error"><strong>jca: {{ _err | escape }}</strong></p>
 {%- else -%}
@@ -74,7 +86,7 @@ The numbers of the cursor and the camera are in _includes/jca/css/data.css. No s
 {%- assign _lb = site.data.jca.labels[_lang] | default: site.data.jca.labels.en -%}
 {%- assign _nt = _sv0.notice[_lang] | default: _sv0.notice.en -%}
 {%- assign _sv = _st | split: "|side=" | last | split: "|" | first -%}{%- assign _rv = _st | split: "|right=" | last | split: "|" | first -%}{%- assign _pv = _st | split: "|pointer=" | last | split: "|" | first -%}{%- assign _av = _st | split: "|agent=" | last | split: "|" | first -%}
-<figure class="jca" data-jca-scene="{{ include.scene }}" data-jca-canvas="{{ _cn }}" data-jca-shell="{{ _shell }}" data-jca-layout="{{ _layout }}"{% if include.scheme %} data-jca-scheme="{{ include.scheme }}"{% endif %} data-jca-still="{{ _still }}"{% if include.captions %} data-jca-caption{% endif %}{% if _sv0 %} data-jca-notice{% endif %}>
+<figure class="jca" data-jca-scene="{{ include.scene }}" data-jca-canvas="{{ _cn }}" data-jca-shell="{{ _shell }}" data-jca-layout="{{ _layout }}"{% if include.scheme %} data-jca-scheme="{{ include.scheme }}"{% endif %} data-jca-still="{{ _still }}"{% if include.controls and include.controls != "over" %} data-jca-controls="{{ include.controls }}"{% endif %}{% if include.captions %} data-jca-caption{% endif %}{% if _sv0 %} data-jca-notice{% endif %}>
 <div class="jca-frame"><div class="jca-stage" role="img" aria-label="{{ _sc.description | escape }}{% if _sv0 %}. {{ _sv0.name }} {{ _nt | escape }}{% endif %}">
 <div class="jca-camera{% if _sc.side %} jca-has-side{% endif %}{% if _sc.right %} jca-has-right{% endif %}">
 {% if _sc.side %}<div class="jca-part jca-side" data-jca-id="side" data-jca-state="{{ _sv }}"{% if _sv == "closed" %} data-jca-away{% endif %}>
@@ -95,9 +107,9 @@ The numbers of the cursor and the camera are in _includes/jca/css/data.css. No s
 <div class="jca-part jca-cursor jca-agent" data-jca-id="agent" data-jca-state="{{ _av }}"{% if _av == "hidden" %} data-jca-away{% endif %}><span class="jca-ring"></span>{% include jca/icon.html name="mouse-pointer-2" %}<span class="jca-tag">{{ _sc.name | escape }}</span></div>
 </div>{% if _sv0 %}{% assign _t = _nt | split: ". " %}<div class="jca-notice"><span><span><b>{{ _sv0.name }}</b> {{ _t[0] | escape }}.</span> <span>{{ _t[1] | escape }}</span></span></div>{% endif %}<div class="jca-keys"></div><div class="jca-caption"><span>{{ _say | escape }}</span></div></div></div>
 {% unless include.steps == false %}<ol class="jca-steps">
-{%- for _q in _sc.sequences %}<li{% if forloop.index == _n %} aria-current="step"{% endif %}>{{ _q.label | escape }}</li>{% endfor -%}
+{%- for _q in _sc.sequences %}{% if forloop.index >= _n1 and forloop.index <= _n2 %}<li{% if forloop.index == _n %} aria-current="step"{% endif %}>{{ _q.label | escape }}</li>{% endif %}{% endfor -%}
 </ol>{% endunless %}
 <template data-jca-icons>{% include jca/icon.html name="play" %}{% include jca/icon.html name="pause" %}{% include jca/icon.html name="maximize" %}{% include jca/icon.html name="minimize" %}</template>
-<script type="application/json" data-jca-data>{"fps":{{ _sc.fps }},"layouts":{"wide":[{{ _sc.width }},{{ _sc.height }}],"compact":{{ site.data.jca.layouts.compact | jsonify }},"phone":{{ site.data.jca.layouts.phone | jsonify }}},"still":{{ _still | jsonify }},"cursor":{{ _sc.cursor | jsonify }},"states":{ {%- for _v in _first %}{% assign _t = _v | split: "=" %}{{ _t[0] | jsonify }}:{{ _t[1] | jsonify }}{% unless forloop.last %},{% endunless %}{% endfor -%} },"geometry":{{ site.data.jca.geometry[include.scene] | jsonify }},"sequences":{{ _sc.sequences | jsonify }},"labels":{{ _lb | jsonify }}}</script>
+<script type="application/json" data-jca-data>{"fps":{{ _sc.fps }},"layouts":{"wide":[{{ _sc.width }},{{ _sc.height }}],"compact":{{ site.data.jca.layouts.compact | jsonify }},"phone":{{ site.data.jca.layouts.phone | jsonify }}},"from":{{ _from | jsonify }},"to":{{ _to | jsonify }},"still":{{ _still | jsonify }},"cursor":{{ _sc.cursor | jsonify }},"states":{ {%- for _v in _first %}{% assign _t = _v | split: "=" %}{{ _t[0] | jsonify }}:{{ _t[1] | jsonify }}{% unless forloop.last %},{% endunless %}{% endfor -%} },"geometry":{{ site.data.jca.geometry[include.scene] | jsonify }},"sequences":{{ _sc.sequences | jsonify }},"labels":{{ _lb | jsonify }}}</script>
 </figure>
 {%- endif -%}

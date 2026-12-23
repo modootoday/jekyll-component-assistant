@@ -1,5 +1,5 @@
 /*! jekyll-component-assistant 0.1.0 | MIT | https://github.com/modootoday/jekyll-component-assistant */
-// The bar over the bottom of the picture, arranged and behaving like the browser's own video player (adr:jca/20261223092233).
+// The bar over the bottom of the picture, or under it (adr:jca/20261223105303), arranged and behaving like the browser's own video player (adr:jca/20261223092233).
 
 const IDLE = 1500; // ms without a pointer until the bar fades during playback; sooner than a video, since scenes often start with typing at the bottom
 
@@ -66,7 +66,7 @@ export class Bar {
     let resume = false;
     seek.addEventListener("input", () => {
       resume ||= player.playing;
-      const at = +seek.value;
+      const at = +seek.value + player.first;
       if (player.reduced.matches) return player.goto(player.ranges.findIndex((r) => at <= r.last));
       player.pause();
       player.untouched = false;
@@ -78,7 +78,7 @@ export class Bar {
   #wake() {
     const { figure } = this;
     let timer;
-    const sleep = () => { if (this.player.playing) figure.dataset.jcaIdle = ""; };
+    const sleep = () => { if (this.player.playing && (!figure.dataset.jcaControls || "jcaFull" in figure.dataset)) figure.dataset.jcaIdle = ""; };
     this.wake = () => { clearTimeout(timer); delete figure.dataset.jcaIdle; timer = setTimeout(sleep, IDLE); };
     figure.addEventListener("pointermove", (e) => { if (e.pointerType === "mouse") this.wake(); });
     figure.addEventListener("pointerleave", (e) => { if (e.pointerType === "mouse") sleep(); });
@@ -92,7 +92,7 @@ export class Bar {
 
   sync() {
     const { player, labels, seek } = this, { playing } = player;
-    const at = player.untouched ? 0 : player.frame, last = player.total - 1; // before the first play the still is a poster
+    const at = player.untouched ? 0 : player.frame - player.first, last = player.total - 1; // before the first play the still is a poster
     this.#icon(this.play, playing ? "pause" : "play", playing ? labels.pause : labels.play);
     const full = document.fullscreenElement === this.figure || !!this.figure.popover;
     this.figure.toggleAttribute("data-jca-full", full);
@@ -106,7 +106,7 @@ export class Bar {
   }
 
   text() {
-    const { ranges, step, scene } = this.player;
-    return `${this.labels.step} ${step + 1}/${ranges.length}: ${scene.sequences[step].label}`;
+    const { ranges, step, skipped, scene } = this.player;
+    return `${this.labels.step} ${step + 1}/${ranges.length}: ${scene.sequences[skipped + step].label}`;
   }
 }

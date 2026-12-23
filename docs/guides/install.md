@@ -66,11 +66,34 @@ Only `scene` is required.
 | `shell` | `window`, `terminal`, `editor`, `browser`, `phone` | The scene's own frame |
 | `still` | The name of a step | The scene's own still |
 | `scheme` | `light`, `dark` | Follows the page |
+| `controls` | `below` puts the bar under the picture, `button` leaves only a Play button there | Over the picture |
+| `from`, `to` | The names of the first and the last step to play | The whole scene |
 | `steps` | `false` hides the list of steps | Shown |
 | `captions` | `true` draws the step inside the picture, except on `card` | Not drawn |
 | `lang` | `en`, `ko` for buttons and notices | The language of the page or site |
 
 On pages read on phones, choose `portrait` or `square`. Text in a wide shape gets too small there.
+
+## Beside a text
+
+In a lesson, the picture often shows one step of a longer flow, and nothing may cover it.
+
+```liquid
+{% include jca/scene.html scene="new-project" canvas="square" from="open-dialog" to="type-name" controls="below" %}
+```
+
+The steps before `from` have already happened when the picture starts, and the bar and the list count only the steps from `from` to `to`. The still, on the page and in print, is the end of `to`. The same scene can stand on a page several times with other steps.
+
+## On paper
+
+A figure prints its still and never breaks over two pages. It takes at most 100 by 110 millimetres and keeps its shape. Set other limits in your own stylesheet.
+
+```css
+.jca {
+  --jca-print-width: 140mm;
+  --jca-print-height: 150mm;
+}
+```
 
 ## Colours
 
