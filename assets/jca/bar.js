@@ -1,4 +1,4 @@
-/*! jekyll-component-assistant 0.1.0 | MIT | https://github.com/modootoday/jekyll-component-assistant */
+/*! jekyll-component-assistant 0.2.0 | MIT | https://github.com/modootoday/jekyll-component-assistant */
 // The bar over the bottom of the picture, or under it (adr:jca/20261223105303), arranged and behaving like the browser's own video player (adr:jca/20261223092233).
 
 const IDLE = 1500; // ms without a pointer until the bar fades during playback; sooner than a video, since scenes often start with typing at the bottom
