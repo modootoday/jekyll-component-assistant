@@ -9,5 +9,5 @@ classic:  {width: 480, height: 360, safe: [0, 0, 0, 0], band: 52, zoom: 1.75, la
 square:   {width: 360, height: 360, safe: [0, 0, 0, 0], band: 52, zoom: 1.75, layout: compact, size: [1080, 1080], text: 11.1}  # 1:1
 portrait: {width: 360, height: 450, safe: [0, 0, 0, 0], band: 52, zoom: 1.75, layout: compact, size: [1080, 1350], text: 11.1}  # 4:5
 tall:     {width: 360, height: 480, safe: [0, 0, 0, 0], band: 52, zoom: 1.75, layout: compact, size: [1080, 1440], text: 11.1}  # 3:4
-vertical: {width: 360, height: 640, safe: [96, 64, 224, 22], band: 52, zoom: 1.75, layout: compact, size: [1080, 1920], text: 11.1}  # 9:16. 쇼츠와 릴스의 단추를 피한다
+vertical: {width: 360, height: 640, safe: [64, 10, 128, 10], band: 52, zoom: 1.75, layout: compact, size: [1080, 1920], text: 11.1}  # 9:16. 위아래는 쇼츠와 릴스의 글을 피하고, 좌우는 같게 두어 가운데에 크게 놓는다
 card:     {width: 400, height: 210, safe: [0, 0, 0, 0], zoom: 1.75, layout: wide, size: [1200, 630], text: 9.6}  # 1.91:1
