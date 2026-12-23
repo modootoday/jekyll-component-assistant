@@ -21,12 +21,12 @@ The scenes proposed by the six product studies need far more than `move`, `highl
 | Action | Effect | Value at the end of a step |
 | --- | --- | --- |
 | `move` | a pointer goes to a part; `by: person` (default) or `agent` | the part |
-| `press` | click, tap or key; shows a ring, a touch dot or a key cap | nothing remains |
+| `press` | click, tap or key; shows a ring, a touch dot or, with `key`, key caps | nothing remains |
 | `set` | a part changes to a named state, with a transition its kind defines | the state |
 | `type` | text enters a field, Korean letter by letter | the full text |
 | `stream` | content appears piece by piece; the kind decides the piece: words in an answer, rows in an activity, lines in code | all of it |
 | `progress` | a number runs from its last value, 0 at first, `to` a new one: percent, seconds, tasks done | the last value |
-| `mark` | outline or spotlight on a part, during the step | gone with the next step |
+| `mark` | outline on a part or, with `spot: true`, a spotlight, during the step | gone with the next step |
 
 - `highlight` becomes `mark`, `click` becomes `press`, `open` becomes `set` with the state `open`. `zoom` is replaced by the step's focus (adr:jca/20261223001002).
 - Every part starts in the state given in the data. A kind lists its states, and a state it does not know is a build error.
