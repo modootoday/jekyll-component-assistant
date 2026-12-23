@@ -93,6 +93,25 @@ try {
       await page.close(); await plain.close();
     }),
   ]);
+  // On its own: a page in front stops playback in the ones behind.
+  await check("full screen covers the page whatever width the site gives a scene", async () => {
+    const bad = [];
+    for (const path of pages) {
+      const page = await chrome.open(site.url + path); await settle(page);
+      bad.push(...await page.evaluate(`(async () => {
+        const out = []; Object.defineProperty(document, "fullscreenEnabled", { value: false }); // so that the figure fills the page
+        for (const f of document.querySelectorAll("figure.jca")) {
+          const b = f.querySelector(".jca-full"); if (!b.offsetHeight) continue; // the three shapes have no bar
+          b.click(); await new Promise((ok) => setTimeout(ok, 50));
+          const g = f.getBoundingClientRect(), r = f.querySelector(".jca-frame").getBoundingClientRect();
+          if (!f.popover || g.x || g.y || g.width < innerWidth - 1 || g.height < innerHeight - 1 || r.x < -1 || r.right > innerWidth + 1 || r.y < -1 || r.bottom > innerHeight + 1) out.push([location.pathname, f.dataset.jcaScene, g.width, g.height, r.x, r.y].join(" "));
+          b.click();
+        }
+        return out; })()`));
+      await page.close();
+    }
+    assert.deepEqual(bad, []);
+  });
 } finally { await chrome.close(); site.close(); }
 console.log(failed ? `\n${failed} failed` : "\nall passed");
 process.exitCode = failed ? 1 : 0;
