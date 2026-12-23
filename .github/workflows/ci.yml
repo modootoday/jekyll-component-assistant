@@ -72,9 +72,13 @@ jobs:
       - run: spec guard public-surface --tree
 
   kit:
-    name: build and browser checks
+    name: build and browser checks (${{ matrix.part }})
     runs-on: ubuntu-24.04
     timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [pages, frames, stills]
     steps:
       - uses: actions/checkout@v7
         with:
@@ -89,10 +93,10 @@ jobs:
           node-version: 24
       # The runner has no Korean font, and the checks measure Korean text. A mirror that hangs is given up after two minutes.
       - run: for _ in 1 2 3; do sudo timeout 120 sh -c 'apt-get update && apt-get install -y --no-install-recommends fonts-noto-cjk' && exit 0; done; exit 1
-      - run: npm test
+      - run: npm test -- ${{ matrix.part }}
       # Every scene on every canvas, light and dark, for a person to look at. Kept when a check fails too.
       - uses: actions/upload-artifact@v7
-        if: always()
+        if: always() && matrix.part == 'stills'
         with:
           name: contact-sheet
           path: dist/sheet.*.png
