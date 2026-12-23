@@ -104,9 +104,13 @@ jobs:
           if-no-files-found: ignore
 
   export:
-    name: MP4 and image export
+    name: MP4 and image export (${{ matrix.part }})
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [scenes, film-wide, film-vertical]
     steps:
       - uses: actions/checkout@v7
         with:
@@ -119,16 +123,22 @@ jobs:
         with:
           node-version: 24
       - run: for _ in 1 2 3; do sudo timeout 120 sh -c 'apt-get update && apt-get install -y --no-install-recommends fonts-noto-cjk ffmpeg' && exit 0; done; exit 1
+      - name: Export the film
+        if: matrix.part != 'scenes'
+        env:
+          PART: ${{ matrix.part }}
+        run: node script/film.mjs showcase --canvas "${PART#film-}" --size 1080
       - name: Export every scene
+        if: matrix.part == 'scenes'
         run: |
           for scene in _data/jca/scenes/*.yml; do
-            node script/render.mjs "$(basename "$scene" .yml)" --canvas wide --scale 2
-            node script/render.mjs "$(basename "$scene" .yml)" --canvas vertical --scale 2
+            node script/render.mjs "$(basename "$scene" .yml)" --canvas wide --size 720
+            node script/render.mjs "$(basename "$scene" .yml)" --canvas vertical --size 720 --captions
           done
       # A reviewer watches the result without building the kit.
       - uses: actions/upload-artifact@v7
         with:
-          name: export
+          name: export-${{ matrix.part }}
           path: dist
           retention-days: 14
           if-no-files-found: error
