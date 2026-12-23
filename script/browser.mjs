@@ -130,7 +130,7 @@ export async function stage(page, scene, canvas, layout, captions = false, notic
     document.adoptedStyleSheets.push(s);
     fig.querySelector(".jca-frame").classList.add("jca-export");
     await document.fonts.ready;
-    return { w, h, total: p.total, fps: p.scene.fps, still: p.stillFrame, ranges: p.ranges.map((r, i) => ({ ...r, label: p.scene.sequences[i].label })) };
+    return { w, h, total: p.total, fps: p.scene.fps, still: p.stillFrame, ranges: p.ranges.map((r, i) => ({ ...r, label: p.scene.sequences[p.skipped + i].label })) };
   })()`);
   if (!info) throw new Error(`The demo's first page has no scene ${scene}, or there is no canvas ${canvas}.`);
   const frame = async (n) => {

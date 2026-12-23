@@ -13,13 +13,19 @@
 .jca-controls > .jca-play svg { fill: currentColor; stroke-width: 1; }
 .jca-time { padding: 0 .375rem; font-variant-numeric: tabular-nums; }
 .jca-controls > .jca-full { margin-inline-start: auto; }
-.jca-controls > .jca-seek { appearance: none; flex: 1 0 100%; width: 100%; height: 1.5rem; margin: 0; padding: 0 .75rem; border: 0; border-radius: .5rem; background: none; cursor: pointer; pointer-events: auto; }
-.jca-seek::-webkit-slider-runnable-track { height: 4px; border-radius: 2px; background: linear-gradient(to right, #fff var(--at), rgba(255,255,255,.35) var(--at)); }
-.jca-seek::-webkit-slider-thumb { appearance: none; width: 12px; height: 12px; margin-top: -4px; border-radius: 50%; background: #fff; }
-.jca-seek::-moz-range-track { height: 4px; border-radius: 2px; background: rgba(255,255,255,.35); }
-.jca-seek::-moz-range-progress { height: 4px; border-radius: 2px; background: #fff; }
-.jca-seek::-moz-range-thumb { width: 12px; height: 12px; border: 0; border-radius: 50%; background: #fff; }
-.jca-controls > :focus-visible { outline: 2px solid #fff; outline-offset: -3px; }
+.jca-controls > .jca-seek { appearance: none; flex: 1 0 100%; width: 100%; height: 1.5rem; margin: 0; padding: 0 .75rem; border: 0; border-radius: .5rem; background: none; color: inherit; cursor: pointer; pointer-events: auto; --dim: color-mix(in srgb, currentColor 35%, transparent); }
+.jca-seek::-webkit-slider-runnable-track { height: 4px; border-radius: 2px; background: linear-gradient(to right, currentColor var(--at), var(--dim) var(--at)); }
+.jca-seek::-webkit-slider-thumb { appearance: none; width: 12px; height: 12px; margin-top: -4px; border-radius: 50%; background: currentColor; }
+.jca-seek::-moz-range-track { height: 4px; border-radius: 2px; background: var(--dim); }
+.jca-seek::-moz-range-progress { height: 4px; border-radius: 2px; background: currentColor; }
+.jca-seek::-moz-range-thumb { width: 12px; height: 12px; border: 0; border-radius: 50%; background: currentColor; }
+.jca-controls > :focus-visible { outline: 2px solid; outline-offset: -3px; }
+/* Under the picture the bar has the colours of the text around it and covers nothing, so it stays. In full screen it lies over the picture again. */
+.jca[data-jca-controls]:not([data-jca-full]) .jca-controls { height: auto; margin: 0; padding: .25rem 0 0; color: inherit; }
+.jca[data-jca-controls]:not([data-jca-full]) .jca-controls::before { content: none; }
+.jca[data-jca-controls="button"]:not([data-jca-full]) .jca-play { border: 1px solid; }
+/* Without motion there is no Play button, and the timeline is the way to the other steps. */
+@media (prefers-reduced-motion: no-preference) { .jca[data-jca-controls="button"]:not([data-jca-full]) .jca-controls > :not(.jca-play, .jca-status) { display: none; } }
 /* Full screen beats the width and margins a site gives a scene, as the browser's own does. */
 .jca[data-jca-full] { position: fixed !important; inset: 0 !important; display: grid; place-content: center; width: 100% !important; max-width: none !important; height: 100% !important; max-height: none !important; margin: 0 !important; padding: 0; border: 0; overflow: hidden; background: #000; }
 :root:has(.jca[popover]) { overflow: hidden; }
@@ -29,6 +35,7 @@
 .jca-status { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
 @media print {
-  .jca { max-width: min(100mm, calc(110mm * var(--cw) / var(--ch))); margin: 4mm 0; break-inside: avoid; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+  .jca { max-width: min(var(--jca-print-width, 100mm), calc(var(--jca-print-height, 110mm) * var(--cw) / var(--ch))); margin: 4mm 0; break-inside: avoid; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+  .jca-frame { break-inside: avoid; }
   .jca-controls { display: none; }
 }

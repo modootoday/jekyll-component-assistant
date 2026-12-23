@@ -3,7 +3,7 @@
 
 import { Bar } from "./bar.js";
 import { Screen } from "./screen.js";
-import { durationInFrames, ranges, stateAt } from "./state.js";
+import { ranges, stateAt } from "./state.js";
 
 const players = new WeakMap();
 export const getPlayer = (figure) => players.get(figure);
@@ -12,14 +12,19 @@ export class Player {
   constructor(figure) {
     this.figure = figure;
     this.scene = JSON.parse(figure.querySelector("[data-jca-data]").textContent);
-    this.total = durationInFrames(this.scene);
-    this.ranges = ranges(this.scene);
+    // The part of the scene that plays. Frames count from the start of the scene, steps from the start of the part.
+    const all = ranges(this.scene), at = (name) => all.findIndex((r) => r.name === name);
+    this.skipped = at(this.scene.from);
+    this.ranges = all.slice(this.skipped, at(this.scene.to) + 1);
+    this.first = this.ranges[0].first;
+    this.last = this.ranges.at(-1).last;
+    this.total = this.last - this.first + 1;
     this.stillFrame = (this.ranges.find((r) => r.name === this.scene.still) ?? this.ranges.at(-1)).last;
     this.screen = new Screen(figure);
     this.caption = figure.querySelector(".jca-caption > span");
     this.steps = [...figure.querySelectorAll(".jca-steps > li")];
     this.frame = this.stillFrame;
-    this.untouched = true; // the first play starts at frame 0, not at the still
+    this.untouched = true; // the first play starts at the first frame, not at the still
     this.playing = false;
     this.reduced = matchMedia("(prefers-reduced-motion: reduce)");
     this.step = this.ranges.findIndex((r) => r.last === this.stillFrame);
@@ -36,15 +41,15 @@ export class Player {
     const s = stateAt(this.scene, Math.floor(frame), this.figure.dataset.jcaLayout);
     this.frame = s.frame;
     this.screen.paint(s);
-    this.steps.forEach((li, i) => (i === s.step ? li.setAttribute("aria-current", "step") : li.removeAttribute("aria-current")));
-    this.step = s.step;
+    this.step = s.step - this.skipped;
+    this.steps.forEach((li, i) => (i === this.step ? li.setAttribute("aria-current", "step") : li.removeAttribute("aria-current")));
     this.caption.textContent = this.scene.sequences[s.step].label;
     this.bar.sync();
   }
 
   play() {
     if (this.playing || this.reduced.matches) return;
-    if (this.untouched || this.frame >= this.total - 1) this.render(0);
+    if (this.untouched || this.frame >= this.last) this.render(this.first);
     this.untouched = false;
     this.playing = true;
     const from = this.frame;
@@ -52,9 +57,9 @@ export class Player {
     const tick = (now) => {
       if (!this.playing) return;
       began ??= now;
-      const next = Math.min(this.total - 1, from + Math.floor(((now - began) * this.scene.fps) / 1000));
+      const next = Math.min(this.last, from + Math.floor(((now - began) * this.scene.fps) / 1000));
       if (next !== this.frame) this.render(next);
-      if (next >= this.total - 1) return this.pause();
+      if (next >= this.last) return this.pause();
       this.raf = requestAnimationFrame(tick);
     };
     this.raf = requestAnimationFrame(tick);
@@ -72,7 +77,7 @@ export class Player {
     this.bar.sync();
   }
 
-  /** Goes to the last frame of a step */
+  /** Goes to the last frame of a step, counted from the first one that plays */
   goto(step) {
     this.pause();
     this.untouched = false;

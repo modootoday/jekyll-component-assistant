@@ -7,6 +7,7 @@ import { join } from "node:path";
 import { root, serve } from "../script/browser.mjs";
 import { canvases } from "../script/canvases.mjs";
 import { measure } from "../script/measure.mjs";
+import { MISTAKES, PAGES } from "./embed.mjs";
 import { VIEW, captioned, examine } from "./quality.mjs";
 
 const scene = (name) => readFileSync(join(root, `_data/jca/scenes/${name}.yml`), "utf8");
@@ -45,6 +46,7 @@ export async function smallSite() {
     for (const name of ["on-chatgpt", ...Object.keys(CASES)]) put(`${name}.html`, `---\n---\n{% include jca/scene.html scene="${name}" %}`);
     put("korean.html", `---\nlang: ko\n---\n<!doctype html><html lang="ko"><meta charset="utf-8"><link rel="stylesheet" href="/assets/jca/jca.css"><script type="module" src="/assets/jca/jca.js"></script>
 {% include jca/scene.html scene="korean" %}{% include jca/scene.html scene="on-chatgpt" %}</html>`);
+    for (const [name, text] of Object.entries({ ...PAGES, ...Object.fromEntries(Object.entries(MISTAKES).map(([n, [t]]) => [n, `---\n---\n${t}`])) })) put(`${name}.html`, text);
     // Other checks run meanwhile, so waiting must not block them. The command is a fixed string.
     // CI keeps its gems where the repository's .bundle/config says, so Bundler gets the repository's Gemfile.
     const [code, log] = await new Promise((ok) => {
@@ -61,8 +63,8 @@ export async function smallSite() {
 export function refusals({ dir }) {
   const html = (name) => readFileSync(join(dir, `${name}.html`), "utf8");
   assert.ok(html("on-chatgpt").includes("jca-notice") && !html("on-chatgpt").includes("jca-error"));
-  for (const [name, [, why]] of Object.entries(CASES)) assert.ok(html(name).includes(why) && !html(name).includes("<figure"), `${name}: ${html(name).slice(0, 200)}`);
-  return `${Object.keys(CASES).length} cases`;
+  for (const [name, [, why]] of Object.entries({ ...CASES, ...MISTAKES })) assert.ok(html(name).includes(why) && !html(name).includes("<figure"), `${name}: ${html(name).slice(0, 200)}`);
+  return `${Object.keys({ ...CASES, ...MISTAKES }).length} cases`;
 }
 
 /** The notice of every service can be read on every canvas, light and dark, and the check sees one broken on purpose. */

@@ -9,6 +9,7 @@ import { buildSite, launch, root, serve, stage } from "../script/browser.mjs";
 import { measure } from "../script/measure.mjs";
 import { canvases, scenes } from "../script/canvases.mjs";
 import { calm } from "./quality.mjs";
+import { bars, paper, parts } from "./embed.mjs";
 import { korean, notices, refusals, smallSite } from "./small.mjs";
 import { hash, pixels, stills } from "./stills.mjs";
 
@@ -110,8 +111,11 @@ try {
     (async () => {
       let small; await check("a small site builds beside the demo", async () => { small = await smallSite(); });
       if (!small) return;
-      await check("scenes that break the rules on services are not drawn", () => refusals(small));
+      await check("scenes and parameters that break the rules are not drawn", () => refusals(small));
       await check("a Korean scene types letter by letter and keeps its lines", () => korean(small, b));
+      await check("under the picture the bar covers nothing", () => bars(small, b));
+      await check("one scene plays other steps in each place", () => parts(small, b));
+      await check("a printed figure is not split, and its size can be set", () => paper(small, b));
       await check("the notice of every service can be read on every canvas", () => notices(small, b));
       small.close();
     })(),
