@@ -2,6 +2,7 @@
 .jca-caption { display: none; position: absolute; z-index: 1; right: calc(var(--sr) * var(--u)); bottom: calc(var(--sb) * var(--u)); left: calc(var(--sl) * var(--u)); height: calc(var(--band) * var(--u)); }
 .jca[data-jca-caption] .jca-caption { display: grid; place-content: center; }
 .jca-caption span { margin: 0 calc(6 * var(--u)); padding: calc(6 * var(--u)) calc(12 * var(--u)); border-radius: calc(16 * var(--u)); color: var(--jca-panel); background: var(--jca-fg); font-size: calc(14 * var(--u)); font-weight: 600; line-height: calc(19 * var(--u)); text-align: center; text-wrap: balance; }
+.jca:not([data-jca-layout="wide"]) .jca-caption span { max-width: calc(280 * var(--u)); }
 .jca-spot { position: absolute; z-index: 2; top: calc(var(--spy) * var(--u)); left: calc(var(--spx) * var(--u)); width: calc(var(--spw) * var(--u)); height: calc(var(--sph) * var(--u)); border-radius: calc(8 * var(--u)); box-shadow: 0 0 0 calc(2000 * var(--u)) var(--jca-dim); opacity: var(--spot); }
 .jca-keys { position: absolute; z-index: 1; top: calc((var(--st) + 18) * var(--u)); right: calc(var(--sr) * var(--u)); left: calc(var(--sl) * var(--u)); display: flex; justify-content: center; gap: calc(6 * var(--u)); }
 .jca-keys > span { padding: calc(5 * var(--u)) calc(13 * var(--u)); border: 1px solid var(--jca-line); border-bottom-width: calc(3 * var(--u)); border-radius: calc(8 * var(--u)); background: var(--jca-panel); font-size: calc(16 * var(--u)); font-weight: 600; }

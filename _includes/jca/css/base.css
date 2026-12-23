@@ -22,13 +22,13 @@
 .jca-stage .jca-icon { display: block; flex: none; width: calc(20 * var(--u)); height: calc(20 * var(--u)); margin: 0; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
 
 /* 카메라: 상자(--fx, --fy, --fw, --fh)가 안전 영역에 꽉 차는 배율(--s)과 위치(--tx, --ty). */
-/* 가운데에 맞추고(--mx, --my), 화면 끝이 드러나지 않게 당기고(--ex, --ey), 화면이 캔버스보다 작으면 안전 영역 가운데에 두고(--rx, --ry), 그래도 상자가 안전 영역을 벗어나지 않게 한다. */
+/* 가운데에 맞추고(--mx, --my), 화면 끝이 드러나지 않게 당기고(--ex, --ey), 화면이 캔버스보다 작으면 캔버스 가운데에 두고(--rx, --ry), 그래도 상자가 안전 영역을 벗어나지 않게 한다. */
 .jca-camera { --bottom: calc(var(--sb) + var(--band)); position: absolute; top: 0; left: 0; overflow: hidden; width: calc(var(--w) * var(--u)); height: calc(var(--h) * var(--u)); background: var(--jca-bg); transform-origin: 0 0;
   border-radius: calc(clamp(0, max(var(--gx), var(--gy)), 12) * var(--u)); box-shadow: 0 0 0 calc(1 * var(--u)) var(--jca-line), 0 calc(10 * var(--u)) calc(36 * var(--u)) rgba(0,0,0,.2);
   --s: min(var(--zoom), (var(--cw) - var(--sl) - var(--sr)) / var(--fw), (var(--ch) - var(--st) - var(--bottom)) / var(--fh));
   --gx: calc(var(--cw) - var(--w) * var(--s)); --gy: calc(var(--ch) - var(--h) * var(--s));
   --mx: calc((var(--cw) + var(--sl) - var(--sr)) / 2 - (var(--fx) + var(--fw) / 2) * var(--s)); --my: calc((var(--ch) + var(--st) - var(--bottom)) / 2 - (var(--fy) + var(--fh) / 2) * var(--s));
-  --rx: clamp(0, (max(0, var(--gx)) + var(--sl) - var(--sr)) / 2, max(0, var(--gx))); --ry: clamp(0, (max(0, var(--gy)) + var(--st) - var(--bottom)) / 2, max(0, var(--gy)));
+  --rx: calc(max(0, var(--gx)) / 2); --ry: calc(max(0, var(--gy)) / 2);
   --ex: clamp(min(var(--gx), var(--rx)), var(--mx), var(--rx)); --ey: clamp(min(var(--gy), var(--ry)), var(--my), var(--ry));
   --tx: clamp(var(--sl) - var(--fx) * var(--s), var(--ex), var(--cw) - var(--sr) - (var(--fx) + var(--fw)) * var(--s));
   --ty: clamp(var(--st) - var(--fy) * var(--s), var(--ey), var(--ch) - var(--bottom) - (var(--fy) + var(--fh)) * var(--s));

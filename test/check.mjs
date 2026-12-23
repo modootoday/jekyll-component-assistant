@@ -99,10 +99,10 @@ try {
         const css = getComputedStyle(f.querySelector(".jca-camera")), n = (k) => +css.getPropertyValue("--" + k);
         const s = f.querySelector(".jca-stage").getBoundingClientRect(), c = f.querySelector(".jca-camera").getBoundingClientRect(), u = s.width / n("cw"), k = c.width / n("w") / u;
         const x = (c.left - s.left) / u + n("fx") * k, y = (c.top - s.top) / u + n("fy") * k, w = n("fw") * k, h = n("fh") * k;
-        return { name: f.dataset.jcaCanvas + " " + f.dataset.jcaStill, k, shape: Math.abs(s.height / u - n("ch")) < 1, inside: x >= n("sl") - .5 && y >= n("st") - .5 && x + w <= n("cw") - n("sr") + .5 && y + h <= n("ch") - n("sb") - n("band") + .5, full: Math.abs(k - Math.min(n("zoom"), (n("cw") - n("sl") - n("sr")) / n("fw"), (n("ch") - n("st") - n("sb") - n("band")) / n("fh"))) < .01 };
+        return { name: f.dataset.jcaCanvas + " " + f.dataset.jcaStill, k, shape: Math.abs(s.height / u - n("ch")) < 1, even: c.width > s.width || Math.abs(c.left - s.left - s.right + c.right) < 1, inside: x >= n("sl") - .5 && y >= n("st") - .5 && x + w <= n("cw") - n("sr") + .5 && y + h <= n("ch") - n("sb") - n("band") + .5, full: Math.abs(k - Math.min(n("zoom"), (n("cw") - n("sl") - n("sr")) / n("fw"), (n("ch") - n("st") - n("sb") - n("band")) / n("fh"))) < .01 };
       })`);
       assert.equal(r.length, total);
-      assert.deepEqual(r.filter((f) => !f.shape || !f.inside || !f.full), []);
+      assert.deepEqual(r.filter((f) => !f.shape || !f.even || !f.inside || !f.full), []);
       return `배율 ${Math.min(...r.map((f) => f.k)).toFixed(2)}~${Math.max(...r.map((f) => f.k)).toFixed(2)}`;
     })),
 
