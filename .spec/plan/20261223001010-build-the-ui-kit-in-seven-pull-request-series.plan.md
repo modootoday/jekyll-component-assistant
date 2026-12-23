@@ -28,9 +28,9 @@ From the studies of 2026-12-23. A dash means the study found nothing or could no
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | Ask and get an answer | `composer`, `message`, `answer`; `stream` | yes | yes | yes | yes | yes | yes |
 | Choose a model or effort | `menu`: open, chosen | slider | two lists | model menu | model picker | modes | model picker |
-| Think | `activity`: live, settled | thinking row | status row | glow, steps in a menu | collapsed blocks | thinking box | row with seconds |
+| Think | `activity`: live, folded, open | thinking row | status row | glow, steps in a menu | collapsed blocks | thinking box | row with seconds |
 | Use tools | `activity` rows: running, done, failed | tool rows | cells | Activity | work steps | search line | activity rows |
-| Show sources | `sources`: closed, open | list and marks | – | list at the right | – | source cards | – |
+| Show sources | `sources`: folded, open | list and marks | – | list at the right | – | source cards | – |
 | Plan first | `card` with `list`: proposed, edited, approved | research plan | Plan mode | research plan | plan with Proceed | – | plan file |
 | Ask permission | `card`: waiting, allowed, denied | approval card | choice list | approval prompt | docked prompt | card in Bot | approval card |
 | Work on a page, take over | `browser` shell, agent pointer | cloud browser | browser tab | live preview | built-in browser | – | cloud desktop |

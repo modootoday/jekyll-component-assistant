@@ -17,8 +17,8 @@ The still needs numbers from the scene data: the size of the screen, where the c
 ## Decision
 
 - The kit runs under `default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; require-trusted-types-for 'script'`. No `style` attributes, `<style>` elements, inline scripts or event handlers, and no HTML string sinks in `jca.js`. The scene JSON stays in a `<script type="application/json">`, which is data that never runs and that a policy does not block.
-- `assets/jca/scenes.css` is a Liquid file. Jekyll writes into it, for each canvas its shape, for each scene the size, and for each step the cursor and camera at its last frame, selected by `data-jca-scene` and `data-jca-still` on the figure. The steps of a scene are a finite list, so every still that can be asked for has a rule. A page links it beside `jca.css`.
-- Values that do not depend on the scene (`--click`, `--open`, `--hl`) have their still value in `jca.css`.
+- `assets/jca/jca.css` is a Liquid file (`_includes/jca/css/data.css` holds this part). Jekyll writes into it, for each canvas its shape, for each scene the size, and for each step the cursor and camera at its last frame, selected by `data-jca-scene`, `data-jca-layout` and `data-jca-still` on the figure. The steps of a scene are a finite list, so every still that can be asked for has a rule.
+- Values that do not depend on the scene (`--press`, `--in`, `--fold`) have their still value in the same file.
 - The script keeps setting properties through `element.style.setProperty`, which a policy allows. It sets them on the cursor, the camera and the marked elements, below the figure, so they win over the inherited ones.
 - The test server sends this policy with every page, so every browser check and every export runs under it.
 
@@ -26,6 +26,5 @@ Rejected: typed `attr()` in CSS, because browsers without it would show a broken
 
 ## Consequences
 
-- A site links one more stylesheet. Without it the screen has no size.
-- The fold of the actions is in two Liquid files: `scenes.css` for the cursor and the camera, `scene.html` for what is open, typed and marked. The pixel comparison of still and playback in `test/check.mjs` catches a difference.
-- `scenes.css` grows with the scenes of the site, by about one short rule per step.
+- The fold of the actions is in two Liquid files: `data.css` for the cursor and the camera, `scene.html` for what is open, typed and marked. The pixel comparison of still and playback in `test/check.mjs` catches a difference.
+- `jca.css` grows with the scenes of the site, by about three short rules per step.

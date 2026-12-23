@@ -24,15 +24,18 @@ The scenes proposed by the six product studies need far more than `move`, `highl
 | `press` | click, tap or key; shows a ring, a touch dot or a key cap | nothing remains |
 | `set` | a part changes to a named state, with a transition its kind defines | the state |
 | `type` | text enters a field, Korean letter by letter | the full text |
-| `stream` | content appears by `word`, `line` or `row` | all of it |
-| `progress` | a number runs between two values: percent, seconds, count | the last value |
+| `stream` | content appears `by: word` (default) or `row`; `line` comes with code | all of it |
+| `progress` | a number runs from its last value, 0 at first, `to` a new one: percent, seconds, count | the last value |
 | `mark` | outline or spotlight on a part, during the step | gone with the next step |
 
 - `highlight` becomes `mark`, `click` becomes `press`, `open` becomes `set` with the state `open`. `zoom` is replaced by the step's focus (adr:jca/20261223001002).
-- Every part starts in the state given in the data; `hidden` takes no space. A kind lists its states, and a state it does not know is a build error.
+- Every part starts in the state given in the data. A kind lists its states, and a state it does not know is a build error.
+- Three transitions serve all kinds. `hidden` and `closed` mean away: the part takes no space, and fades in and out. `folded` means that its rows are closed. Any other change is a cut.
+- A part whose content is streamed is empty until its `stream` begins. Words keep their place from the start, so lines do not jump; rows open one by one.
+- The pointer is a part with the id `pointer`. While it is hidden, the focus does not have to include it.
 - Actions of one step may overlap on different parts. Two actions on the same part and the same property may not; a test refuses them.
 - **The still needs only end values.** At a step's last frame every action has finished, so the Liquid fold is: the last `set`, `type`, `stream` and `progress` per part. Transitions, easing and partial text exist only in `jca.js`.
-- Nothing shown comes from a clock: "Worked for 18 s" is a `progress` value or text. Shimmer, caret and level bars are functions of the frame and have a fixed look in the still, in print and under reduced motion.
+- Nothing shown comes from a clock: "Worked for 18 s" is a `progress` value or text. A spinner, a caret and level bars are functions of the frames left in the step, so they reach their fixed look, the one of the still, exactly at its last frame.
 - `stateAt` accepts fractional frames, so a scene written at 30 fps can be exported at 60.
 - A cut in time is a step with `cut: true` and a label such as "10 minutes later".
 
