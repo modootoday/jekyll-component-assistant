@@ -42,4 +42,4 @@ Alternatives: one action per effect (`approve`, `collapse`, `notify`…), which 
 
 - A new effect is usually a new state of a kind: one include and one CSS file, no change to the fold.
 - The pixel comparison of still and playback stays the guard, and runs for every kind and state.
-- The old action names stop working with format 2. The build names the new one in its error.
+- The old action names stop working with format 2 (`format: 2` in the scene). The build names the new one in its error.
