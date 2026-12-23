@@ -20,14 +20,16 @@ const inspect = (i, css) => `(() => {
   const scene = JSON.parse(f.querySelector("[data-jca-data]").textContent), at = scene.sequences.findIndex((s) => s.name === f.dataset.jcaStill), seq = scene.sequences[at];
   const own = scene.sequences.slice(0, at + 1).flatMap((s) => s.actions ?? []).filter((a) => a.action === "move").at(-1)?.target;
   const ids = new Set([...(seq.focus ?? []), ...(seq.actions ?? []).filter((a) => a.action !== "set").map((a) => a.target)]);
+  // 숨긴 단추, 투명하게 접힌 줄은 자리가 남아 있어도 보이지 않는다
+  const seen = (e) => e.checkVisibility({ visibilityProperty: true, opacityProperty: true }) && e.getBoundingClientRect().width > 0;
   const c = box(cam), k = (c[2] - c[0]) / n("w"), texts = [], shapes = [], lines = [];
   for (const id of ids) {
     const part = f.querySelector('[data-jca-id="' + id + '"]');
     for (let t, w = document.createTreeWalker(part, NodeFilter.SHOW_TEXT); (t = w.nextNode()); ) {
       const r = document.createRange(); r.selectNodeContents(t);
-      if (t.data.trim() && r.getBoundingClientRect().width) texts.push({ id, text: t.data.trim(), size: parseFloat(getComputedStyle(t.parentElement).fontSize) * k, boxes: [...r.getClientRects()].map((q) => [q.left, q.top, q.right, q.bottom]), own: id === own && !t.parentElement.matches("[data-jca-value]") });
+      if (t.data.trim() && seen(t.parentElement)) texts.push({ id, text: t.data.trim(), size: parseFloat(getComputedStyle(t.parentElement).fontSize) * k, boxes: [...r.getClientRects()].map((q) => [q.left, q.top, q.right, q.bottom]), own: id === own && !t.parentElement.matches("[data-jca-value]") });
     }
-    part.querySelectorAll("svg").forEach((e) => { if (e.getBoundingClientRect().width) shapes.push({ id, box: box(e) }); });
+    part.querySelectorAll("svg").forEach((e) => { if (seen(e)) shapes.push({ id, box: box(e) }); });
     // 테두리: 왼쪽 변 가운데의 선 위, 바로 바깥, 바로 안쪽
     const s = getComputedStyle(part), b = box(part), y = (b[1] + b[3]) / 2, edge = parseFloat(s.borderLeftWidth) * k, ring = part.hasAttribute("data-jca-mark") ? 2.5 * k : 0;
     if (ring || edge) { const x = ring ? b[0] - ring / 2 : b[0] + edge / 2, d = Math.max(ring, edge) + 1; lines.push({ id, on: [x, y], near: [[x - d, y], [x + d, y]] }); }
