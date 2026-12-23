@@ -9,7 +9,7 @@ import { buildSite, launch, root, serve, stage } from "../script/browser.mjs";
 import { measure } from "../script/measure.mjs";
 import { canvases, scenes } from "../script/canvases.mjs";
 import { calm } from "./quality.mjs";
-import { bars, paper, parts } from "./embed.mjs";
+import { bars, elsewhere, paper, parts } from "./embed.mjs";
 import { korean, notices, refusals, smallSite } from "./small.mjs";
 import { hash, pixels, stills } from "./stills.mjs";
 
@@ -119,6 +119,8 @@ try {
       await check("the notice of every service can be read on every canvas", () => notices(small, b));
       small.close();
     })(),
+
+    check("scenes in another folder can be measured", elsewhere),
 
     check("a strict CSP blocks nothing", async () => {
       const seen = [];

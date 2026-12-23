@@ -105,7 +105,13 @@ The camera and the pointer need to know where the parts are. A tool measures the
 node script/measure.mjs first-scene
 ```
 
-Run it in a clone of the kit's repository, where the demo page shows every scene. Run it again after each change, and commit the file it writes. It also names any text that is too long for its lines.
+Scenes in another folder need no copy in the kit. Name the folder, and where the numbers go.
+
+```sh
+node script/measure.mjs --scenes lessons/scenes --out _data/jca/geometry
+```
+
+The tool is in the zip of a release, in `script`. It needs Node 22, Chrome and a site with Jekyll in its `Gemfile`; run it in the folder of that site. Run it again after each change, and commit the file it writes. It also names any text that is too long for its lines.
 
 ## See it play
 

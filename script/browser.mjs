@@ -8,9 +8,9 @@ import { fileURLToPath } from "node:url";
 
 export const root = resolve(fileURLToPath(import.meta.url), "../..");
 
-export function buildSite() {
+export function buildSite(dir = root, gemfile = process.env.BUNDLE_GEMFILE) {
   // Like GitHub Pages, --safe blocks plugins outside the allow list. The command is a fixed string.
-  const r = spawnSync("bundle exec jekyll build --safe --quiet", { cwd: root, shell: true, encoding: "utf8" });
+  const r = spawnSync("bundle exec jekyll build --safe --quiet", { cwd: dir, shell: true, encoding: "utf8", env: { ...process.env, ...(gemfile && { BUNDLE_GEMFILE: gemfile }) } });
   if (r.status !== 0) throw new Error(`The Jekyll build failed\n${r.stdout}${r.stderr}`);
 }
 

@@ -50,7 +50,7 @@ The kit runs under a strict Content Security Policy (`script-src 'self'; style-s
 | `assets/jca/` | CSS and the playback engine (no dependencies) |
 | `script/render.mjs` | exports one scene: a WebM film, WebP images, WebVTT captions |
 | `script/film.mjs` | joins scenes with title cards into one film |
-| `script/measure.mjs` | measures where the cursor and the camera go |
+| `script/measure.mjs` | measures where the cursor and the camera go; `--scenes <folder> --out <folder>` for scenes kept elsewhere |
 | `script/icons.mjs` | adds Lucide icons: `node script/icons.mjs check` |
 | `test/check.mjs` | build, browser and picture quality checks |
 | `test/project/` | repository rules, checked without a build |

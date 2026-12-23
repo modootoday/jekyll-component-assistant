@@ -52,7 +52,7 @@ ChatGPT, Codex, Gemini, Antigravity, Grok 같은 서비스의 생김새를 베�
 | `assets/jca/` | CSS와 재생 엔진(의존성 없음) |
 | `script/render.mjs` | 장면 하나를 WebM 영상, WebP 이미지, WebVTT 자막으로 뽑기 |
 | `script/film.mjs` | 장면을 제목 카드와 함께 한 편으로 잇기 |
-| `script/measure.mjs` | 커서와 카메라가 갈 위치 재기 |
+| `script/measure.mjs` | 커서와 카메라가 갈 위치 재기. 다른 폴더의 장면은 `--scenes <폴더> --out <폴더>` |
 | `script/icons.mjs` | Lucide 아이콘 더하기: `node script/icons.mjs check` |
 | `test/check.mjs` | 빌드, 브라우저, 화면 품질 검사 |
 | `test/project/` | 빌드가 필요 없는 저장소 규칙 검사 |

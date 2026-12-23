@@ -1,6 +1,8 @@
-// A scene inside a text: where the bar goes, which steps play and how it prints (adr:jca/20261223105303).
+// A scene inside a text: where the bar goes, which steps play, how it prints, and measuring in another folder (adr:jca/20261223105303, adr:jca/20261223105304).
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { spawn } from "node:child_process";
+import { cpSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { inflateSync } from "node:zlib";
 import { root, serve } from "../script/browser.mjs";
@@ -109,4 +111,24 @@ export async function paper({ dir }, chrome) {
     assert.deepEqual(size, [100, 60, 50]);
     await Promise.all([page.close(), print2.close()]);
   } finally { site.close(); }
+}
+
+/** measure.mjs from an unpacked release, in a site that keeps its scenes elsewhere, writes the positions the kit has. */
+export async function elsewhere() {
+  const dir = mkdtempSync(join(tmpdir(), "jca-else-")), kit = join(dir, "kit"), run = (...args) => new Promise((ok) => {
+    let out = "";
+    const child = spawn(process.execPath, [join(kit, "script/measure.mjs"), ...args], { cwd: dir, env: { ...process.env, BUNDLE_GEMFILE: join(root, "Gemfile") } });
+    child.stdout.on("data", (d) => (out += d)); child.stderr.on("data", (d) => (out += d)); child.on("close", (code) => ok([code, out]));
+  });
+  try {
+    for (const f of ["_data/jca", "_includes/jca", "assets/jca", "script/measure.mjs", "script/browser.mjs"]) cpSync(join(root, f), join(kit, f), { recursive: true });
+    mkdirSync(join(dir, "lessons"));
+    cpSync(join(root, "_data/jca/scenes/talk.yml"), join(dir, "lessons/lesson-one.yml"));
+    const [[code, log], [none, why]] = await Promise.all([run("--scenes", "lessons", "--out", "found"), run("--scenes", "lessons", "nobody")]);
+    assert.equal(code, 0, log); assert.match(log, /^found\/lesson-one\.yml/m);
+    assert.deepEqual([readdirSync(join(dir, "found")), readdirSync(join(kit, "_data/jca/geometry")).includes("lesson-one.yml")], [["lesson-one.yml"], false]);
+    const shape = (f) => readFileSync(f, "utf8").replace(/\r/g, "").replace(/-?\d+/g, "0"); // another computer's fonts move the numbers a little
+    assert.equal(shape(join(dir, "found/lesson-one.yml")), shape(join(root, "_data/jca/geometry/talk.yml")));
+    assert.ok(none && /There is no scene nobody/.test(why), why);
+  } finally { rmSync(dir, { recursive: true, force: true }); }
 }

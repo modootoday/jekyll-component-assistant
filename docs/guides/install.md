@@ -24,7 +24,7 @@ The kit is a set of files you copy, not a gem or an npm package. Your site keeps
 
 ## Copy the kit
 
-Download `jca-X.Y.Z.zip` from the latest [release](https://github.com/modootoday/jekyll-component-assistant/releases) and copy its three folders into the root of your site.
+Download `jca-X.Y.Z.zip` from the latest [release](https://github.com/modootoday/jekyll-component-assistant/releases) and copy `_data`, `_includes` and `assets` into the root of your site. The fourth folder, `script`, is only for [measuring your own scenes](scenes.md#measure-it).
 
 | Folder | Holds |
 | --- | --- |
