@@ -23,7 +23,7 @@ Browsers draw their players differently. Chrome's is the most common one, so it 
 - **The timeline is a range input**, so dragging, touch and screen readers need no code of ours. The arrow keys go to the end of the step before or after, where a video would jump five seconds, and the position is read out as the step and its text.
 - **Before the first play the still is the poster**: the time is 0:00, and playback starts at the beginning.
 - **With reduced motion there is no Play button**, and the timeline stops only at the ends of steps.
-- Full screen is offered only where the browser allows it for any element; iPhones do not.
+- **Full screen works everywhere.** Where the browser refuses it, does not offer it for a figure, as on iPhones, or gives no answer within half a second, as in some browsers built into apps, the figure fills the page instead. Escape or the same button ends it.
 - The icons are Lucide's, not Chromium's, and come with the figure in a `<template>`, so the engine writes no HTML from strings.
 - The bar is not part of the picture: it is absent without JavaScript, in print, in MP4 files and in PNGs.
 
