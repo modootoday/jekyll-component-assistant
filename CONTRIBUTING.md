@@ -34,7 +34,7 @@ Each commit lands with its own message, so tidy the branch before it merges: fol
 | --- | --- |
 | project rules | `npm run test:project` and the commit messages |
 | workflows and decisions | `actionlint`, `spec check` and the public-surface guard |
-| build and browser checks | `npm test` on the versions GitHub Pages runs |
+| build and browser checks | `npm test` on the versions GitHub Pages runs, in three jobs at once: `pages`, `frames`, `stills`. `npm test -- stills` runs one of them |
 | MP4 and image export | `script/render.mjs` on every scene; the files are in the `export` artifact |
 | required | all of the above; the only check the ruleset names |
 
@@ -106,7 +106,7 @@ Every change passes `npm run test:project`, `npm test` and `spec check`, with th
 
 ## Showcase quality
 
-`npm test` measures every scene on every canvas, light and dark (`test/quality.mjs`, adr:jca/20261223001008): image size, focus, text size, pointer over text, text cut off, and contrast read from the pixels. The camera's pace is checked with the scene data. The rules cover the parts a step names; the rest of the screen is context.
+`npm test` measures every scene on every canvas, light and dark (`test/quality.mjs`, adr:jca/20261223001008): image size, focus, text size, pointer over text, text cut off, and contrast read from the pixels. Every press is checked in playback: the cursor must be on its target at that moment. The camera's pace is checked with the scene data. The rules cover the parts a step names; the rest of the screen is context.
 
 A passing run shows that nothing is wrong, not that the picture is good. It writes `dist/sheet.light.png` and `dist/sheet.dark.png` with every still, and CI keeps them as the `contact-sheet` artifact. Look at them before asking for a review. A new rule comes with a broken example in the check that breaks scenes on purpose.
 

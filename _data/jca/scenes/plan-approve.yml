@@ -1,0 +1,100 @@
+title: 계획을 먼저 보고, 승인한 뒤 맡깁니다
+description: 계획 먼저 방식을 고르고 모임 안내문을 부탁하자 어시스턴트가 세 단계 계획을 내놓고, 진행을 누르면 할 일을 하나씩 마치며 옆 화면에 안내문을 쓰는 화면
+shell: window
+width: 640
+height: 440
+fps: 30
+still: plan
+canvas: portrait
+cursor: [0.6, 0.55]
+
+name: 어시스턴트
+main:
+  - {id: greeting, kind: greeting, text: 무엇을 도와드릴까요?}
+  - {id: question, kind: message, state: hidden, text: 모임 안내문 만들어 줘}
+  - id: plan
+    kind: card
+    state: hidden
+    icon: list-checks
+    title: 이렇게 진행할까요?
+    items: [지난 안내문 읽기, 날짜와 장소 정리, 새 안내문 쓰기]
+    buttons:
+      - {id: edit, label: 고치기}
+      - {id: go, label: 진행, main: true}
+    allowed: 승인함
+  - {id: tasks, kind: list, state: hidden, title: 할 일, items: [지난 안내문 읽기, 날짜와 장소 정리, 새 안내문 쓰기]}
+  - id: mode
+    kind: menu
+    label: 일하는 방식
+    options:
+      - {id: direct, icon: zap, label: 바로 진행, note: 묻지 않고 끝까지 합니다}
+      - {id: plan, icon: list-checks, label: 계획 먼저, note: 계획을 승인하면 시작합니다}
+  - {id: composer, kind: composer, menu: mode, placeholder: 무엇이든 맡겨 보세요}
+right:
+  name: 모임 안내문
+  parts:
+    - id: doc
+      kind: answer
+      blocks:
+        - {head: true, text: 독서 모임에 초대합니다}
+        - {text: 읽고 싶은 책을 한 권씩 가져와 이야기를 나눕니다., lines: [2, 2]}
+        - {item: true, text: 첫째 토요일 오후 2시}
+        - {item: true, text: 마을 도서관 2층}
+
+sequences:
+  - name: mode
+    label: 입력창에서 일하는 방식을 “계획 먼저”로 바꿉니다.
+    durationInFrames: 96
+    focus: [mode, composer]
+    actions:
+      - {action: move, target: mode-button, at: [0.8, 0.7], fromFrame: 4, durationInFrames: 20}
+      - {action: press, target: mode-button, fromFrame: 26, durationInFrames: 12}
+      - {action: set, target: mode, state: open, fromFrame: 32, durationInFrames: 8}
+      - {action: move, target: mode-plan, at: [0.84, 0.7], fromFrame: 46, durationInFrames: 16}
+      - {action: press, target: mode-plan, fromFrame: 64, durationInFrames: 12}
+      - {action: set, target: mode-choice, state: plan, fromFrame: 70, durationInFrames: 2}
+  - name: ask
+    label: 할 일을 적어 보냅니다.
+    durationInFrames: 96
+    focus: [composer]
+    actions:
+      - {action: set, target: mode, state: closed, fromFrame: 0, durationInFrames: 8}
+      - {action: set, target: composer, state: ready, fromFrame: 8, durationInFrames: 2}
+      - {action: type, target: composer, text: 모임 안내문 만들어 줘, fromFrame: 12, durationInFrames: 42}
+      - {action: move, target: composer-send, at: [0.6, 0.65], fromFrame: 54, durationInFrames: 16}
+      - {action: press, target: composer-send, fromFrame: 74, durationInFrames: 14}
+  - name: plan
+    label: 어시스턴트가 시작하기 전에 계획을 보여 줍니다.
+    durationInFrames: 90
+    focus: [question, plan]
+    actions:
+      - {action: set, target: composer, state: idle, fromFrame: 0, durationInFrames: 2}
+      - {action: set, target: pointer, state: hidden, fromFrame: 0, durationInFrames: 8}
+      - {action: set, target: greeting, state: hidden, fromFrame: 0, durationInFrames: 2}
+      - {action: set, target: question, state: shown, fromFrame: 0, durationInFrames: 10}
+      - {action: set, target: plan, state: waiting, fromFrame: 16, durationInFrames: 10}
+      - {action: stream, target: plan, fromFrame: 22, durationInFrames: 40}
+  - name: approve
+    label: 계획을 확인하고 “진행”을 누르면 일을 시작합니다.
+    durationInFrames: 108
+    focus: [tasks]
+    actions:
+      - {action: set, target: pointer, state: shown, fromFrame: 0, durationInFrames: 8}
+      - {action: move, target: plan-go, at: [0.6, 0.7], fromFrame: 6, durationInFrames: 24}
+      - {action: press, target: plan-go, fromFrame: 34, durationInFrames: 14}
+      - {action: set, target: plan, state: allowed, fromFrame: 42, durationInFrames: 2}
+      - {action: set, target: composer, state: working, fromFrame: 42, durationInFrames: 2}
+      - {action: set, target: tasks, state: shown, fromFrame: 46, durationInFrames: 10}
+      - {action: set, target: pointer, state: hidden, fromFrame: 50, durationInFrames: 8}
+      - {action: progress, target: tasks, to: 2, fromFrame: 56, durationInFrames: 44}
+  - name: result
+    label: 어시스턴트가 옆 화면에 안내문을 씁니다.
+    durationInFrames: 126
+    focus: [doc]
+    actions:
+      - {action: set, target: right, state: open, fromFrame: 4, durationInFrames: 14}
+      - {action: set, target: agent, state: shown, fromFrame: 14, durationInFrames: 8}
+      - {action: move, target: doc, by: agent, at: [0.55, 0.97], fromFrame: 16, durationInFrames: 24}
+      - {action: stream, target: doc, fromFrame: 36, durationInFrames: 66}
+      - {action: progress, target: tasks, to: 3, fromFrame: 102, durationInFrames: 6}
+      - {action: set, target: composer, state: idle, fromFrame: 108, durationInFrames: 2}

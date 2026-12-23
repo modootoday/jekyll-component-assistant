@@ -1,0 +1,6 @@
+{%- comment -%}입력창 위에 열리는 메뉴. 고른 것은 set으로 id-choice를 바꾼다. 줄마다 id-선택지의 id로 가리킨다.{%- endcomment -%}
+{%- capture _t %}|{{ _p.id }}-choice={% endcapture -%}{%- assign _c = _st | split: _t | last | split: "|" | first -%}
+<div class="jca-part jca-menu"{{ _at }}>
+<div class="jca-menu-title">{{ _p.label | escape }}</div>
+{%- for _it in _p.options %}{% capture _t %}|{{ _p.id }}-{{ _it.id }}|{% endcapture %}<div class="jca-choice" data-jca-id="{{ _p.id }}-{{ _it.id }}" data-jca-choice="{{ _p.id }}" data-jca-option="{{ _it.id }}"{% if _it.id == _c %} data-jca-chosen{% endif %}{% if _mk contains _t %} data-jca-mark{% endif %}>{% include jca/icon.html name=_it.icon %}<span><b>{{ _it.label | escape }}</b><small>{{ _it.note | escape }}</small></span><i></i>{% include jca/icon.html name="check" %}</div>{% endfor -%}
+</div>

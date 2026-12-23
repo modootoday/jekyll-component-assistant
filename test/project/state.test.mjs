@@ -22,10 +22,16 @@ test("Korean is typed letter by letter", () => {
 });
 
 const closed = { state: "closed", from: "closed", in: 0, fold: 1 }, hidden = { state: "hidden", from: "hidden", in: 0, fold: 1 };
-const rest = { press: 0, wave: 0, shown: {}, number: {} };
+const rest = { press: 0, agent: { x: 240, y: 180, press: 0 }, wave: 0, shown: {}, number: {} };
 test("at the last frame of a step every action has its end value", () => {
   assert.deepEqual(stateAt(scene, 59), { ...rest, frame: 59, step: 0, x: 120, y: 70, focus: [100, 50, 200, 100], parts: { dialog: { state: "open", from: "closed", in: 1, fold: 1 }, think: hidden }, typed: {}, mark: { button: 1 } });
   assert.deepEqual(stateAt(scene, 89), { ...rest, frame: 89, step: 1, x: 120, y: 70, focus: [0, 0, 480, 360], parts: { dialog: { ...closed, from: "open" }, think: hidden }, typed: { field: "블로" }, mark: {} });
+});
+
+test("the assistant moves its own pointer", () => {
+  const s = { ...scene, sequences: [{ name: "one", durationInFrames: 60, actions: [{ action: "move", target: "button", by: "agent", fromFrame: 0, durationInFrames: 10 }, { action: "press", target: "button", by: "agent", fromFrame: 20, durationInFrames: 10 }] }] };
+  assert.deepEqual([stateAt(s, 59).agent, stateAt(s, 59).x], [{ x: 120, y: 70, press: 0 }, 0]);
+  assert.deepEqual([stateAt(s, 25).agent.press, stateAt(s, 25).press], [0.5, 0]);
 });
 
 test("a layout has its own size and positions", () => {

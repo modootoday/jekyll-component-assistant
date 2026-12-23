@@ -1,0 +1,14 @@
+{%- comment -%}
+사람에게 묻는 카드. 계획 승인, 권한 요청. waiting은 단추(id-단추의 id), allowed와 denied는 그 자리에 결과를 보인다.
+items는 계획의 순서이고 stream으로 한 줄씩 나온다.
+{%- endcomment -%}
+<div class="jca-part jca-card"{{ _at }}>
+<div class="jca-card-title" data-jca-id="{{ _p.id }}-title">{% include jca/icon.html name=_p.icon %}<b>{{ _p.title | escape }}</b></div>
+{% if _p.text %}<p data-jca-lines="{{ _p.lines | join: ' ' | default: 1 }}">{{ _p.text | escape }}</p>{% endif %}
+{%- if _p.items %}<div class="jca-rows{% if _empty %} jca-empty{% endif %}" data-jca-stream="{{ _p.id }}">
+{%- for _it in _p.items %}<div class="jca-item"><span class="jca-cite">{{ forloop.index }}</span><span>{{ _it | escape }}</span></div>{% endfor -%}
+</div>{% endif %}
+<div class="jca-card-foot">
+{%- for _it in _p.buttons %}{% capture _t %}|{{ _p.id }}-{{ _it.id }}|{% endcapture %}<span class="jca-button{% if _it.main %} jca-main-button{% endif %}" data-jca-id="{{ _p.id }}-{{ _it.id }}"{% if _mk contains _t %} data-jca-mark{% endif %}>{{ _it.label | escape }}</span>{% endfor -%}
+<span class="jca-verdict jca-yes">{% include jca/icon.html name="check" %}{{ _p.allowed | escape }}</span><span class="jca-verdict jca-no">{% include jca/icon.html name="x" %}{{ _p.denied | escape }}</span></div>
+</div>

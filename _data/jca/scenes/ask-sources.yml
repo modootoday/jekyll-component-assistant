@@ -82,3 +82,4 @@ sequences:
       - {action: move, target: sources-button, at: [0.85, 0.7], fromFrame: 4, durationInFrames: 24}
       - {action: press, target: sources-button, fromFrame: 34, durationInFrames: 14}
       - {action: set, target: sources, state: open, fromFrame: 42, durationInFrames: 14}
+      - {action: set, target: pointer, state: hidden, fromFrame: 54, durationInFrames: 10}
