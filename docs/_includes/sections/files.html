@@ -1,0 +1,2 @@
+{%- comment -%}What was exported of a scene, to download. Without exports only the command above it is left.{%- endcomment -%}
+{% assign _m = site.data.media.scenes[include.section.scene] %}{% if _m %}<ul class="site-files" role="list">{% for f in _m %}<li><a href="{{ f.path | relative_url }}" download>{{ f.name }}</a> <span>{{ f.type }}, {{ f.size }}</span></li>{% endfor %}</ul>{% endif %}

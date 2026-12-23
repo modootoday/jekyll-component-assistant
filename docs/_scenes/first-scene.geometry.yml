@@ -1,0 +1,22 @@
+# Written by script/measure.mjs. Do not edit.
+wide:
+  ask:
+    focus: [0, 276, 480, 84]
+    points: {}
+  answer:
+    focus: [11, 33, 458, 211]
+    points: {}
+compact:
+  ask:
+    focus: [0, 396, 320, 84]
+    points: {}
+  answer:
+    focus: [0, 33, 320, 211]
+    points: {}
+phone:
+  ask:
+    focus: [0, 546, 320, 94]
+    points: {}
+  answer:
+    focus: [0, 63, 320, 211]
+    points: {}

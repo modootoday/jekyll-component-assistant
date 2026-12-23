@@ -4,6 +4,7 @@ description: "The assistant fills in a booking page, stops at the phone number f
 toc: false
 sections:
   - {name: try, visual: studio, scene: take-over, script: site}
+  - {name: files, visual: files, scene: take-over}
   - {name: source, visual: source, scene: take-over}
 ---
 # Take over a page
@@ -13,6 +14,14 @@ The assistant fills in a booking page, stops at the phone number for the person 
 ## Try it
 
 Pick a shape, a frame and a colour. The line to copy follows your choice.
+
+## Films and images
+
+This command makes a film, one image for each step and a caption file, in any shape. [Export](../guides/export.md) lists its options.
+
+```sh
+node script/render.mjs take-over --canvas wide
+```
 
 ## Scene file
 

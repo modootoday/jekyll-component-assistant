@@ -4,10 +4,11 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { gzipSync } from "node:zlib";
 import { launch, root } from "../script/browser.mjs";
+import { films } from "./films.mjs";
 import { studio } from "./studio.mjs";
-import { BASE, buildSite, serveSite } from "../script/site.mjs";
+import { BASE, buildSite, serveSite, shareImages } from "../script/site.mjs";
 
-const HOME_CAP = 9344; // gzip size of the home page's HTML: measured plus 10 %, rounded up to 128 bytes
+const HOME_CAP = 11136; // gzip size of the home page's HTML: measured plus 10 %, rounded up to 128 bytes
 const SIZES = [390, 1280], SCHEMES = ["light", "dark"], SHOTS = join(root, "dist/site/shots");
 let failed = 0;
 const check = async (name, run) => {
@@ -21,6 +22,9 @@ const settle = (page) => page.evaluate(`(async () => { for (let i = 0; i < 100 &
 
 await check("builds with the command GitHub Pages runs", () => { const log = buildSite(); assert.doesNotMatch(log, /does not exist|Liquid Warning|Liquid Exception/); });
 if (failed) process.exit(1);
+await check("draws a share image of every scene", async () => {
+  await shareImages();
+});
 const site = await serveSite(), read = (path) => readFileSync(join(site.dir, path), "utf8"), html = (path) => read(path.endsWith("html") ? path : `${path}index.html`);
 const pages = [...read("sitemap.xml").matchAll(/<loc>[^<]*?\/jekyll-component-assistant\/([^<]*)/g)].map((m) => m[1]).concat("404.html");
 const chrome = await launch();
@@ -53,6 +57,17 @@ try {
         if (!url.startsWith(BASE) || !existsSync(url.endsWith("/") ? join(file, "index.html") : file)) dead.add(`/${path} → ${url}`);
       }
       assert.deepEqual([...dead], []);
+    }),
+    check("every page has a Markdown twin, a share image of the right size and a line in llms.txt", () => {
+      const list = read("llms.txt"), bad = [];
+      for (const path of pages.filter((p) => p !== "404.html")) {
+        const image = html(path).match(/property="og:image" content="[^"]*?\/jekyll-component-assistant\/([^"]+)"/)?.[1], file = image && join(site.dir, image);
+        const webp = file && existsSync(file) ? readFileSync(file) : null; // Chrome writes the extended form: width and height less one, in three bytes each
+        if (webp?.toString("latin1", 8, 16) !== "WEBPVP8X" || webp.readUIntLE(24, 3) !== 1199 || webp.readUIntLE(27, 3) !== 629) bad.push(`/${path}: share image ${image}`);
+        if (!existsSync(join(site.dir, path, "index.md")) || /\{% (end)?raw/.test(read(`${path}index.md`))) bad.push(`/${path}: twin`);
+        if (path && !list.includes(`/${path}index.md`)) bad.push(`/${path}: not in llms.txt`);
+      }
+      assert.deepEqual(bad, []);
     }),
     check("the home page is light and promotes only the kit", () => {
       const home = html(""), size = gzipSync(home, { level: 9 }).length, figures = home.split('<figure class="jca"').length - 1;
@@ -97,6 +112,7 @@ try {
     }),
   ]);
   // On their own: a page in front stops playback in the ones behind.
+  await check("films play with their captions under the policy, and every scene has files to download", () => films(chrome, site.url, pages, html));
   await check("every scene page offers every shape, frame and colour", () => studio(chrome, site.url, settle));
   await check("full screen covers the page whatever width the site gives a scene", async () => {
     const bad = [];

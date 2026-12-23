@@ -1,7 +1,10 @@
 - title: Guides
-  url: /guides/install/
+  url: /guides/
   items:
     - {title: Install, url: /guides/install/}
+    - {title: Write a scene, url: /guides/scenes/}
+    - {title: Explain a service, url: /guides/services/}
+    - {title: Export, url: /guides/export/}
 - title: Components
   url: /components/
   items:
@@ -21,6 +24,12 @@
     - {title: Fix a test, url: /scenes/fix-test/}
     - {title: Review a change, url: /scenes/review-change/}
 - title: Recipes
-  url: /recipes/shapes/
+  url: /recipes/
   items:
     - {title: Shapes, url: /recipes/shapes/}
+    - {title: Films, url: /recipes/films/}
+- title: Reference
+  url: /reference/
+  items:
+    - {title: Scene data, url: /reference/data/}
+    - {title: Changelog, url: /reference/changelog/}

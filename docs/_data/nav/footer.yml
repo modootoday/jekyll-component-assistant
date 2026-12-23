@@ -2,12 +2,14 @@ columns:
   - title: Docs
     items:
       - {title: Install, url: /guides/install/}
+      - {title: Write a scene, url: /guides/scenes/}
       - {title: Components, url: /components/}
       - {title: Scenes, url: /scenes/}
-      - {title: Shapes, url: /recipes/shapes/}
   - title: Reference
     items:
-      - {title: Changelog, url: "https://github.com/modootoday/jekyll-component-assistant/blob/main/CHANGELOG.md"}
+      - {title: Scene data, url: /reference/data/}
+      - {title: Recipes, url: /recipes/}
+      - {title: Changelog, url: /reference/changelog/}
   - title: Project
     items:
       - {title: GitHub, url: "https://github.com/modootoday/jekyll-component-assistant"}

@@ -39,8 +39,8 @@ The kit cannot be used as a remote theme, because a remote theme does not pass o
 Add both lines to the `<head>` of your layout.
 
 ```html
-{% raw %}<link rel="stylesheet" href="{{ '/assets/jca/jca.css' | relative_url }}">
-<script type="module" src="{{ '/assets/jca/jca.js' | relative_url }}"></script>{% endraw %}
+<link rel="stylesheet" href="{{ '/assets/jca/jca.css' | relative_url }}">
+<script type="module" src="{{ '/assets/jca/jca.js' | relative_url }}"></script>
 ```
 
 Leave out the script if you only want still pictures.
@@ -48,7 +48,7 @@ Leave out the script if you only want still pictures.
 ## Put a scene on a page
 
 ```liquid
-{% raw %}{% include jca/scene.html scene="ask-sources" canvas="classic" %}{% endraw %}
+{% include jca/scene.html scene="ask-sources" canvas="classic" %}
 ```
 
 ## See the result

@@ -1,0 +1,43 @@
+title: Pack for a trip
+description: Asked what to pack for a day trip, the assistant lists three things
+shell: window
+width: 480
+height: 360
+fps: 30
+still: answer
+canvas: portrait
+cursor: [0.7, 0.55]
+pointer: hidden
+
+name: Assistant
+main:
+  - {id: question, kind: message, state: hidden, text: What should I pack?}
+  - id: answer
+    kind: answer
+    state: hidden
+    blocks:
+      - {text: Three things for a day trip.}
+      - {item: true, text: A bottle of water}
+      - {item: true, text: A light jacket}
+      - {item: true, text: A phone charger}
+  - {id: composer, kind: composer, placeholder: Ask anything}
+
+sequences:
+  - name: ask
+    label: Type a question and press Enter.
+    durationInFrames: 90
+    focus: [composer]
+    actions:
+      - {action: set, target: composer, state: ready, fromFrame: 6, durationInFrames: 2}
+      - {action: type, target: composer, text: What should I pack?, fromFrame: 12, durationInFrames: 42}
+      - {action: press, target: composer, key: Enter, fromFrame: 60, durationInFrames: 22}
+  - name: answer
+    label: The assistant answers.
+    durationInFrames: 96
+    focus: [question, answer]
+    actions:
+      - {action: set, target: composer, state: working, fromFrame: 0, durationInFrames: 2}
+      - {action: set, target: question, state: shown, fromFrame: 0, durationInFrames: 10}
+      - {action: set, target: answer, state: shown, fromFrame: 14, durationInFrames: 2}
+      - {action: stream, target: answer, fromFrame: 16, durationInFrames: 50}
+      - {action: set, target: composer, state: idle, fromFrame: 68, durationInFrames: 2}

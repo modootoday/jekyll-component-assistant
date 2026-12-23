@@ -103,9 +103,10 @@ jobs:
           retention-days: 14
           if-no-files-found: ignore
 
-  # The showcase site, built as GitHub Pages builds it, with the theme from its release. Nothing is published.
+  # The showcase site, built as GitHub Pages builds it, with the theme from its release and the films of this run. Nothing is published.
   site:
     name: showcase site
+    needs: export
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     env:
@@ -126,9 +127,15 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: 24
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: export-*
+          path: dist/media
+          merge-multiple: true
       - name: Build the site and check it in Chrome
         run: npm run test:site
         env:
+          MEDIA: required
           JEKYLL_GITHUB_TOKEN: ${{ github.token }}
       - name: Install the theme's checker at a pinned checksum and verified provenance
         run: |
@@ -138,7 +145,7 @@ jobs:
           gh attestation verify cli.tgz -R modootoday/jekyll-theme-modootoday
           tar -xzf cli.tgz
       - name: Check the pages with the theme's checker
-        run: bundle exec ruby "$RUNNER_TEMP/theme/exe/modootoday-check" dist/site/source dist/site/web/jekyll-component-assistant --strict --links --github-pages
+        run: bundle exec ruby "$RUNNER_TEMP/theme/exe/modootoday-check" dist/site/source dist/site/web/jekyll-component-assistant --strict --links --twins --github-pages
         env:
           BUNDLE_GEMFILE: ${{ github.workspace }}/Gemfile
       # Every page at two widths, light and dark, for a person to look at. Kept when a check fails too.
@@ -151,13 +158,13 @@ jobs:
           if-no-files-found: ignore
 
   export:
-    name: MP4 and image export (${{ matrix.part }})
+    name: film and image export (${{ matrix.part }})
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:
-        part: [scenes, film-wide, film-vertical]
+        part: [scenes-wide, scenes-vertical, film-wide, film-vertical]
     steps:
       - uses: actions/checkout@v7
         with:
@@ -171,16 +178,20 @@ jobs:
           node-version: 24
       - run: for _ in 1 2 3; do sudo timeout 120 sh -c 'apt-get update && apt-get install -y --no-install-recommends fonts-noto-cjk ffmpeg' && exit 0; sudo sed -i /azure/d /etc/apt/apt-mirrors.txt; done; exit 1
       - name: Export the film
-        if: matrix.part != 'scenes'
+        if: startsWith(matrix.part, 'film-')
         env:
           PART: ${{ matrix.part }}
         run: node script/film.mjs showcase --canvas "${PART#film-}" --size 1080
+      # A phone screen stays a phone. In the vertical films the captions are drawn into the picture.
       - name: Export every scene
-        if: matrix.part == 'scenes'
+        if: startsWith(matrix.part, 'scenes-')
+        env:
+          PART: ${{ matrix.part }}
         run: |
+          canvas="${PART#scenes-}"; captions=(); [ "$canvas" = wide ] || captions=(--captions)
           for scene in _data/jca/scenes/*.yml; do
-            node script/render.mjs "$(basename "$scene" .yml)" --canvas wide --size 720
-            node script/render.mjs "$(basename "$scene" .yml)" --canvas vertical --size 720 --captions
+            shell=window; ! grep -q '^shell: phone' "$scene" || shell=phone
+            node script/render.mjs "$(basename "$scene" .yml)" --canvas "$canvas" --shell "$shell" --size 1080 "${captions[@]}"
           done
       # A reviewer watches the result without building the kit.
       - uses: actions/upload-artifact@v7
