@@ -1,9 +1,9 @@
 ---
 id: plan:jca/20261223001010
 title: Build the UI kit in seven pull request series
-status: draft
+status: active
 created: 2026-12-23T00:10:10Z
-updated: 2026-12-23T00:10:10Z
+updated: 2026-12-23T03:07:21Z
 ---
 
 # Build the UI kit in seven pull request series
@@ -24,24 +24,24 @@ One assistant interface of our own that can explain what the six services do. A 
 
 From the studies of 2026-12-23. A dash means the study found nothing or could not confirm it, not that the service lacks it.
 
-| Function | Part and state in the kit | ChatGPT | Codex | Gemini | Antigravity | Grok | Grok Build |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| Ask and get an answer | `composer`, `message`, `answer`; `stream` | yes | yes | yes | yes | yes | yes |
-| Choose a model or effort | `menu`: open, chosen | slider | two lists | model menu | model picker | modes | model picker |
-| Think | `activity`: live, folded, open | thinking row | status row | glow, steps in a menu | collapsed blocks | thinking box | row with seconds |
-| Use tools | `activity` rows: running, done, failed | tool rows | cells | Activity | work steps | search line | activity rows |
-| Show sources | `sources`: folded, open | list and marks | – | list at the right | – | source cards | – |
-| Plan first | `card` with `list`: proposed, edited, approved | research plan | Plan mode | research plan | plan with Proceed | – | plan file |
-| Ask permission | `card`: waiting, allowed, denied | approval card | choice list | approval prompt | docked prompt | card in Bot | approval card |
-| Work on a page, take over | `browser` shell, agent pointer | cloud browser | browser tab | live preview | built-in browser | – | cloud desktop |
-| Run several agents | `list` with `progress`, split `main` | agent rows | command center | – | subagents, swarm | agent rows | subagents, tiles |
-| Change code | `diff`, `code`: pending, accepted, rejected | code blocks | diff, review | Canvas changes | diff, review | code blocks | diff, changes card |
-| Work in a terminal | `terminal` shell | – | yes | ended for personal use | yes | – | yes |
-| Make a file or an image | `media`: working, ready | images, files | – | images, video | artifacts | images | canvas, images |
-| Talk | `composer`: listening, speaking | voice | – | Live | voice | voice | voice chat |
-| Continue on a phone | `phone` shell | yes | yes | yes | yes | – | yes |
-| Set up a project | `nav`, `dialog` | projects | projects | notebooks | projects | projects | projects |
-| Hit a limit or an error | `card`: limit, error | yes | yes | yes | yes | yes | yes |
+| Function | Scene | Part and state in the kit | ChatGPT | Codex | Gemini | Antigravity | Grok | Grok Build |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Ask and get an answer | `ask-sources` | `composer`, `message`, `answer`; `stream` | yes | yes | yes | yes | yes | yes |
+| Choose a model or effort | `limit-model` | `menu`: open, chosen | slider | two lists | model menu | model picker | modes | model picker |
+| Think | `ask-sources` | `activity`: live, folded, open | thinking row | status row | glow, steps in a menu | collapsed blocks | thinking box | row with seconds |
+| Use tools | `fix-test` | `activity` rows: running, done, failed | tool rows | cells | Activity | work steps | search line | activity rows |
+| Show sources | `ask-sources` | `sources`: folded, open | list and marks | – | list at the right | – | source cards | – |
+| Plan first | `plan-approve` | `card` with `list`: proposed, edited, approved | research plan | Plan mode | research plan | plan with Proceed | – | plan file |
+| Ask permission | `phone-approve` | `card`: waiting, allowed, denied | approval card | choice list | approval prompt | docked prompt | card in Bot | approval card |
+| Work on a page, take over | `take-over` | `browser` shell, `page`: agent, person; agent pointer | cloud browser | browser tab | live preview | built-in browser | – | cloud desktop |
+| Run several agents | `many-agents` | `worker` with `progress` | agent rows | command center | – | subagents, swarm | agent rows | subagents, tiles |
+| Change code | `review-change` | `code`: pending, accepted, rejected | code blocks | diff, review | Canvas changes | diff, review | code blocks | diff, changes card |
+| Work in a terminal | `fix-test` | `terminal` shell | – | yes | ended for personal use | yes | – | yes |
+| Make a file or an image | `make-image` | `media`: working, ready | images, files | – | images, video | artifacts | images | canvas, images |
+| Talk | `talk` | `composer`: listening, speaking | voice | – | Live | voice | voice | voice chat |
+| Continue on a phone | `phone-approve` | `phone` shell | yes | yes | yes | yes | – | yes |
+| Set up a project | `new-project` | `nav`, `dialog` | projects | projects | notebooks | projects | projects | projects |
+| Hit a limit or an error | `limit-model` | `card`: limit, error | yes | yes | yes | yes | yes | yes |
 
 ## Series
 
@@ -55,7 +55,7 @@ Each series is one or more pull requests, and `main` works after each one. A dec
 | 4 | **Agent work.** `card`, `list`, `menu`, right region, agent pointer | scenes "plan, approve, proceed" and "approve from the phone" |
 | 5 | **Code.** `terminal` and `editor` shells, `code`, `diff` | scenes "fix a failing test in the terminal" and "review a change" |
 | 6 | **Staging and export.** ground, caption, spotlight, keys, title; sizes, WebVTT, master | one showcase film from the scenes above, on `wide` and `vertical` |
-| 7 | **Explaining services.** `services.yml`, caption and notice, `purpose`; one scene for every row of the coverage table; English and Korean README | the coverage table has a scene in every row |
+| 7 | **Explaining services.** `services.yml`, notice, `purpose`; one scene for every row of the coverage table; English and Korean README | the coverage table has a scene in every row |
 
 Series 3, 4 and 5 touch different parts and can run at the same time after 2, as long as only one of them changes `jca.js`.
 

@@ -1,9 +1,9 @@
 ---
 id: adr:jca/20261223001000
 title: "The kit has one design of its own; a service is data, not a look"
-status: draft
+status: active
 created: 2026-12-23T00:10:00Z
-updated: 2026-12-23T00:10:00Z
+updated: 2026-12-23T02:44:28Z
 rel:
   governs: [_data/jca, _includes/jca]
 ---
@@ -27,10 +27,11 @@ The maintainer chose this on 2026-12-23. The kit is not a set of themes. It is o
 - A function that several services share is one part. A function that only one service has is added when a scene needs it, as a part or a state named for what it does.
 - There is one design, in light and dark. There are no themes and no `theme` parameter. A site may change the colours through the `--jca-*` properties. No class, file or parameter is named after a service.
 - A scene that explains a service says so in data: `explains: chatgpt`. `_data/jca/services.yml` holds each service's current name, owner, former names, notice, link to its rules and the date they were checked.
-- A scene with `explains` shows a caption with the name and a notice: drawn for explanation, not a screenshot, not affiliated. The caption is part of the still, the print, the images and the last step of the video. An export can leave it out only with an explicit option.
+- A scene with `explains` shows the service's name and a notice: drawn for explanation, not a screenshot, not affiliated. It is part of the picture, in every frame, so it is in the still, the print, the images and the whole video, and the still stays equal to the playback. It stands on an opaque band at the top (`note` in the canvas data), and the screen starts below it, so nothing shows half hidden behind the words. The description for screen readers ends with the same words. An export leaves it out only with `--no-notice`.
+- Only scene data names a service. There is no include parameter for it, because the labels and the order of steps in a scene were checked for one service at one date, not for any.
 - The drawn screen carries a neutral label, such as "Assistant", where a product would carry its logo.
-- A scene has `purpose: explain` (the default) or `promote`. `promote` together with `explains` is refused by the build and by the exporter.
-- Scene data records `as_of`, the date of the product it describes. Labels, model names and plan names live only in scene data.
+- A scene has `purpose: explain` (the default) or `promote`. `promote` together with `explains` is refused by the build and so by the exporter. A film has a `purpose` too, and a film that promotes refuses scenes that explain a service.
+- A scene with `explains` must record `as_of`, the date of the product it describes; without it the build shows an error. Labels, model names and plan names live only in scene data.
 - For Google's products the published route for showing the real interface is an unaltered screenshot. The kit does not imitate one.
 
 Alternatives: lookalike themes for `explain` only, except Google's (more recognisable for learners, but each one ages monthly and stays in conflict with "promote" uses the kit cannot see); lookalike themes for all (contradicts Google's rule outright).

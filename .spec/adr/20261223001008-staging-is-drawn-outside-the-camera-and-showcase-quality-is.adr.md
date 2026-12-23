@@ -1,9 +1,9 @@
 ---
 id: adr:jca/20261223001008
 title: "Staging is drawn outside the camera, and showcase quality is measured"
-status: draft
+status: active
 created: 2026-12-23T00:10:08Z
-updated: 2026-12-23T00:10:08Z
+updated: 2026-12-23T02:44:28Z
 rel:
   governs: [script/render.mjs, test/check.mjs]
 ---
