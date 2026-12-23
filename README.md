@@ -6,23 +6,26 @@ A Jekyll kit with one assistant interface of its own, drawn in code, for explain
 
 It does not copy the look of ChatGPT, Codex, Gemini, Antigravity, Grok or any other service. It has parts that can explain what they do. The kit is not affiliated with any AI service company and contains no company logos, brand fonts, official icons, service code or CSS. Icons come from [Lucide](https://lucide.dev).
 
-It currently has one scene, `new-project`. More parts follow the [build plan](.spec/plan/20261223001010-build-the-ui-kit-in-seven-pull-request-series.plan.md). Nothing is released yet, and the scene format may change without an upgrade path.
+It currently has two scenes: `ask-sources` (ask, think, answer with sources) and `new-project`. More parts follow the [build plan](.spec/plan/20261223001010-build-the-ui-kit-in-seven-pull-request-series.plan.md). Nothing is released yet, and the scene format may change without an upgrade path.
 
 ## Use
 
 ```liquid
-{% include jca/scene.html scene="new-project" canvas="vertical" %}
+{% include jca/scene.html scene="ask-sources" canvas="vertical" %}
 ```
 
 | Parameter | Meaning |
 |---|---|
 | `scene` | a file name in `_data/jca/scenes/` (required) |
 | `canvas` | the shape, a name in `_data/jca/canvases.yml`: `wide`, `classic`, `square`, `portrait`, `tall`, `vertical` or `card`; the scene's `canvas` when left out |
+| `shell` | `phone` shows the scene in a phone; `window` when left out |
 | `still` | the step shown as the still; the scene's `still` when left out |
 | `scheme` | `light` or `dark` to fix the colour scheme; follows the page when left out |
 | `steps` | `false` hides the step list below the screen |
 
-Link `assets/jca/jca.css` and `assets/jca/scenes.css` on the page. Jekyll fills in `scenes.css` from the scene data; without it the screen has no size. To change the colours, set the `--jca-*` properties of `jca.css` in your own stylesheet. For playback, add `assets/jca/jca.js` as `<script type="module">`. To use the kit in another site, copy `_data/jca`, `_includes/jca` and `assets/jca`. A remote theme does not pass on `_data`.
+`wide`, `classic` and `card` lay the parts out wide; the other canvases use a narrow layout. On pages read on phones, use `portrait` or `square`: wide screens get too small there.
+
+Link `assets/jca/jca.css` on the page. Jekyll puts it together from the parts and the scene data. To change the colours, set its `--jca-*` properties in your own stylesheet. For playback, add `assets/jca/jca.js` as `<script type="module">`. To use the kit in another site, copy `_data/jca`, `_includes/jca` and `assets/jca`. A remote theme does not pass on `_data`.
 
 The kit runs under a strict Content Security Policy (`script-src 'self'; style-src 'self'`): it has no inline styles or scripts, and the checks run with that policy on.
 
@@ -31,10 +34,11 @@ The kit runs under a strict Content Security Policy (`script-src 'self'; style-s
 | Path | What it does |
 |---|---|
 | `_data/jca/scenes/` | scene data |
-| `_data/jca/canvases.yml` | the shapes: size, safe area, zoom limit, export size, smallest text |
+| `_data/jca/canvases.yml` | the shapes: size, safe area, zoom limit, layout, export size, smallest text |
+| `_data/jca/kinds.yml`, `layouts.yml` | the kinds of parts with their states; the size of the narrow and phone screens |
 | `_data/jca/geometry/` | measured positions, written by `script/measure.mjs` |
 | `_data/jca/icons.yml` | the Lucide icons in use, written by `script/icons.mjs` |
-| `_includes/jca/` | the Liquid that draws the still |
+| `_includes/jca/` | the Liquid that draws the still, with one file per part in `parts/` and `css/` |
 | `assets/jca/` | CSS and the playback engine (no dependencies) |
 | `script/render.mjs` | exports the MP4 and images |
 | `script/measure.mjs` | measures where the cursor and the camera go |
@@ -46,22 +50,35 @@ The kit runs under a strict Content Security Policy (`script-src 'self'; style-s
 ## Scene data
 
 ```yaml
-screen: app
-width: 480
+name: 어시스턴트
+width: 480                  # the wide screen; the narrow ones are in layouts.yml
 height: 360
 fps: 30
-still: type-name            # the step shown without JavaScript and in print
-cursor: {x: 380, y: 236}    # where the cursor starts
-canvas: classic             # the shape when the page does not name one
-ui: {}                      # text on the screen
+still: answer               # the step shown without JavaScript and in print
+canvas: portrait            # the shape when the page does not name one
+cursor: [0.7, 0.55]         # where the cursor starts, as a share of the screen
+main:                       # parts; `side` holds the menu and `over` the dialogs
+  - {id: question, kind: message, state: hidden, text: 화분 흙이 잘 안 마르는 이유는?}
+  - {id: composer, kind: composer, placeholder: 무엇이든 물어보세요}
 sequences:                  # steps; each starts when the one before ends
-  - name: press-add
-    label: 왼쪽 메뉴에서 프로젝트 옆 +를 누릅니다.
-    durationInFrames: 66
-    focus: [section]        # the parts the camera shows; the whole screen when left out
+  - name: ask
+    label: 궁금한 것을 입력하고 보냅니다.
+    durationInFrames: 120
+    focus: [composer]       # the parts the camera shows; the whole screen when left out
     actions:
-      - {action: move, target: section-add, fromFrame: 6, durationInFrames: 28}
+      - {action: move, target: composer-send, fromFrame: 82, durationInFrames: 16}
 ```
+
+| Part | States, the first being the default |
+|---|---|
+| `nav`, `greeting`, `message`, `answer` | `shown`, `hidden` |
+| `activity` (thinking, searching, tools) | `live`, `folded`, `open`, `hidden` |
+| `sources` | `folded`, `open`, `hidden` |
+| `composer` | `idle`, `ready` (typing), `working` |
+| `dialog`, `side` (the menu) | `closed`, `open` |
+| `pointer` (the cursor) | `shown`, `hidden` |
+
+A place inside a part has the id of the part and a name, such as `composer-send`. Text that can wrap says how many `lines` it takes, as one number or as wide and narrow: `lines: [1, 2]`. `measure.mjs` names the text that needs more.
 
 `fromFrame` counts from 0 at the first frame of the step. An action finishes before its step ends. The still of a step is its last frame.
 
@@ -72,10 +89,10 @@ The camera fits the parts in `focus`, and the cursor, into the safe area of whic
 | `move` | the cursor goes to `target`; `at: [0.6, 0.7]` picks a place in it, the centre when left out |
 | `mark` | draws an outline around `target`, during that step only |
 | `press` | a circle spreads from the pressed point |
-| `set` | changes `target` to a named `state`; a dialog has `open` and `closed` |
+| `set` | changes `target` to one of its states |
+| `stream` | the content of `target` appears: an answer word by word, an activity row by row |
+| `progress` | the number in `target`, written `{n}`, runs to `to` |
 | `type` | types `text`; Korean syllables build up letter by letter |
-
-Streaming answers will be added with the first scene that uses them.
 
 `stateAt(scene, frame)` in `state.js` computes the screen from the frame number alone. It reads no clock and no earlier frame, so the same frame is always the same screen. The Web Animations API is not used: typing and opening dialogs would need their own calculation anyway, which would leave two methods side by side.
 
@@ -86,11 +103,11 @@ You need Ruby 3.3, Node 22 or later, Chrome and ffmpeg. There are no npm package
 ```sh
 bundle install
 bundle exec jekyll serve
-node script/render.mjs new-project --canvas vertical --scheme dark
+node script/render.mjs ask-sources --canvas vertical --shell phone --scheme dark
 npm test
 ```
 
-Exports go to `dist/` as `<scene>.<canvas>.<scheme>.mp4` and `<scene>.<canvas>.<scheme>.<step>.png`: 1920×1080 for `wide`, 1080×1920 for `vertical`. Set `CHROME` and `FFMPEG` to use other executables. Fonts come from the computer, so letter shapes can differ between computers.
+Exports go to `dist/` as `<scene>.<canvas>.<scheme>.mp4` and `<scene>.<canvas>.<scheme>.<step>.png` (with `.phone` after the canvas for the phone): 1920×1080 for `wide`, 1080×1920 for `vertical`. Set `CHROME` and `FFMPEG` to use other executables. Fonts come from the computer, so letter shapes can differ between computers.
 
 ## Contributing
 

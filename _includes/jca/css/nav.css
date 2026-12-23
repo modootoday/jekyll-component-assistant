@@ -1,0 +1,5 @@
+/* 메뉴 묶음 */
+.jca-row, .jca-section { display: flex; align-items: center; }
+.jca-row { gap: calc(9 * var(--u)); height: calc(38 * var(--u)); padding: 0 calc(16 * var(--u)); white-space: nowrap; }
+.jca-section { gap: calc(6 * var(--u)); height: calc(36 * var(--u)); margin: calc(13 * var(--u)) 0 calc(2 * var(--u)); padding: 0 calc(10 * var(--u)) 0 calc(16 * var(--u)); color: var(--jca-sub); font-weight: 600; }
+.jca-add { display: grid; place-items: center; width: calc(32 * var(--u)); height: calc(32 * var(--u)); border-radius: calc(8 * var(--u)); color: var(--jca-fg); }

@@ -2,6 +2,8 @@
 layout: jca-demo
 title: AI 어시스턴트 화면 키트 데모
 ---
-<h1>프로젝트 메뉴에서 +를 누릅니다</h1>
-<p>장면 데이터 하나로 그린 설명용 화면입니다. 특정 서비스의 화면을 옮긴 것이 아닙니다. <a href="{{ '/canvases.html' | relative_url }}">일곱 가지 화면 모양</a>, <a href="{{ '/stills.html' | relative_url }}">단계별 정지 화면</a></p>
-{% include jca/scene.html scene="new-project" %}
+<h1>AI 어시스턴트 화면 키트</h1>
+<p>장면 데이터로 그린 설명용 화면입니다. 특정 서비스의 화면을 옮긴 것이 아닙니다. <a href="{{ '/canvases.html' | relative_url }}">일곱 가지 화면 모양</a>, <a href="{{ '/stills.html' | relative_url }}">단계별 정지 화면</a></p>
+{% for s in site.data.jca.scenes %}{% assign name = s[0] %}<section><h2>{{ s[1].title }}</h2>
+{% include jca/scene.html scene=name %}</section>
+{% endfor %}

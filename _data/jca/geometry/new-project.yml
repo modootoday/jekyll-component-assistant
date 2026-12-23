@@ -1,11 +1,31 @@
 # Written by script/measure.mjs. Do not edit.
 wide:
   press-add:
-    focus: [0, 202, 268, 75]
+    focus: [0, 194, 276, 91]
     points: {section-add: [230, 243]}
   open-dialog:
-    focus: [54, 36, 254, 145]
-    points: {dialog-field: [274, 147]}
+    focus: [46, 28, 388, 162]
+    points: {dialog-field: [369, 148]}
   type-name:
-    focus: [54, 36, 254, 145]
+    focus: [46, 28, 388, 162]
+    points: {}
+compact:
+  press-add:
+    focus: [0, 194, 288, 91]
+    points: {section-add: [242, 243]}
+  open-dialog:
+    focus: [8, 64, 304, 162]
+    points: {dialog-field: [257, 184]}
+  type-name:
+    focus: [8, 64, 304, 162]
+    points: {}
+phone:
+  press-add:
+    focus: [0, 224, 288, 91]
+    points: {section-add: [242, 273]}
+  open-dialog:
+    focus: [8, 132, 304, 162]
+    points: {dialog-field: [257, 252]}
+  type-name:
+    focus: [8, 132, 304, 162]
     points: {}

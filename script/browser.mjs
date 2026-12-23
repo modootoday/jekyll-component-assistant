@@ -101,14 +101,15 @@ export async function launch() {
   return { open, close };
 }
 
-/** 장면을 고른 캔버스로 바꿔 왼쪽 위에 원래 크기로 고정하고, 프레임을 찍는 함수를 돌려준다. */
-export async function stage(page, scene, canvas) {
+/** 장면을 고른 캔버스와 배치로 바꿔 왼쪽 위에 원래 크기로 고정하고, 프레임을 찍는 함수를 돌려준다. */
+export async function stage(page, scene, canvas, layout) {
   const info = await page.evaluate(`(async () => {
     const { getPlayer } = await import("/assets/jca/jca.js");
     const fig = document.querySelector('figure[data-jca-scene="${scene}"]');
     if (!fig) return null;
     const p = (window.__jca = getPlayer(fig));
-    if (${JSON.stringify(canvas ?? null)}) fig.dataset.jcaCanvas = ${JSON.stringify(canvas ?? null)};
+    fig.dataset.jcaCanvas = ${JSON.stringify(canvas)};
+    fig.dataset.jcaLayout = ${JSON.stringify(layout)};
     const css = getComputedStyle(fig), w = +css.getPropertyValue("--cw"), h = +css.getPropertyValue("--ch");
     if (!w) return null; // 없는 캔버스
     const s = new CSSStyleSheet(); // CSP는 <style>을 막지만 이 방식은 막지 않는다
@@ -116,7 +117,7 @@ export async function stage(page, scene, canvas) {
     document.adoptedStyleSheets.push(s);
     fig.querySelector(".jca-frame").classList.add("jca-export");
     await document.fonts.ready;
-    return { w, h, canvas: fig.dataset.jcaCanvas, total: p.total, fps: p.scene.fps, still: p.stillFrame, ranges: p.ranges };
+    return { w, h, total: p.total, fps: p.scene.fps, still: p.stillFrame, ranges: p.ranges };
   })()`);
   if (!info) throw new Error(`데모 첫 화면에 장면 ${scene}이 없거나 캔버스 ${canvas}가 없습니다.`);
   const frame = async (n) => {

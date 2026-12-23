@@ -1,0 +1,3 @@
+{%- comment -%}입력창. ready는 입력하는 중, working은 답을 만드는 중(멈춤 단추). 입력한 글은 ready에서만 보인다.{%- endcomment -%}
+{%- capture _t %}|{{ _p.id }}-send|{% endcapture -%}
+<div class="jca-part jca-composer"{{ _at }}><span class="jca-value" data-jca-value="{{ _p.id }}">{{ _val | escape }}</span><span class="jca-caret"></span><span class="jca-placeholder">{{ _p.placeholder | escape }}</span><i></i><b data-jca-id="{{ _p.id }}-send"{% if _mk contains _t %} data-jca-mark{% endif %}>{% include jca/icon.html name="arrow-up" %}{% include jca/icon.html name="square" %}</b></div>

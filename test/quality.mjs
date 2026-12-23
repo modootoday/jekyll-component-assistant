@@ -1,15 +1,10 @@
 // 쇼케이스 품질(adr:jca/20261223001008). 정지 화면마다 크기, 초점, 글자, 가림, 잘림, 대비를 잰다.
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
 import { cameraFrames, ranges, stateAt } from "../assets/jca/state.js";
-import { root } from "../script/browser.mjs";
+import { canvases } from "../script/canvases.mjs";
 import { contrast, contrastIn, readPng } from "./png.mjs";
 
 const SCALE = 3; // 뽑을 때의 기본 배율
 const FILL = 0.25, TEXT = 4.5, SHAPE = 3, SLACK = 0.5;
-
-/** canvases.yml은 한 줄에 캔버스 하나다. 여기서 쓰는 두 값만 읽는다. */
-export const canvases = Object.fromEntries([...readFileSync(join(root, "_data/jca/canvases.yml"), "utf8").matchAll(/^(\w+):.*size: \[(\d+), (\d+)\], text: ([\d.]+)\}/gm)].map(([, name, w, h, text]) => [name, { size: `${w}×${h}`, text: +text }]));
 
 /** 정지 화면 하나를 원래 크기로 고정하고, 단계가 쓰는 부품의 글자와 아이콘, 테두리를 캔버스 단위로 잰다. */
 const inspect = (i, css) => `(() => {
@@ -32,14 +27,16 @@ const inspect = (i, css) => `(() => {
       const r = document.createRange(); r.selectNodeContents(t);
       if (t.data.trim() && r.getBoundingClientRect().width) texts.push({ id, text: t.data.trim(), size: parseFloat(getComputedStyle(t.parentElement).fontSize) * k, boxes: [...r.getClientRects()].map((q) => [q.left, q.top, q.right, q.bottom]), own: id === own && !t.parentElement.matches("[data-jca-value]") });
     }
-    part.querySelectorAll("svg").forEach((e) => shapes.push({ id, box: box(e) }));
+    part.querySelectorAll("svg").forEach((e) => { if (e.getBoundingClientRect().width) shapes.push({ id, box: box(e) }); });
     // 테두리: 왼쪽 변 가운데의 선 위, 바로 바깥, 바로 안쪽
     const s = getComputedStyle(part), b = box(part), y = (b[1] + b[3]) / 2, edge = parseFloat(s.borderLeftWidth) * k, ring = part.hasAttribute("data-jca-mark") ? 2.5 * k : 0;
     if (ring || edge) { const x = ring ? b[0] - ring / 2 : b[0] + edge / 2, d = Math.max(ring, edge) + 1; lines.push({ id, on: [x, y], near: [[x - d, y], [x + d, y]] }); }
   }
-  const pointer = box(f.querySelector(".jca-cursor path"));
+  // 휴대폰에서는 화살표가 없고 손끝 자리의 점이 보인다
+  const arrow = f.querySelector(".jca-cursor path"), dot = box(arrow.closest(".jca-cursor")), r = 11 * k;
+  const pointer = arrow.closest("[data-jca-away]") ? [0, 0, 0, 0] : arrow.getBoundingClientRect().width ? box(arrow) : [dot[0] - r, dot[1] - r, dot[0] + r, dot[1] + r];
   const [sx, sy, sr, sb] = [n("sl"), n("st"), n("cw") - n("sr"), n("ch") - n("sb")], fx = c[0] + n("fx") * k, fy = c[1] + n("fy") * k;
-  const out = { name: [f.dataset.jcaScene, f.dataset.jcaCanvas, seq.name].join(" "), canvas: f.dataset.jcaCanvas, shot: { x: 0, y: 0, width: frame.offsetWidth, height: frame.offsetHeight }, view: [0, 0, n("cw"), n("ch")], cam: c, safe: [sx, sy, sr, sb], focus: [fx, fy, fx + n("fw") * k, fy + n("fh") * k], texts, shapes, lines, pointer };
+  const out = { name: [f.dataset.jcaScene, f.dataset.jcaCanvas, f.dataset.jcaLayout, seq.name].join(" "), canvas: f.dataset.jcaCanvas, shot: { x: 0, y: 0, width: frame.offsetWidth, height: frame.offsetHeight }, view: [0, 0, n("cw"), n("ch")], cam: c, safe: [sx, sy, sr, sb], focus: [fx, fy, fx + n("fw") * k, fy + n("fh") * k], texts, shapes, lines, pointer };
   sheet(" .jca-cursor { display: none }");
   return out;
 })()`;
@@ -78,8 +75,8 @@ export async function examine(page, i, css = "") {
 export const VIEW = { width: 700, height: 700, scale: SCALE, js: false };
 
 /** 카메라가 움직이는 단계마다 0.5초 이상, 단계의 40% 이하인지 본다. */
-export function calm(scene) {
-  const from = ranges(scene).map((r) => r.last), seen = (i) => JSON.stringify(stateAt(scene, from[i]).focus);
+export function calm(scene, layout = "wide") {
+  const from = ranges(scene).map((r) => r.last), seen = (i) => JSON.stringify(stateAt(scene, from[i], layout).focus);
   return scene.sequences.flatMap((s, i) => {
     if (!i || seen(i) === seen(i - 1)) return [];
     const n = cameraFrames(scene, s);

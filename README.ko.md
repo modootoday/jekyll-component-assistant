@@ -8,23 +8,26 @@ AI 서비스가 어떻게 작동하는지 강의자료, 문서, 영상에서 설
 
 ChatGPT, Codex, Gemini, Antigravity, Grok 같은 서비스의 생김새를 베끼지 않습니다. 그 서비스들이 하는 일을 설명할 수 있는 부품을 갖춥니다. 각 AI 서비스 회사와 관계없으며, 회사의 로고, 전용 글꼴, 공식 아이콘, 서비스 코드나 CSS를 넣지 않습니다. 아이콘은 [Lucide](https://lucide.dev)를 씁니다.
 
-지금은 첫 장면 `new-project`가 있습니다. 나머지 부품은 [개발 계획](.spec/plan/20261223001010-build-the-ui-kit-in-seven-pull-request-series.plan.md)에 따라 더합니다. 아직 릴리스하지 않았으며, 장면 형식은 예고 없이 바뀔 수 있습니다.
+지금은 장면이 두 개 있습니다. `ask-sources`(묻고, 생각하고, 출처와 함께 답하기)와 `new-project`입니다. 나머지 부품은 [개발 계획](.spec/plan/20261223001010-build-the-ui-kit-in-seven-pull-request-series.plan.md)에 따라 더합니다. 아직 릴리스하지 않았으며, 장면 형식은 예고 없이 바뀔 수 있습니다.
 
 ## 쓰기
 
 ```liquid
-{% include jca/scene.html scene="new-project" canvas="vertical" %}
+{% include jca/scene.html scene="ask-sources" canvas="vertical" %}
 ```
 
 | 매개변수 | 뜻 |
 |---|---|
 | `scene` | `_data/jca/scenes/`의 파일 이름(필수) |
 | `canvas` | 화면 모양. `_data/jca/canvases.yml`의 이름인 `wide`, `classic`, `square`, `portrait`, `tall`, `vertical`, `card` 가운데 하나. 기본값은 장면의 `canvas` |
+| `shell` | `phone`이면 휴대폰 틀에 담아 보입니다. 기본값은 `window` |
 | `still` | 정지 화면으로 보일 단계 이름. 기본값은 장면의 `still` |
 | `scheme` | `light`나 `dark`로 고정. 없으면 페이지를 따릅니다 |
 | `steps` | `false`면 아래의 단계 글을 숨깁니다 |
 
-페이지에 `assets/jca/jca.css`와 `assets/jca/scenes.css`를 연결합니다. `scenes.css`는 Jekyll이 장면 데이터로 채우며, 없으면 화면의 크기가 정해지지 않습니다. 색을 바꾸려면 사이트의 스타일시트에서 `jca.css`의 `--jca-*` 값을 정합니다. 재생하려면 `assets/jca/jca.js`를 `<script type="module">`로 더합니다. 다른 사이트로 옮길 때는 `_data/jca`, `_includes/jca`, `assets/jca`를 복사합니다. 원격 테마로는 `_data`가 전달되지 않습니다.
+`wide`, `classic`, `card`는 부품을 넓게 놓고, 나머지 캔버스는 좁은 배치를 씁니다. 휴대폰으로 읽는 페이지에는 `portrait`나 `square`를 쓰세요. 넓은 화면은 휴대폰에서 글자가 너무 작아집니다.
+
+페이지에 `assets/jca/jca.css`를 연결합니다. Jekyll이 부품과 장면 데이터로 이 파일을 만듭니다. 색을 바꾸려면 사이트의 스타일시트에서 `--jca-*` 값을 정합니다. 재생하려면 `assets/jca/jca.js`를 `<script type="module">`로 더합니다. 다른 사이트로 옮길 때는 `_data/jca`, `_includes/jca`, `assets/jca`를 복사합니다. 원격 테마로는 `_data`가 전달되지 않습니다.
 
 엄격한 콘텐츠 보안 정책(`script-src 'self'; style-src 'self'`)에서도 작동합니다. 인라인 스타일과 스크립트가 없고, 검사도 이 정책을 켜고 돌립니다.
 
@@ -33,10 +36,11 @@ ChatGPT, Codex, Gemini, Antigravity, Grok 같은 서비스의 생김새를 베�
 | 자리 | 하는 일 |
 |---|---|
 | `_data/jca/scenes/` | 장면 데이터 |
-| `_data/jca/canvases.yml` | 화면 모양: 크기, 안전 영역, 확대 한도, 뽑는 크기, 가장 작은 글자 |
+| `_data/jca/canvases.yml` | 화면 모양: 크기, 안전 영역, 확대 한도, 배치, 뽑는 크기, 가장 작은 글자 |
+| `_data/jca/kinds.yml`, `layouts.yml` | 부품의 종류와 상태, 좁은 화면과 휴대폰 화면의 크기 |
 | `_data/jca/geometry/` | 측정한 위치. `script/measure.mjs`가 씁니다 |
 | `_data/jca/icons.yml` | 쓰고 있는 Lucide 아이콘. `script/icons.mjs`가 씁니다 |
-| `_includes/jca/` | 정지 화면을 그리는 Liquid |
+| `_includes/jca/` | 정지 화면을 그리는 Liquid. 부품마다 `parts/`와 `css/`에 파일이 하나씩 있습니다 |
 | `assets/jca/` | CSS와 재생 엔진(의존성 없음) |
 | `script/render.mjs` | MP4와 이미지 뽑기 |
 | `script/measure.mjs` | 커서와 카메라가 갈 위치 재기 |
@@ -48,22 +52,35 @@ ChatGPT, Codex, Gemini, Antigravity, Grok 같은 서비스의 생김새를 베�
 ## 장면 데이터
 
 ```yaml
-screen: app
-width: 480
+name: 어시스턴트
+width: 480                  # 넓은 화면의 크기. 좁은 화면은 layouts.yml에 있습니다
 height: 360
 fps: 30
-still: type-name            # 자바스크립트가 없거나 인쇄할 때 보일 단계
-cursor: {x: 380, y: 236}    # 커서의 첫 위치
-canvas: classic             # 페이지에서 고르지 않을 때의 화면 모양
-ui: {}                      # 화면에 보일 글
+still: answer               # 자바스크립트가 없거나 인쇄할 때 보일 단계
+canvas: portrait            # 페이지에서 고르지 않을 때의 화면 모양
+cursor: [0.7, 0.55]         # 커서의 첫 위치. 화면에 대한 비율
+main:                       # 부품. side에는 메뉴, over에는 창을 둡니다
+  - {id: question, kind: message, state: hidden, text: 화분 흙이 잘 안 마르는 이유는?}
+  - {id: composer, kind: composer, placeholder: 무엇이든 물어보세요}
 sequences:                  # 단계. 앞 단계가 끝나면 다음 단계가 시작합니다
-  - name: press-add
-    label: 왼쪽 메뉴에서 프로젝트 옆 +를 누릅니다.
-    durationInFrames: 66
-    focus: [section]        # 카메라가 비출 부품. 없으면 화면 전체
+  - name: ask
+    label: 궁금한 것을 입력하고 보냅니다.
+    durationInFrames: 120
+    focus: [composer]       # 카메라가 비출 부품. 없으면 화면 전체
     actions:
-      - {action: move, target: section-add, fromFrame: 6, durationInFrames: 28}
+      - {action: move, target: composer-send, fromFrame: 82, durationInFrames: 16}
 ```
+
+| 부품 | 상태. 첫 번째가 기본값 |
+|---|---|
+| `nav`, `greeting`, `message`, `answer` | `shown`, `hidden` |
+| `activity`(생각, 검색, 도구 사용) | `live`, `folded`, `open`, `hidden` |
+| `sources`(출처) | `folded`, `open`, `hidden` |
+| `composer`(입력창) | `idle`, `ready`(입력하는 중), `working` |
+| `dialog`(창), `side`(메뉴) | `closed`, `open` |
+| `pointer`(커서) | `shown`, `hidden` |
+
+부품 안의 자리는 `composer-send`처럼 부품의 id 뒤에 이름을 붙입니다. 줄이 바뀔 수 있는 글에는 줄 수를 `lines: [1, 2]`(넓은 배치, 좁은 배치)처럼 적습니다. 모자라면 `measure.mjs`가 알려 줍니다.
 
 `fromFrame`은 단계의 첫 프레임을 0으로 셉니다. 동작은 단계가 끝나기 전에 마칩니다. 단계의 정지 화면은 그 단계의 마지막 프레임입니다.
 
@@ -74,10 +91,10 @@ sequences:                  # 단계. 앞 단계가 끝나면 다음 단계가 �
 | `move` | 커서가 `target`으로 갑니다. `at: [0.6, 0.7]`로 부품 안의 자리를 정하며, 기본값은 가운데입니다 |
 | `mark` | `target`에 테두리를 두릅니다. 그 단계 안에서만 보입니다 |
 | `press` | 누른 자리에 원이 퍼집니다 |
-| `set` | `target`을 이름 붙인 상태(`state`)로 바꿉니다. 창에는 `open`과 `closed`가 있습니다 |
+| `set` | `target`을 그 부품의 다른 상태(`state`)로 바꿉니다 |
+| `stream` | `target`의 내용이 흘러나옵니다. 답은 낱말마다, 활동은 줄마다 나옵니다 |
+| `progress` | `target`에서 `{n}`으로 적은 숫자가 `to`까지 바뀝니다 |
 | `type` | `text`를 입력합니다. 한글은 자모 순서로 쌓입니다 |
-
-답변 스트리밍은 쓰는 장면을 만들 때 더합니다.
 
 `state.js`의 `stateAt(scene, frame)`이 프레임 번호만으로 화면 상태를 계산합니다. 시계나 이전 프레임을 읽지 않으므로 같은 프레임은 늘 같은 화면입니다. Web Animations API는 쓰지 않았습니다. 글자 입력과 창 열림은 결국 따로 계산해야 해서 방식이 둘로 나뉘기 때문입니다.
 
@@ -88,11 +105,11 @@ Ruby 3.3, Node 22 이상, Chrome, ffmpeg가 필요합니다. npm 패키지는 �
 ```sh
 bundle install
 bundle exec jekyll serve
-node script/render.mjs new-project --canvas vertical --scheme dark
+node script/render.mjs ask-sources --canvas vertical --shell phone --scheme dark
 npm test
 ```
 
-뽑은 파일은 `dist/`에 `<장면>.<캔버스>.<밝기>.mp4`와 `<장면>.<캔버스>.<밝기>.<단계>.png`로 저장됩니다. `wide`는 1920×1080, `vertical`은 1080×1920입니다. `CHROME`과 `FFMPEG`로 실행 파일을 바꿀 수 있습니다. 글꼴은 PC에 있는 것을 쓰므로 PC가 다르면 글자 모양이 달라질 수 있습니다.
+뽑은 파일은 `dist/`에 `<장면>.<캔버스>.<밝기>.mp4`와 `<장면>.<캔버스>.<밝기>.<단계>.png`로 저장됩니다(휴대폰 틀이면 캔버스 뒤에 `.phone`이 붙습니다). `wide`는 1920×1080, `vertical`은 1080×1920입니다. `CHROME`과 `FFMPEG`로 실행 파일을 바꿀 수 있습니다. 글꼴은 PC에 있는 것을 쓰므로 PC가 다르면 글자 모양이 달라질 수 있습니다.
 
 ## 기여
 

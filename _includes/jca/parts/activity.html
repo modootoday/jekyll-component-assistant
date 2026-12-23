@@ -1,0 +1,7 @@
+{%- comment -%}생각, 검색, 도구 사용. live는 하는 중, folded는 끝나고 접힘, open은 끝나고 펼침. 글의 {n}은 progress가 바꾸는 숫자다.{%- endcomment -%}
+{%- assign _l = _p.live | escape | split: "{n}" -%}{%- assign _d = _p.done | escape | split: "{n}" -%}{%- capture _num %}<span data-jca-number>{{ _num }}</span>{% endcapture -%}
+<div class="jca-part jca-activity"{{ _at }}>
+<div class="jca-head" data-jca-id="{{ _p.id }}-head">{% include jca/icon.html name="loader-circle" %}{% include jca/icon.html name="lightbulb" %}<span class="jca-live">{{ _l[0] }}{% if _p.live contains "{n}" %}{{ _num }}{% endif %}{{ _l[1] }}</span><span class="jca-done">{{ _d[0] }}{% if _p.done contains "{n}" %}{{ _num }}{% endif %}{{ _d[1] }}</span>{% include jca/icon.html name="chevron-down" %}</div>
+<div class="jca-rows{% if _empty %} jca-empty{% endif %}" data-jca-stream="{{ _p.id }}">
+{%- for _it in _p.items %}<div class="jca-item{% if forloop.last %} jca-now{% endif %}">{% include jca/icon.html name=_it.icon %}<span>{{ _it.label | escape }}</span></div>{% endfor -%}
+</div></div>

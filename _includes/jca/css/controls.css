@@ -1,0 +1,16 @@
+/* 단계 글과 조작 단추. 글자 크기는 페이지를 따른다. */
+.jca-steps { margin: .75rem 0 0; padding: 0 0 0 1.5rem; font-size: .9375rem; line-height: 1.6; }
+.jca-steps > li { margin: 0; padding: 0; opacity: .8; }
+.jca-steps > li[aria-current] { font-weight: 700; opacity: 1; }
+.jca-controls { display: flex; align-items: center; gap: .375rem; margin-top: .75rem; }
+.jca-controls button { min-height: 2.75rem; padding: 0 .625rem; white-space: nowrap; border: 1px solid var(--jca-line); border-radius: .5rem; background: var(--jca-panel); color: var(--jca-fg); font: 600 .875rem/1 inherit; font-family: inherit; cursor: pointer; }
+.jca-controls .jca-play { min-width: 4rem; border-color: var(--jca-solid); background: var(--jca-solid); color: var(--jca-on-solid); }
+.jca-controls button[aria-disabled="true"] { color: var(--jca-sub); cursor: default; }
+.jca-controls button:focus-visible { outline: 3px solid var(--jca-focus); outline-offset: 2px; }
+.jca-count { margin-inline-start: .125rem; font-size: .875rem; font-variant-numeric: tabular-nums; }
+.jca-status { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+@media print {
+  .jca { max-width: min(100mm, calc(110mm * var(--cw) / var(--ch))); margin: 4mm 0; break-inside: avoid; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+  .jca-controls { display: none; }
+}

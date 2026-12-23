@@ -4,8 +4,8 @@ import { test } from "node:test";
 import { cameraFrames, durationInFrames, keystrokes, stateAt } from "../../assets/jca/state.js";
 
 const scene = {
-  fps: 30, width: 480, height: 360, cursor: { x: 0, y: 0 },
-  geometry: { wide: { one: { focus: [100, 50, 200, 100], points: { button: [120, 70] } } } },
+  fps: 30, layouts: { wide: [480, 360], compact: [320, 480] }, cursor: [0, 0], states: { dialog: "closed", think: "hidden" },
+  geometry: { wide: { one: { focus: [100, 50, 200, 100], points: { button: [120, 70] } } }, compact: { one: { focus: [0, 0, 320, 90], points: { button: [40, 30] } } } },
   sequences: [
     { name: "one", durationInFrames: 60, focus: ["button"], actions: [
       { action: "move", target: "button", fromFrame: 0, durationInFrames: 20 },
@@ -21,9 +21,32 @@ test("Korean is typed letter by letter", () => {
   assert.deepEqual(keystrokes("블로 a"), ["ㅂ", "브", "블", "블ㄹ", "블로", "블로 ", "블로 a"]);
 });
 
+const closed = { state: "closed", from: "closed", in: 0, fold: 1 }, hidden = { state: "hidden", from: "hidden", in: 0, fold: 1 };
+const rest = { press: 0, wave: 0, shown: {}, number: {} };
 test("at the last frame of a step every action has its end value", () => {
-  assert.deepEqual(stateAt(scene, 59), { frame: 59, step: 0, x: 120, y: 70, press: 0, focus: [100, 50, 200, 100], set: { dialog: { state: "open", p: 1 } }, typed: {}, mark: { button: 1 } });
-  assert.deepEqual(stateAt(scene, 89), { frame: 89, step: 1, x: 120, y: 70, press: 0, focus: [0, 0, 480, 360], set: { dialog: { state: "closed", p: 1 } }, typed: { field: "블로" }, mark: {} });
+  assert.deepEqual(stateAt(scene, 59), { ...rest, frame: 59, step: 0, x: 120, y: 70, focus: [100, 50, 200, 100], parts: { dialog: { state: "open", from: "closed", in: 1, fold: 1 }, think: hidden }, typed: {}, mark: { button: 1 } });
+  assert.deepEqual(stateAt(scene, 89), { ...rest, frame: 89, step: 1, x: 120, y: 70, focus: [0, 0, 480, 360], parts: { dialog: { ...closed, from: "open" }, think: hidden }, typed: { field: "블로" }, mark: {} });
+});
+
+test("a layout has its own size and positions", () => {
+  const s = stateAt({ ...scene, cursor: [0.5, 0.5] }, 59, "compact");
+  assert.deepEqual([s.x, s.y, s.focus], [40, 30, [0, 0, 320, 90]]);
+  assert.deepEqual([0.5, 0.5].map((n, i) => n * scene.layouts.compact[i]), [stateAt({ ...scene, cursor: [0.5, 0.5] }, 0, "compact").x, stateAt({ ...scene, cursor: [0.5, 0.5] }, 0, "compact").y]);
+});
+
+test("parts fade in and out, fold and unfold; streams and numbers run", () => {
+  const act = (action, more, fromFrame = 0) => ({ action, target: "think", fromFrame, durationInFrames: 10, ...more });
+  const run = (...actions) => ({ ...scene, sequences: [{ name: "one", durationInFrames: 60, actions }] });
+  const s = run(act("set", { state: "live" }), act("stream", {}, 10), act("progress", { to: 8 }, 10), act("set", { state: "folded" }, 30), act("progress", { to: 20 }, 40));
+  const at = (f) => stateAt(s, f);
+  assert.deepEqual([at(0).parts.think.in, at(0).shown.think, at(0).number.think], [0, 0, undefined]);
+  assert.ok(at(5).parts.think.in > 0 && at(5).parts.think.in < 1);
+  assert.deepEqual([at(15).shown.think, at(15).number.think, at(15).parts.think.fold], [0.5, 4, 1]);
+  assert.ok(at(32).parts.think.fold > 0 && at(32).parts.think.fold < 1 && at(32).parts.think.in === 1);
+  assert.deepEqual([at(59).parts.think.fold, at(59).number.think, at(59).wave], [0, 20, 0]);
+  assert.ok(at(30).wave > 0);
+  const chip = run(act("set", { state: "folded" }), act("set", { state: "hidden" }, 20)); // 접힌 채로 나타나고 사라진다
+  for (const f of [2, 15, 25, 59]) assert.equal(stateAt(chip, f).parts.think.fold, 0, `${f}`);
 });
 
 test("a frame does not depend on the frames before it, and fractions fall between", () => {
