@@ -1,0 +1,4 @@
+# The order of the scenes in the list, the menu and the kitchen sink. Each scene is in one group.
+chat: [ask-sources, make-image, talk]
+work: [plan-approve, phone-approve, take-over, many-agents, new-project, limit-model]
+code: [fix-test, review-change]

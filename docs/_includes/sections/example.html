@@ -1,0 +1,4 @@
+{%- comment -%}One part of a scene: its lines in the scene file, then the picture. script/site.mjs cuts the lines out.{%- endcomment -%}
+{% assign _x = include.section %}{% capture _y %}{% include source/{{ _x.scene }}/{{ _x.part }}.yml %}{% endcapture %}<p class="site-label">Source</p>
+{% highlight yaml %}{{ _y | strip }}{% endhighlight %}
+<div class="site-example"><p class="site-label">Result</p><div class="site-result">{% include jca/scene.html scene=_x.scene still=_x.still canvas="wide" steps=false %}</div></div>

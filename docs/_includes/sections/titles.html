@@ -1,0 +1,1 @@
+{% assign _f = site.data.jca.films.showcase %}<div class="site-stills"><div>{% include jca/title.html title=_f.title text=_f.text canvas="wide" %}</div>{% for s in _f.scenes limit: 2 %}{% assign _t = site.data.jca.scenes[s.scene].title %}<div>{% include jca/title.html title=_t canvas="wide" %}</div>{% endfor %}</div>

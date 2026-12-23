@@ -1,0 +1,9 @@
+{% assign _n = include.section.scene %}{% assign _s = site.data.jca.scenes[_n] %}
+<div class="site-studio">
+<div class="site-stage">{% include jca/scene.html scene=_n canvas="square" steps=true %}</div>
+<form class="site-panel" data-shell="{{ _s.shell }}" autocomplete="off" hidden>
+<fieldset><legend>Shape</legend><div class="site-picks">{% for c in site.data.jca.canvases %}<label><input type="radio" name="canvas" value="{{ c[0] }}" data-layout="{{ c[1].layout }}"{% if c[0] == "square" %} checked{% endif %}><i data-shape="{{ c[0] }}"></i><span>{{ c[0] | capitalize }}</span></label>{% endfor %}</div></fieldset>
+<fieldset><legend>Frame</legend><div class="site-seg">{% if _s.shell != "phone" %}<label><input type="radio" name="shell" value="{{ _s.shell }}" checked><span>{% case _s.shell %}{% when "terminal" %}Terminal{% when "editor" %}Editor{% when "browser" %}Browser{% else %}Window{% endcase %}</span></label>{% else %}<label><input type="radio" name="shell" value="window"><span>Window</span></label>{% endif %}<label><input type="radio" name="shell" value="phone"{% if _s.shell == "phone" %} checked{% endif %}><span>Phone</span></label></div></fieldset>
+<fieldset><legend>Colour</legend><div class="site-seg"><label><input type="radio" name="scheme" value="" checked><span>Page</span></label><label><input type="radio" name="scheme" value="light"><span>Light</span></label><label><input type="radio" name="scheme" value="dark"><span>Dark</span></label></div></fieldset>
+<div class="site-copy"><p>Line for your page</p><code tabindex="0"></code><button type="button">Copy</button><span role="status"></span></div>
+</form></div>

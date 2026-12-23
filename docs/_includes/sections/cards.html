@@ -1,0 +1,3 @@
+<ul class="site-cards" role="list">{% for n in site.data.groups[include.section.group] %}{% assign s = site.data.jca.scenes[n] %}{% assign _n = n %}<li>
+{% include jca/scene.html scene=_n canvas="classic" steps=false %}
+<h3><a href="{{ '/scenes/' | append: n | append: '/' | relative_url }}">{{ s.title }}</a></h3><p>{{ s.sequences | size }} steps{% if s.explains %} · explains a real service{% endif %}</p></li>{% endfor %}</ul>
