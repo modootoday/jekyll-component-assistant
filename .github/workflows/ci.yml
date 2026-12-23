@@ -87,8 +87,8 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: 24
-      # The runner has no Korean font, and the checks measure Korean text.
-      - run: sudo apt-get update && sudo apt-get install -y --no-install-recommends fonts-noto-cjk
+      # The runner has no Korean font, and the checks measure Korean text. A mirror that hangs is given up after two minutes.
+      - run: for _ in 1 2 3; do sudo timeout 120 sh -c 'apt-get update && apt-get install -y --no-install-recommends fonts-noto-cjk' && exit 0; done; exit 1
       - run: npm test
 
   export:
@@ -106,7 +106,7 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: 24
-      - run: sudo apt-get update && sudo apt-get install -y --no-install-recommends fonts-noto-cjk ffmpeg
+      - run: for _ in 1 2 3; do sudo timeout 120 sh -c 'apt-get update && apt-get install -y --no-install-recommends fonts-noto-cjk ffmpeg' && exit 0; done; exit 1
       - name: Export every scene
         run: |
           for scene in _data/jca/scenes/*.yml; do
