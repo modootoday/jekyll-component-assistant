@@ -14,8 +14,8 @@
 .jca-verdict { position: absolute; inset: 0 auto 0 0; gap: calc(6 * var(--u)); }
 .jca-no { inset: 0 0 0 auto; }
 .jca-stage .jca-verdict .jca-icon { width: calc(17 * var(--u)); height: calc(17 * var(--u)); color: var(--jca-accent); stroke-width: 2.5; }
-.jca-card:not([data-jca-state="allowed"]) .jca-yes, .jca-card:not([data-jca-state="denied"]) .jca-no { display: none; }
-.jca-card:is([data-jca-state="allowed"], [data-jca-state="denied"]) .jca-button { visibility: hidden; }
+.jca-part:not([data-jca-state="allowed"], [data-jca-state="accepted"]) > .jca-card-foot .jca-yes, .jca-part:not([data-jca-state="denied"], [data-jca-state="rejected"]) > .jca-card-foot .jca-no { display: none; }
+.jca-part:is([data-jca-state="allowed"], [data-jca-state="denied"], [data-jca-state="accepted"], [data-jca-state="rejected"]) > .jca-card-foot .jca-button { visibility: hidden; }
 .jca-tasks-title { height: calc(28 * var(--u)); font-variant-numeric: tabular-nums; }
 .jca-tasks-title > span { color: var(--jca-sub); font-size: calc(14 * var(--u)); }
 .jca-stage .jca-task:not(.jca-doing) .jca-icon-loader-circle, .jca-stage .jca-task:not(.jca-did) .jca-icon-check, .jca-stage .jca-task:is(.jca-did, .jca-doing) .jca-icon-circle { display: none; }

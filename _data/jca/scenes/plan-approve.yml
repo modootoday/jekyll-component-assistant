@@ -75,18 +75,23 @@ sequences:
       - {action: set, target: plan, state: waiting, fromFrame: 16, durationInFrames: 10}
       - {action: stream, target: plan, fromFrame: 22, durationInFrames: 40}
   - name: approve
-    label: 계획을 확인하고 “진행”을 누르면 일을 시작합니다.
-    durationInFrames: 108
-    focus: [tasks]
+    label: 계획을 확인하고 “진행”을 누릅니다.
+    durationInFrames: 66
+    focus: [plan]
     actions:
       - {action: set, target: pointer, state: shown, fromFrame: 0, durationInFrames: 8}
       - {action: move, target: plan-go, at: [0.6, 0.7], fromFrame: 6, durationInFrames: 24}
       - {action: press, target: plan-go, fromFrame: 34, durationInFrames: 14}
       - {action: set, target: plan, state: allowed, fromFrame: 42, durationInFrames: 2}
       - {action: set, target: composer, state: working, fromFrame: 42, durationInFrames: 2}
-      - {action: set, target: tasks, state: shown, fromFrame: 46, durationInFrames: 10}
-      - {action: set, target: pointer, state: hidden, fromFrame: 50, durationInFrames: 8}
-      - {action: progress, target: tasks, to: 2, fromFrame: 56, durationInFrames: 44}
+  - name: work
+    label: 어시스턴트가 할 일을 하나씩 마칩니다.
+    durationInFrames: 78
+    focus: [tasks]
+    actions:
+      - {action: set, target: pointer, state: hidden, fromFrame: 0, durationInFrames: 8}
+      - {action: set, target: tasks, state: shown, fromFrame: 4, durationInFrames: 10}
+      - {action: progress, target: tasks, to: 2, fromFrame: 22, durationInFrames: 44}
   - name: result
     label: 어시스턴트가 옆 화면에 안내문을 씁니다.
     durationInFrames: 126

@@ -1,0 +1,119 @@
+title: 바꾼 코드를 어시스턴트와 함께 살펴봅니다
+description: 편집기에서 바꾼 코드를 살펴봐 달라고 하자 어시스턴트가 빈 목록에서 생기는 문제를 알려 주고, 고친 코드를 내놓아 받아들이는 화면
+shell: editor
+width: 760
+height: 440
+fps: 30
+still: accept
+canvas: portrait
+cursor: [0.6, 0.85]
+pointer: hidden
+
+name: 어시스턴트
+side:
+  name: 내 프로젝트
+  parts:
+    - id: files
+      kind: nav
+      items:
+        - {icon: file-code, label: average.js, now: true}
+        - {icon: file-code, label: sum.js}
+        - {icon: file-text, label: README.md}
+right:
+  name: average.js
+  state: open
+  parts:
+    - id: change
+      kind: code
+      title: 바꾼 곳
+      rows:
+        - {text: "function average(xs) {"}
+        - {del: "  if (!xs.length) return 0;"}
+        - {del: "  const all = total(xs);"}
+        - {add: "  const all = sum(xs);"}
+        - {text: "  return all / xs.length;"}
+        - {text: "}"}
+    - id: repair
+      kind: code
+      state: hidden
+      title: 고친 곳
+      rows:
+        - {text: "function average(xs) {"}
+        - {add: "  if (!xs.length) return 0;"}
+        - {text: "  const all = sum(xs);"}
+        - {text: "  return all / xs.length;"}
+        - {text: "}"}
+      buttons:
+        - {id: undo, label: 되돌리기}
+        - {id: keep, label: 받아들이기, main: true}
+      accepted: 받아들임
+      rejected: 되돌림
+main:
+  - {id: question, kind: message, state: hidden, text: 바꾼 코드 살펴봐 줘}
+  - id: finding
+    kind: card
+    state: hidden
+    icon: bug
+    title: 빈 목록에서 틀립니다
+    text: 빈 목록을 거르던 줄이 빠져 0으로 나누게 됩니다.
+    lines: [2, 2]
+    buttons:
+      - {id: skip, label: 넘어가기}
+      - {id: fix, label: 고치기, main: true}
+    allowed: 고치기로 함
+  - {id: composer, kind: composer, placeholder: 무엇이든 맡겨 보세요}
+
+sequences:
+  - name: change
+    label: 편집기에서 바꾼 코드를 확인합니다.
+    durationInFrames: 60
+    focus: [change]
+    actions: []
+  - name: ask
+    label: 옆의 대화창에 살펴봐 달라고 적어 보냅니다.
+    durationInFrames: 102
+    focus: [composer]
+    actions:
+      - {action: set, target: right, state: closed, fromFrame: 2, durationInFrames: 12}
+      - {action: set, target: composer, state: ready, fromFrame: 14, durationInFrames: 2}
+      - {action: type, target: composer, text: 바꾼 코드 살펴봐 줘, fromFrame: 18, durationInFrames: 42}
+      - {action: set, target: pointer, state: shown, fromFrame: 52, durationInFrames: 8}
+      - {action: move, target: composer-send, at: [0.6, 0.65], fromFrame: 58, durationInFrames: 18}
+      - {action: press, target: composer-send, fromFrame: 80, durationInFrames: 14}
+  - name: finding
+    label: 어시스턴트가 문제가 될 곳을 짚어 줍니다.
+    durationInFrames: 78
+    focus: [question, finding]
+    actions:
+      - {action: set, target: composer, state: idle, fromFrame: 0, durationInFrames: 2}
+      - {action: set, target: pointer, state: hidden, fromFrame: 0, durationInFrames: 8}
+      - {action: set, target: question, state: shown, fromFrame: 0, durationInFrames: 10}
+      - {action: set, target: finding, state: waiting, fromFrame: 18, durationInFrames: 10}
+  - name: fix
+    label: 고쳐 달라고 “고치기”를 누릅니다.
+    durationInFrames: 66
+    focus: [finding]
+    actions:
+      - {action: set, target: pointer, state: shown, fromFrame: 0, durationInFrames: 8}
+      - {action: move, target: finding-fix, at: [0.6, 0.7], fromFrame: 6, durationInFrames: 24}
+      - {action: press, target: finding-fix, fromFrame: 34, durationInFrames: 14}
+      - {action: set, target: finding, state: allowed, fromFrame: 42, durationInFrames: 2}
+  - name: repair
+    label: 어시스턴트가 빠진 줄을 되살린 코드를 내놓습니다.
+    durationInFrames: 90
+    focus: [repair]
+    actions:
+      - {action: set, target: pointer, state: hidden, fromFrame: 0, durationInFrames: 8}
+      - {action: set, target: change, state: hidden, fromFrame: 2, durationInFrames: 2}
+      - {action: set, target: right, state: open, fromFrame: 4, durationInFrames: 14}
+      - {action: set, target: repair, state: shown, fromFrame: 6, durationInFrames: 10}
+      - {action: stream, target: repair, fromFrame: 20, durationInFrames: 36}
+  - name: accept
+    label: 바뀐 줄을 확인하고 “받아들이기”를 누릅니다.
+    durationInFrames: 78
+    focus: [repair]
+    actions:
+      - {action: set, target: pointer, state: shown, fromFrame: 0, durationInFrames: 8}
+      - {action: move, target: repair-keep, at: [0.7, 0.7], fromFrame: 6, durationInFrames: 24}
+      - {action: press, target: repair-keep, fromFrame: 34, durationInFrames: 14}
+      - {action: set, target: repair, state: accepted, fromFrame: 42, durationInFrames: 2}

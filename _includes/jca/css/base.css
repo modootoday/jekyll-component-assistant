@@ -1,11 +1,12 @@
 /* 화면 안의 크기는 모두 --u의 배수다. --u는 캔버스 폭을 --cw로 나눈 값이라 폭이 바뀌어도 배치와 줄바꿈이 같다. */
 
 /* 색. 사이트가 --jca-* 값을 바꿔 쓸 수 있다. 인쇄는 늘 밝은 색이다. */
-.jca { --jca-bg: #ffffff; --jca-side: #fafafa; --jca-fg: #171717; --jca-sub: #6b6b6b; --jca-line: #e5e5e5; --jca-panel: #ffffff; --jca-soft: #f5f5f5; --jca-accent: #b94022; --jca-focus: #b94022; --jca-solid: #b94022; --jca-on-solid: #ffffff; --jca-mark: #d94925; --jca-dim: rgba(0,0,0,.4); }
-@media screen and (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .jca:not([data-jca-scheme="light"]) { --jca-bg: #0a0a0a; --jca-side: #171717; --jca-fg: #fafafa; --jca-sub: #a1a1a1; --jca-line: #2e2e2e; --jca-panel: #1c1c1c; --jca-soft: #262626; --jca-accent: #e96346; --jca-focus: #e96346; --jca-solid: #e96346; --jca-on-solid: #0a0a0a; --jca-mark: #e96346; --jca-dim: rgba(0,0,0,.6); } }
-@media screen { :root[data-theme="dark"] .jca:not([data-jca-scheme="light"]), .jca[data-jca-scheme="dark"] { --jca-bg: #0a0a0a; --jca-side: #171717; --jca-fg: #fafafa; --jca-sub: #a1a1a1; --jca-line: #2e2e2e; --jca-panel: #1c1c1c; --jca-soft: #262626; --jca-accent: #e96346; --jca-focus: #e96346; --jca-solid: #e96346; --jca-on-solid: #0a0a0a; --jca-mark: #e96346; --jca-dim: rgba(0,0,0,.6); } }
+.jca { --jca-bg: #ffffff; --jca-side: #fafafa; --jca-fg: #171717; --jca-sub: #6b6b6b; --jca-line: #e5e5e5; --jca-panel: #ffffff; --jca-soft: #f5f5f5; --jca-accent: #b94022; --jca-focus: #b94022; --jca-solid: #b94022; --jca-on-solid: #ffffff; --jca-mark: #d94925; --jca-dim: rgba(0,0,0,.4); --jca-ok: #166534; --jca-ok-soft: #e6f4ea; --jca-no-soft: #fdece7; }
+@media screen and (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .jca:not([data-jca-scheme="light"]) { --jca-bg: #0a0a0a; --jca-side: #171717; --jca-fg: #fafafa; --jca-sub: #a1a1a1; --jca-line: #2e2e2e; --jca-panel: #1c1c1c; --jca-soft: #262626; --jca-accent: #e96346; --jca-focus: #e96346; --jca-solid: #e96346; --jca-on-solid: #0a0a0a; --jca-mark: #e96346; --jca-dim: rgba(0,0,0,.6); --jca-ok: #5fd08a; --jca-ok-soft: #14301f; --jca-no-soft: #3a1a12; } }
+@media screen { :root[data-theme="dark"] .jca:not([data-jca-scheme="light"]), .jca[data-jca-scheme="dark"] { --jca-bg: #0a0a0a; --jca-side: #171717; --jca-fg: #fafafa; --jca-sub: #a1a1a1; --jca-line: #2e2e2e; --jca-panel: #1c1c1c; --jca-soft: #262626; --jca-accent: #e96346; --jca-focus: #e96346; --jca-solid: #e96346; --jca-on-solid: #0a0a0a; --jca-mark: #e96346; --jca-dim: rgba(0,0,0,.6); --jca-ok: #5fd08a; --jca-ok-soft: #14301f; --jca-no-soft: #3a1a12; } }
 
 /* 정지 화면의 값. 재생할 때는 jca.js가 요소마다 바꾼다. 장면마다 다른 값은 data.css에 있다. */
+.jca { --jca-mono: ui-monospace, "SF Mono", Menlo, Consolas, "DejaVu Sans Mono", "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", monospace; }
 .jca { --press: 0; --in: 1; --fold: 1; --mark: 1; --wave: 0; }
 .jca { --u: .7px; box-sizing: border-box; width: 100%; max-width: min(35rem, calc(36rem * var(--cw) / var(--ch))); margin: 1.5rem auto; padding: 0; color: inherit; }
 .jca *, .jca *::before, .jca *::after { box-sizing: border-box; }

@@ -1,0 +1,6 @@
+{%- comment -%}실행한 명령. live는 하는 중, done은 성공, failed는 실패. items는 출력이고 stream으로 한 줄씩 나온다.{%- endcomment -%}
+<div class="jca-part jca-command"{{ _at }}>
+<div class="jca-head" data-jca-id="{{ _p.id }}-head">{% include jca/icon.html name="loader-circle" %}{% include jca/icon.html name="check" %}{% include jca/icon.html name="x" %}<b>{{ _p.text | escape }}</b></div>
+<div class="jca-rows{% if _empty %} jca-empty{% endif %}" data-jca-stream="{{ _p.id }}">
+{%- for _it in _p.items %}<div class="jca-item{% if _it.icon %} jca-is-{{ _it.icon }}{% endif %}">{% if _it.icon %}{% include jca/icon.html name=_it.icon %}{% endif %}<span>{{ _it.label | escape }}</span></div>{% endfor -%}
+</div></div>

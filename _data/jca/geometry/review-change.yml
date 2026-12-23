@@ -1,0 +1,58 @@
+# Written by script/measure.mjs. Do not edit.
+wide:
+  change:
+    focus: [141, 35, 358, 237]
+    points: {}
+  ask:
+    focus: [480, 356, 280, 84]
+    points: {composer-send: [725, 408]}
+  finding:
+    focus: [482, 33, 278, 239]
+    points: {}
+  fix:
+    focus: [482, 85, 278, 187]
+    points: {finding-fix: [704, 225]}
+  repair:
+    focus: [141, 35, 358, 260]
+    points: {}
+  accept:
+    focus: [141, 35, 358, 260]
+    points: {repair-keep: [435, 249]}
+compact:
+  change:
+    focus: [0, 35, 320, 237]
+    points: {}
+  ask:
+    focus: [0, 396, 320, 84]
+    points: {composer-send: [285, 448]}
+  finding:
+    focus: [0, 33, 320, 239]
+    points: {}
+  fix:
+    focus: [0, 85, 320, 187]
+    points: {finding-fix: [264, 225]}
+  repair:
+    focus: [0, 35, 320, 260]
+    points: {}
+  accept:
+    focus: [0, 35, 320, 260]
+    points: {repair-keep: [265, 249]}
+phone:
+  change:
+    focus: [0, 65, 320, 237]
+    points: {}
+  ask:
+    focus: [0, 546, 320, 94]
+    points: {composer-send: [285, 598]}
+  finding:
+    focus: [0, 63, 320, 239]
+    points: {}
+  fix:
+    focus: [0, 115, 320, 187]
+    points: {finding-fix: [264, 255]}
+  repair:
+    focus: [0, 65, 320, 260]
+    points: {}
+  accept:
+    focus: [0, 65, 320, 260]
+    points: {repair-keep: [265, 279]}

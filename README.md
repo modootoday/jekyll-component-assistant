@@ -6,7 +6,7 @@ A Jekyll kit with one assistant interface of its own, drawn in code, for explain
 
 It does not copy the look of ChatGPT, Codex, Gemini, Antigravity, Grok or any other service. It has parts that can explain what they do. The kit is not affiliated with any AI service company and contains no company logos, brand fonts, official icons, service code or CSS. Icons come from [Lucide](https://lucide.dev).
 
-It currently has four scenes: `ask-sources` (ask, think, answer with sources), `plan-approve` (approve a plan, then watch the work), `phone-approve` (allow or refuse on a phone) and `new-project`. More parts follow the [build plan](.spec/plan/20261223001010-build-the-ui-kit-in-seven-pull-request-series.plan.md). Nothing is released yet, and the scene format may change without an upgrade path.
+It currently has six scenes: `ask-sources` (ask, think, answer with sources), `plan-approve` (approve a plan, then watch the work), `phone-approve` (allow or refuse on a phone), `fix-test` (fix a failing test in a terminal), `review-change` (review a change in an editor) and `new-project`. More parts follow the [build plan](.spec/plan/20261223001010-build-the-ui-kit-in-seven-pull-request-series.plan.md). Nothing is released yet, and the scene format may change without an upgrade path.
 
 ## Use
 
@@ -18,7 +18,7 @@ It currently has four scenes: `ask-sources` (ask, think, answer with sources), `
 |---|---|
 | `scene` | a file name in `_data/jca/scenes/` (required) |
 | `canvas` | the shape, a name in `_data/jca/canvases.yml`: `wide`, `classic`, `square`, `portrait`, `tall`, `vertical` or `card`; the scene's `canvas` when left out |
-| `shell` | `phone` shows the scene in a phone; `window` when left out |
+| `shell` | `window`, `terminal`, `editor` or `phone`; the one the scene names when left out |
 | `still` | the step shown as the still; the scene's `still` when left out |
 | `scheme` | `light` or `dark` to fix the colour scheme; follows the page when left out |
 | `steps` | `false` hides the step list below the screen |
@@ -78,11 +78,13 @@ sequences:                  # steps; each starts when the one before ends
 | `menu` (opened by the composer) | `closed`, `open`; its choice is set as `<id>-choice` |
 | `card` (a plan, a permission) | `waiting`, `allowed`, `denied`, `hidden` |
 | `list` (tasks) | `shown`, `hidden`; its number is how many are done |
+| `command` (a command and its output) | `live`, `done`, `failed`, `hidden` |
+| `code` (lines as `text`, `add` or `del`) | `shown`, `accepted`, `rejected`, `hidden` |
 | `dialog`, `side` (the menu), `right` (a second region) | `closed`, `open` |
 | `pointer` (the person's cursor) | `shown`, `hidden` |
 | `agent` (the assistant's cursor) | `hidden`, `shown` |
 
-A place inside a part has the id of the part and a name, such as `composer-send`. Text that can wrap says how many `lines` it takes, as one number or as wide and narrow: `lines: [1, 2]`. `measure.mjs` names the text that needs more.
+A place inside a part has the id of the part and a name, such as `composer-send`. Text that can wrap says how many `lines` it takes, as one number or as wide and narrow: `lines: [1, 2]`. `measure.mjs` names the text that needs more. Code does not wrap: a line holds about 27 characters in the narrow layouts, and `measure.mjs` names a longer one.
 
 `fromFrame` counts from 0 at the first frame of the step. An action finishes before its step ends. The still of a step is its last frame.
 
@@ -94,7 +96,7 @@ The camera fits the parts in `focus`, and the cursor, into the safe area of whic
 | `mark` | draws an outline around `target`, during that step only |
 | `press` | a circle spreads from the pressed point |
 | `set` | changes `target` to one of its states |
-| `stream` | the content of `target` appears: an answer word by word, an activity row by row |
+| `stream` | the content of `target` appears: an answer word by word, an activity, output or code row by row |
 | `progress` | the number in `target` runs to `to`: `{n}` in a text, or the tasks done in a list |
 | `type` | types `text`; Korean syllables build up letter by letter |
 

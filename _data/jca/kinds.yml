@@ -9,6 +9,8 @@ sources: [folded, open, hidden]
 composer: [idle, ready, working]
 card: [waiting, allowed, denied, hidden]
 list: [shown, hidden]
+command: [live, done, failed, hidden]
+code: [shown, accepted, rejected, hidden]   # 단추가 있으면 받아들이거나 되돌린다
 menu: [closed, open]        # 고른 것은 메뉴의 id에 -choice를 붙인 이름으로 바꾼다
 dialog: [closed, open]
 side: [closed, open]        # 왼쪽 메뉴. 넓은 배치에서는 늘 보인다

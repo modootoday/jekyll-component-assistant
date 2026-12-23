@@ -1,0 +1,13 @@
+/* 터미널: 같은 부품을 줄로 그린다. 입력창은 단추 없는 입력 줄이다. 휴대폰에서는 보통 대화가 된다. */
+.jca[data-jca-shell="terminal"]:not([data-jca-layout="phone"]) .jca-camera { font-family: var(--jca-mono); font-size: calc(14 * var(--u)); }
+.jca[data-jca-shell="terminal"]:not([data-jca-layout="phone"]) .jca-bar .jca-icon, .jca[data-jca-shell="terminal"]:not([data-jca-layout="phone"]) .jca-composer b { display: none; }
+.jca[data-jca-shell="terminal"]:not([data-jca-layout="phone"]) .jca-bar { height: calc(34 * var(--u)); background: var(--jca-side); }
+.jca[data-jca-shell="terminal"]:not([data-jca-layout="phone"]) .jca-bar b { color: var(--jca-sub); font-size: calc(13 * var(--u)); }
+.jca[data-jca-shell="terminal"]:not([data-jca-layout="phone"]) .jca-list { max-width: none; }
+.jca[data-jca-shell="terminal"]:not([data-jca-layout="phone"]) .jca-message:not([data-jca-away]) { display: flex; align-self: stretch; max-width: none; padding: calc(5 * var(--u)) calc(12 * var(--u)); border-radius: calc(5 * var(--u)); }
+.jca[data-jca-shell="terminal"]:not([data-jca-layout="phone"]) :is(.jca-message, .jca-composer)::before { content: "›"; margin-inline-end: calc(9 * var(--u)); color: var(--jca-accent); font-weight: 700; }
+.jca[data-jca-shell="terminal"]:not([data-jca-layout="phone"]) .jca-command { padding-block: 0; border: 0; background: none; }
+.jca[data-jca-shell="terminal"]:not([data-jca-layout="phone"]) .jca-answer { padding-inline: calc(12 * var(--u)); }
+.jca[data-jca-shell="terminal"]:not([data-jca-layout="phone"]) :is(.jca-code, .jca-card, .jca-tasks) { border-radius: calc(5 * var(--u)); }
+.jca[data-jca-shell="terminal"]:not([data-jca-layout="phone"]) .jca-composer { margin: 0; padding: 0 calc(28 * var(--u)); border-width: calc(1.5 * var(--u)) 0 0; border-radius: 0; background: none; }
+.jca[data-jca-shell="terminal"]:not([data-jca-layout="phone"]) .jca-caret { width: calc(8 * var(--u)); height: calc(18 * var(--u)); margin-inline-start: calc(1 * var(--u)); }

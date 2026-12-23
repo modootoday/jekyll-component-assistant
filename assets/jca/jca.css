@@ -9,8 +9,11 @@ layout: null
 {% include jca/css/thread.css %}
 {% include jca/css/activity.css %}
 {% include jca/css/card.css %}
+{% include jca/css/code.css %}
 {% include jca/css/composer.css %}
 {% include jca/css/menu.css %}
 {% include jca/css/dialog.css %}
 {% include jca/css/controls.css %}
+{% include jca/css/shells/terminal.css %}
+{% include jca/css/shells/editor.css %}
 {% include jca/css/data.css %}
