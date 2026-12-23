@@ -129,7 +129,7 @@ Films and images are never committed. The build takes what it finds in `dist/med
 
 1. **Standards first.** Where Jekyll, Bundler or npm fix a place or a name, use it.
 2. **One responsibility per file.** When a file grows a second job, split it.
-3. **Group by context.** A directory holds at most 12 files, the repository root and `.spec/adr/` apart.
+3. **Group by context.** A directory holds at most 12 files, apart from the repository root, `.spec/adr/`, and the folders with one file for each scene: `_data/jca/scenes/`, `_data/jca/geometry/` and `docs/scenes/`.
 4. **Short files.** Code in `script/`, `assets/`, `_includes/` (CSS) and `test/` stays at 150 lines, a test at 300. Exceptions are listed with a reason in `LONG_OK`, and the test fails when one no longer applies.
 
 ## Conduct and security

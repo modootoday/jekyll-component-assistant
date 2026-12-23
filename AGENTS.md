@@ -37,7 +37,7 @@ script/hooks/pre-push
 - One design: no themes, nothing named after a service. A part is judged by what it can explain (adr:jca/20261223001000). Icons only from Lucide, through `script/icons.mjs`.
 - No company logos, brand fonts, official icons, service code or CSS. Service names only say which service is explained.
 - `assets/jca/` files have gzip caps in `test/project/layout.test.mjs`, changed in the same diff.
-- Caps: code at most 150 lines, tests 300, directories 12 files, `README*.md` 150 lines, this file 4096 bytes.
+- Caps: code at most 150 lines, tests 300, directories 12 files (one file per scene is exempt), `README*.md` 150 lines, this file 4096 bytes.
 - Decisions go in `.spec/adr/` through the `spec` CLI (`specfold`), cited as `adr:jca/<timestamp>`; settle the ADR before changing code. CI refuses a `feat`, a `type!` or a ruleset change without `Refs: adr:jca/<id>` to an ADR already committed.
 - Everything is in English, scenes and comments included (`test/project/language.test.mjs`); `README.ko.md` follows `README.md` in the same commit.
 - Never push to `main`: branch, open a pull request, and it merges itself by rebase when CI passes. Use a draft to hold it back.

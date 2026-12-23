@@ -5,7 +5,8 @@ import { gzipSync } from "node:zlib";
 import { files, lines, read } from "./files.mjs";
 
 const MAX_FILES = 12, MAX_LINES = 150, MAX_TEST_LINES = 300;
-const FLAT_OK = new Set([".", ".spec/adr"]); // standard repository files; one dated record per file
+// Standard repository files; one dated record per file; one file per scene (adr:jca/20261223125958)
+const FLAT_OK = new Set([".", ".spec/adr", "_data/jca/scenes", "_data/jca/geometry", "docs/scenes"]);
 const LONG_OK = {}; // "path": "reason"
 // Measured gzip size plus 10 %, rounded up to 128 bytes. Move a cap in the commit that changes the file.
 const GZIP_CAPS = { "assets/jca/bar.js": 2304, "assets/jca/jca.js": 1536, "assets/jca/screen.js": 1408, "assets/jca/state.js": 2432 }; // jca.css is built from its parts; test/check.mjs measures it
