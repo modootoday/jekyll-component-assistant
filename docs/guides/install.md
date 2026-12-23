@@ -8,6 +8,8 @@ sections:
   - use
   - {name: result, visual: play, scene: ask-sources, canvas: classic, script: site}
   - parameters
+  - text
+  - paper
   - colours
   - update
   - problems
