@@ -10,6 +10,7 @@ sections:
   - parameters
   - text
   - paper
+  - many
   - colours
   - update
   - problems
@@ -97,9 +98,30 @@ A figure prints its still and never breaks over two pages. It takes at most 100 
 }
 ```
 
+## Many scenes
+
+`jca.css` holds the measured numbers of every scene of the site, about 0.2 to 0.5 KB each. With many scenes, let each page load only its own. Write a stylesheet that names them, for example `assets/lessons/projects.css`.
+
+```liquid
+---
+layout: null
+scenes: [new-project, plan-approve]
+---
+{% include jca/css/data.css scenes=page.scenes %}
+```
+
+Then link two files in place of `jca.css`. `common.css` is the same on every page, so a browser loads it once.
+
+```html
+<link rel="stylesheet" href="{{ '/assets/jca/common.css' | relative_url }}">
+<link rel="stylesheet" href="{{ '/assets/lessons/projects.css' | relative_url }}">
+```
+
+A scene missing from the list says so on the page.
+
 ## Colours
 
-Set the kit's colours in your own stylesheet, after `jca.css`.
+Set the kit's colours in your own stylesheet, after the kit's.
 
 ```css
 .jca {
