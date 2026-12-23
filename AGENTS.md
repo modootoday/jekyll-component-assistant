@@ -49,7 +49,7 @@ script/hooks/pre-push
 | `_data/jca/`, `_includes/jca/`, `assets/jca/` | the kit, copied into sites |
 | `_layouts/`, `assets/demo/`, `index.html`, `stills.html` | the demo |
 | `script/` | rendering, browser helpers, the commit check, hooks |
-| `test/check.mjs` | the build and browser checks |
+| `test/check.mjs`, `test/quality.mjs` | the build, browser and picture quality checks |
 | `test/project/` | the checks that need no build |
 | `.spec/` | decisions |
 

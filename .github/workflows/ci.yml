@@ -90,6 +90,14 @@ jobs:
       # The runner has no Korean font, and the checks measure Korean text. A mirror that hangs is given up after two minutes.
       - run: for _ in 1 2 3; do sudo timeout 120 sh -c 'apt-get update && apt-get install -y --no-install-recommends fonts-noto-cjk' && exit 0; done; exit 1
       - run: npm test
+      # Every scene on every canvas, light and dark, for a person to look at. Kept when a check fails too.
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: contact-sheet
+          path: dist/sheet.*.png
+          retention-days: 14
+          if-no-files-found: ignore
 
   export:
     name: MP4 and image export

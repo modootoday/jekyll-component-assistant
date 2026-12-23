@@ -33,7 +33,7 @@ ChatGPT, Codex, Gemini, Antigravity, Grok 같은 서비스의 생김새를 베�
 | 자리 | 하는 일 |
 |---|---|
 | `_data/jca/scenes/` | 장면 데이터 |
-| `_data/jca/canvases.yml` | 화면 모양: 크기, 안전 영역, 확대 한도 |
+| `_data/jca/canvases.yml` | 화면 모양: 크기, 안전 영역, 확대 한도, 뽑는 크기, 가장 작은 글자 |
 | `_data/jca/geometry/` | 측정한 위치. `script/measure.mjs`가 씁니다 |
 | `_data/jca/icons.yml` | 쓰고 있는 Lucide 아이콘. `script/icons.mjs`가 씁니다 |
 | `_includes/jca/` | 정지 화면을 그리는 Liquid |
@@ -41,7 +41,7 @@ ChatGPT, Codex, Gemini, Antigravity, Grok 같은 서비스의 생김새를 베�
 | `script/render.mjs` | MP4와 이미지 뽑기 |
 | `script/measure.mjs` | 커서와 카메라가 갈 위치 재기 |
 | `script/icons.mjs` | Lucide 아이콘 더하기: `node script/icons.mjs check` |
-| `test/check.mjs` | 빌드와 브라우저 검사 |
+| `test/check.mjs` | 빌드, 브라우저, 화면 품질 검사 |
 | `test/project/` | 빌드가 필요 없는 저장소 규칙 검사 |
 | `index.html`, `canvases.html`, `stills.html` | 데모 |
 

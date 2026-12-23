@@ -25,10 +25,12 @@ try {
   const s = await stage(page, scene, o.canvas);
   const out = resolve(o.out);
   mkdirSync(out, { recursive: true });
+  const first = await s.frame(0), size = [first.readUInt32BE(16), first.readUInt32BE(20)];
+  if (size[0] !== s.w * o.scale || size[1] !== s.h * o.scale || size.some((n) => n % 2)) throw new Error(`이미지가 ${size.join("×")}입니다. ${s.w * o.scale}×${s.h * o.scale}이고 짝수여야 합니다.`);
   const base = join(out, `${scene}.${s.canvas}.${o.scheme}`);
 
   const ffmpeg = spawn(process.env.FFMPEG ?? "ffmpeg", ["-y", "-loglevel", "error", "-f", "image2pipe", "-c:v", "png", "-framerate", String(s.fps), "-i", "-",
-    "-vf", "scale=trunc(iw/2)*2:trunc(ih/2)*2:out_color_matrix=bt709:out_range=tv,format=yuv420p", "-c:v", "libx264", "-preset", "medium", "-crf", "16",
+    "-vf", "scale=out_color_matrix=bt709:out_range=tv,format=yuv420p", "-c:v", "libx264", "-preset", "medium", "-crf", "16",
     "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709", "-movflags", "+faststart", `${base}.mp4`], { stdio: ["pipe", "inherit", "inherit"] });
   const done = new Promise((ok, no) => { ffmpeg.on("error", no); ffmpeg.on("exit", (c) => (c ? no(new Error(`ffmpeg 종료 코드 ${c}`)) : ok())); });
   done.catch(() => {});
@@ -39,7 +41,7 @@ try {
   ffmpeg.stdin.end();
   await done;
   for (const r of s.ranges) writeFileSync(`${base}.${r.name}.png`, await s.frame(r.last));
-  console.log(`${base}.mp4 (${s.total}프레임, ${s.fps}fps)`);
+  console.log(`${base}.mp4 (${size.join("×")}, ${s.total}프레임, ${s.fps}fps)`);
   for (const r of s.ranges) console.log(`${base}.${r.name}.png${r.last === s.still ? " (대표)" : ""}`);
 } finally {
   await chrome.close();

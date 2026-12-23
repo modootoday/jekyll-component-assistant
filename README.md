@@ -31,7 +31,7 @@ The kit runs under a strict Content Security Policy (`script-src 'self'; style-s
 | Path | What it does |
 |---|---|
 | `_data/jca/scenes/` | scene data |
-| `_data/jca/canvases.yml` | the shapes: size, safe area, zoom limit |
+| `_data/jca/canvases.yml` | the shapes: size, safe area, zoom limit, export size, smallest text |
 | `_data/jca/geometry/` | measured positions, written by `script/measure.mjs` |
 | `_data/jca/icons.yml` | the Lucide icons in use, written by `script/icons.mjs` |
 | `_includes/jca/` | the Liquid that draws the still |
@@ -39,7 +39,7 @@ The kit runs under a strict Content Security Policy (`script-src 'self'; style-s
 | `script/render.mjs` | exports the MP4 and images |
 | `script/measure.mjs` | measures where the cursor and the camera go |
 | `script/icons.mjs` | adds Lucide icons: `node script/icons.mjs check` |
-| `test/check.mjs` | build and browser checks |
+| `test/check.mjs` | build, browser and picture quality checks |
 | `test/project/` | repository rules, checked without a build |
 | `index.html`, `canvases.html`, `stills.html` | demo |
 

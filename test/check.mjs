@@ -1,18 +1,28 @@
 // 완료 기준 검사. node test/check.mjs  (Jekyll 빌드와 헤드리스 Chrome을 쓴다)
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
-import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { buildSite, launch, root, serve, stage } from "../script/browser.mjs";
 import { measure } from "../script/measure.mjs";
+import { VIEW, calm, canvases, examine } from "./quality.mjs";
 
-const SCENE = "new-project", CANVASES = 7, STEPS = 3, SCHEMES = ["light", "dark"];
+const SCENE = "new-project", CANVASES = Object.keys(canvases).length, STEPS = 3, SCHEMES = ["light", "dark"];
 const hash = (b) => createHash("sha256").update(b).digest("hex");
 let failed = 0;
 const check = async (name, run) => {
   const t = Date.now();
   try { const note = await run(); console.log(`통과  ${name}${note ? `: ${note}` : ""} (${Date.now() - t}ms)`); }
   catch (e) { failed++; console.error(`실패  ${name}\n      ${e.message.replaceAll("\n", "\n      ")}`); }
+};
+// 창을 따로 여는 무거운 검사. 한꺼번에 열면 서로 느려져서 세 개씩 돌린다.
+let free = 3;
+const queue = [];
+const heavy = async (name, run) => {
+  if (free) free--; else await new Promise((ok) => queue.push(ok));
+  await check(name, run);
+  const next = queue.shift();
+  next ? next() : free++;
 };
 const pin = (width) => `(() => { const s = new CSSStyleSheet(); s.replaceSync("body > * { visibility: hidden } .pin { visibility: visible; position: fixed; inset: 0 auto auto 0; width: ${width}px; border: 0; border-radius: 0 }"); document.adoptedStyleSheets.push(s); })()`;
 
@@ -51,6 +61,10 @@ try {
         for (const [id, [x, y]] of Object.entries(points)) { const b = parts[id]; if (x < b[0] || x > b[2] || y < b[1] || y > b[3]) bad.push(`${step}: 커서가 ${id} 밖`); }
         for (const id of scene.sequences.find((s) => s.name === step).focus ?? []) { const b = parts[id]; if (b[0] < focus[0] - 1 || b[1] < focus[1] - 1 || b[2] > focus[0] + focus[2] + 1 || b[3] > focus[1] + focus[3] + 1) bad.push(`${step}: ${id}가 비추는 상자 밖`); }
       }
+      // 카메라 규칙. 짧은 단계를 잡는지도 본다.
+      bad.push(...calm(scene).map(([, why]) => why));
+      const short = structuredClone(scene); short.sequences[1].durationInFrames = 30;
+      assert.equal(calm(short).length, 1);
       assert.deepEqual(bad, [], "장면이나 부품을 바꿨다면 node script/measure.mjs를 실행하세요");
     }),
 
@@ -67,7 +81,39 @@ try {
       return `배율 ${Math.min(...r.map((f) => f.k)).toFixed(2)}~${Math.max(...r.map((f) => f.k)).toFixed(2)}`;
     })),
 
-    ...["classic", "vertical"].map((canvas, i) => check(`같은 프레임은 같은 이미지: ${canvas}`, async () => {
+    Promise.all(SCHEMES.map((scheme) => heavy(`쇼케이스 품질: ${scheme}`, async () => {
+      const own = await launch();
+      try {
+        const page = await own.open(`${site.url}/canvases.html`, { ...VIEW, scheme });
+        const all = await page.evaluate(`[...document.querySelectorAll("figure.jca")].map((f) => f.dataset.jcaScene + " " + f.dataset.jcaCanvas)`);
+        const scenes = readdirSync(join(root, "_data/jca/scenes")).map((f) => f.replace(/\.yml$/, ""));
+        assert.deepEqual([...new Set(all)].sort(), scenes.flatMap((s) => Object.keys(canvases).map((c) => `${s} ${c}`)).sort());
+        const bad = [], small = [];
+        for (let i = 0; i < all.length; i++) { const q = await examine(page, i); bad.push(...q.bad); small.push(...q.texts.map((t) => t.size)); assert.ok(q.texts.length, q.name); }
+        assert.deepEqual(bad.map((b) => b.join(" ")), []);
+        // 눈으로 볼 모음 이미지
+        await page.close();
+        const sheet = await own.open(`${site.url}/canvases.html`, { width: 1600, scale: 2, js: false, scheme });
+        await sheet.evaluate(`(() => { const s = new CSSStyleSheet(); s.replaceSync("body > * { max-width: none } section { display: inline-block; vertical-align: top; margin: 0 24px 16px 0 } .demo-pair { display: flex; gap: 12px } .jca { width: calc(var(--cw) * .5px); max-width: none; margin: 0 }"); document.adoptedStyleSheets.push(s); })()`);
+        const height = await sheet.evaluate("document.documentElement.scrollHeight");
+        mkdirSync(join(root, "dist"), { recursive: true });
+        writeFileSync(join(root, `dist/sheet.${scheme}.png`), await sheet.shot({ x: 0, y: 0, width: 1600, height }, true));
+        return `${all.length}장, 가장 작은 글자 ${Math.min(...small).toFixed(1)}, dist/sheet.${scheme}.png`;
+      } finally { await own.close(); }
+    }))).then(() => heavy("일부러 망가뜨리면 품질 검사가 잡는다", async () => {
+      const own = await launch();
+      const page = await own.open(`${site.url}/canvases.html`, VIEW);
+      const cases = [
+        ["크기", 2, ".jca-frame.pin { width: 638px }"], ["초점", 0, ".jca-camera { --tx: 200 !important }"], ["초점", 0, ".jca-camera { --s: .2 !important }"],
+        ["글자", 2, ".jca-label { font-size: 6px !important }"], ["가림", 2, ".jca-cursor { --x: 130 !important; --y: 60 !important }"], ["가림", 2, ".jca-cursor { --x: 150 !important; --y: 135 !important }"],
+        ["잘림", 2, ".jca-label span { margin-left: -90px }"], ["대비", 2, ".jca-label { color: #999 }"], ["대비", 0, ".jca-section .jca-icon { color: #bbb }"], ["대비", 0, ".jca { --jca-mark: #f0b0a0 !important }"]];
+      try {
+        for (const [rule, i, css] of cases) { const { bad } = await examine(page, i, css); assert.ok(bad.some(([r]) => r === rule), `${rule} 검사가 ${css}를 놓침: ${bad}`); }
+      } finally { await own.close(); }
+      return `${cases.length}가지`;
+    })),
+
+    ...["classic", "vertical"].map((canvas, i) => heavy(`같은 프레임은 같은 이미지: ${canvas}`, async () => {
       // 서로 다른 Chrome에서 한 번은 앞에서부터, 한 번은 뒤에서부터 찍는다. 이전 프레임에 기대는 코드가 있으면 달라진다.
       const run = async (chrome, reverse) => {
         const page = await chrome.open(`${site.url}/`, { width: 700, height: 700, scheme: SCHEMES[i] });
@@ -87,7 +133,7 @@ try {
       return `${x.length}프레임, 서로 다른 화면 ${kinds}가지`;
     })),
 
-    ...[["light", 480], ["light", 283], ["dark", 343]].map(([scheme, width]) => check(`Liquid 정지 화면과 재생 프레임이 픽셀까지 같다: ${scheme} ${width}px`, async () => {
+    ...[["light", 480], ["light", 283], ["dark", 343]].map(([scheme, width]) => heavy(`Liquid 정지 화면과 재생 프레임이 픽셀까지 같다: ${scheme} ${width}px`, async () => {
       // 창을 따로 연다. 여러 탭이 한 창을 나눠 쓰면 가려진 탭을 찍느라 몇 배 느려진다.
       const own = await Promise.all([launch(), launch()]);
       try {

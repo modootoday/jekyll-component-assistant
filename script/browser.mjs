@@ -56,10 +56,16 @@ export async function launch() {
     const m = JSON.parse(data);
     if (!m.id) return listeners.forEach((l) => l(m));
     const w = waiting.get(m.id);
+    if (!w) return;
     waiting.delete(m.id);
     m.error ? w.no(new Error(`${w.method}: ${m.error.message}`)) : w.ok(m.result);
   };
-  const send = (method, params = {}, sessionId) => new Promise((ok, no) => { waiting.set(++id, { ok, no, method }); ws.send(JSON.stringify({ id, method, params, sessionId })); });
+  // 답이 오지 않으면 끝없이 기다리지 않고, 어느 호출이 멈췄는지 알린다.
+  const send = (method, params = {}, sessionId) => new Promise((ok, no) => {
+    const n = ++id, timer = setTimeout(() => { waiting.delete(n); no(new Error(`${method}: 45초 동안 답이 없습니다`)); }, 45000);
+    waiting.set(n, { ok: (v) => { clearTimeout(timer); ok(v); }, no: (e) => { clearTimeout(timer); no(e); }, method });
+    ws.send(JSON.stringify({ id: n, method, params, sessionId }));
+  });
 
   /** 새 탭. js: false면 자바스크립트를 끈다. */
   async function open(url, { width = 1280, height = 900, scale = 1, scheme = "light", reduced = false, js = true, media = "" } = {}) {
