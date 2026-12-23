@@ -3,6 +3,8 @@
 
 const IDLE = 1500; // ms without a pointer until the bar fades during playback; sooner than a video, since scenes often start with typing at the bottom
 
+const ANSWER = 500; // ms the browser has to answer a request for full screen
+
 export class Bar {
   constructor(player) {
     const { figure, scene, total } = player, { labels, fps } = scene;
@@ -16,8 +18,7 @@ export class Bar {
     this.el.setAttribute("aria-label", labels.controls);
     this.play = button("play", () => player.toggle());
     this.clock = el("span", "time", this.el);
-    this.full = button("full", () => (document.fullscreenElement === figure ? document.exitFullscreen() : figure.requestFullscreen().catch(() => {})));
-    this.full.hidden = !document.fullscreenEnabled;
+    this.full = button("full", () => this.#full());
     this.seek = Object.assign(el("input", "seek", this.el), { type: "range", min: 0, max: total - 1, step: 1 });
     this.seek.setAttribute("aria-label", labels.seek);
     this.status = el("span", "status", this.el);
@@ -30,7 +31,8 @@ export class Bar {
       e.preventDefault();
       player.goto(player.untouched ? 0 : player.step + by);
     });
-    document.addEventListener("fullscreenchange", () => this.sync());
+    document.addEventListener("fullscreenchange", () => { if (document.fullscreenElement) this.#fill(false); this.sync(); });
+    document.addEventListener("keydown", (e) => { if (e.key === "Escape") this.#fill(false); });
     const frame = figure.querySelector(".jca-frame");
     frame.after(this.el);
     // A click on the picture plays and pauses. While the bar is away, a tap only brings it back.
@@ -40,6 +42,23 @@ export class Bar {
       this.wake();
       if (!away || e.pointerType === "mouse") player.toggle();
     });
+  }
+
+  #full() {
+    const { figure } = this;
+    if (document.fullscreenElement === figure) return document.exitFullscreen();
+    if (figure.popover) return this.#fill(false);
+    const fill = () => { clearTimeout(late); if (document.fullscreenElement !== figure) this.#fill(true); };
+    const late = setTimeout(fill, document.fullscreenEnabled ? ANSWER : 0);
+    if (document.fullscreenEnabled) figure.requestFullscreen().then(() => clearTimeout(late), fill);
+  }
+
+  // Fills the page where the browser gives no full screen. A popover lies above everything else on the page.
+  #fill(on) {
+    const { figure } = this;
+    if (on === !!figure.popover) return;
+    if (on) { figure.popover = "manual"; figure.showPopover(); } else figure.removeAttribute("popover");
+    this.sync();
   }
 
   #drag() {
@@ -75,7 +94,8 @@ export class Bar {
     const { player, labels, seek } = this, { playing } = player;
     const at = player.untouched ? 0 : player.frame, last = player.total - 1; // before the first play the still is a poster
     this.#icon(this.play, playing ? "pause" : "play", playing ? labels.pause : labels.play);
-    const full = document.fullscreenElement === this.figure;
+    const full = document.fullscreenElement === this.figure || !!this.figure.popover;
+    this.figure.toggleAttribute("data-jca-full", full);
     this.#icon(this.full, full ? "minimize" : "maximize", full ? labels.exit : labels.full);
     this.play.hidden = player.reduced.matches;
     this.clock.textContent = `${this.time(at)} / ${this.time(last)}`;

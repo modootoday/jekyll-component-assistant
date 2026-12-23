@@ -22,5 +22,15 @@ export async function playerBar(chrome, url) {
   const full = await page.evaluate(`(() => { const r = f.querySelector(".jca-frame").getBoundingClientRect(); return { on: document.fullscreenElement === f, fits: r.width <= innerWidth + 1 && r.height <= innerHeight + 1 && (r.width > innerWidth - 2 || r.height > innerHeight - 2), exit: f.querySelector(".jca-full").ariaLabel }; })()`);
   assert.deepEqual(full, { on: true, fits: true, exit: "Exit full screen" });
   await page.evaluate("document.exitFullscreen()");
+  for (let i = 0; i < 40 && (await page.evaluate("f.dataset.jcaFull !== undefined")); i++) await wait(100);
+  // Browsers that never answer, refuse, or have no full screen: the figure fills the page
+  for (const [how, set] of [["silent", "f.requestFullscreen = () => new Promise(() => {})"], ["refused", "f.requestFullscreen = () => Promise.reject(new TypeError())"], ["missing", `Object.defineProperty(document, "fullscreenEnabled", { value: false })`]]) {
+    await page.evaluate(`(() => { ${set}; f.querySelector(".jca-full").click(); })()`);
+    for (let i = 0; i < 40 && !(await page.evaluate("!!f.popover")); i++) await wait(50);
+    const filled = await page.evaluate(`(() => { const r = f.querySelector(".jca-frame").getBoundingClientRect(), g = f.getBoundingClientRect(), b = f.querySelector(".jca-full").getBoundingClientRect(); return { whole: g.x === 0 && g.y === 0 && g.width >= innerWidth - 1 && g.height === innerHeight, fits: r.width <= innerWidth + 1 && r.height <= innerHeight + 1 && (r.width > innerWidth - 2 || r.height > innerHeight - 2), top: f.contains(document.elementFromPoint(b.x + 5, b.y + 5)), exit: f.querySelector(".jca-full").ariaLabel }; })()`);
+    assert.deepEqual(filled, { whole: true, fits: true, top: true, exit: "Exit full screen" }, how);
+    await page.evaluate(how === "silent" ? `document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" }))` : `f.querySelector(".jca-full").click()`);
+    assert.deepEqual(await page.evaluate(`({ popover: f.popover, full: "jcaFull" in f.dataset, wide: f.offsetWidth < innerWidth })`), { popover: null, full: false, wide: true }, how);
+  }
   assert.deepEqual([page.blocked, page.errors], [[], []]); await page.close();
 }
