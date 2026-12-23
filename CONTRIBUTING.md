@@ -35,8 +35,7 @@ Each commit lands with its own message, so tidy the branch before it merges: fol
 | project rules | `npm run test:project` and the commit messages |
 | workflows and decisions | `actionlint`, `spec check` and the public-surface guard |
 | build and browser checks | `npm test` on the versions GitHub Pages runs, in four jobs at once: `pages`, `frames`, `stills`, `pixels`. `npm test -- stills` runs one of them |
-| showcase site | `npm run test:site`, then the theme's own checker from its release; every page as a picture is in the `site-pages` artifact |
-| film and image export | every scene and the showcase film at 1080p, wide and vertical; the files are in the `export-*` artifacts |
+| showcase site | every scene and the showcase film at 1080p, wide and vertical, in the `export-*` artifacts; then `npm run test:site` with them, and the theme's own checker from its release; every page as a picture is in the `site-pages` artifact |
 | required | all of the above; the only check the ruleset names |
 
 The rulesets are in `.github/rulesets/`. After changing one, the maintainer applies it:
@@ -101,7 +100,7 @@ Every change passes `npm run test:project`, `npm test` and `spec check`, with th
 | Canvas | `_data/jca/canvases.yml`, with its bands for the notice and the caption, export size and smallest text; the list in both READMEs |
 | Film | `_data/jca/films/`; look at `films.html` |
 | Page of the showcase site | `docs/`, in plain Markdown with no HTML; its place in `docs/_data/nav/`; `npm run test:site`; look at `dist/site/shots/` |
-| Theme release | `remote_theme` in `docs/_config.yml`, with `THEME` and its checksum in `ci.yml`; look at `dist/site/shots/` |
+| Theme release | `remote_theme` in `docs/_config.yml`, with `THEME` and its checksum in `site.yml`; look at `dist/site/shots/` |
 | Icon | `node script/icons.mjs <name>`; never edit `_data/jca/icons.yml` by hand |
 | Action | `stateAt` in `state.js` and the same fold in `_includes/jca/scene.html` or, for the cursor and the camera, `_includes/jca/css/data.css`; the action table in both READMEs; an ADR when it changes the format |
 | Include parameter | `_includes/jca/scene.html`; the parameter table in both READMEs |
@@ -119,9 +118,11 @@ A passing run shows that nothing is wrong, not that the picture is good. It writ
 
 `docs/` is a site of its own that installs the kit as any site does (adr:jca/20261223062019). `npm run site` copies the kit in, builds with the command GitHub Pages runs and serves the result on port 4000. It needs a network, because the theme is downloaded. Run it again after a change. The copies and the build stay in `dist/site/`.
 
-`npm run test:site` opens every page at 390 and 1280 pixels, light and dark. The home page holds at most four scenes and no scene that names a service, and its HTML has a gzip cap, `HOME_CAP` in `test/site.mjs`, set like the other caps. Nothing is published yet.
+`npm run test:site` opens every page at 390 and 1280 pixels, light and dark. The home page holds at most four scenes and no scene that names a service, and its HTML has a gzip cap, `HOME_CAP` in `test/site.mjs`, set like the other caps. `npm run test:site -- <address>` checks the public site against the last build.
 
-Films and images are never committed. The build takes what it finds in `dist/media` (`--out dist/media` on `render.mjs` and `film.mjs`, at `--size 1080`) and leaves out what is missing; CI renders them all in the `export` job and gives them to the `site` job. Write Liquid in a page's code as a reader copies it: the build escapes it. `docs/_scenes/` holds scenes only the site has. When one changes, measure it as a scene of the kit and move its geometry back.
+Films and images are never committed. The build takes what it finds in `dist/media` (`--out dist/media` on `render.mjs` and `film.mjs`, at `--size 1080`) and leaves out what is missing; `site.yml` renders them all and builds the site with them. Write Liquid in a page's code as a reader copies it: the build escapes it. `docs/_scenes/` holds scenes only the site has. When one changes, measure it as a scene of the kit and move its geometry back.
+
+`pages.yml` publishes [the site](https://modootoday.github.io/jekyll-component-assistant/) from the head of `main` after a merge, once a day and by hand, then checks the public address (adr:jca/20261223213125). `commit.txt` on the site names the commit that is public.
 
 ## Project layout
 

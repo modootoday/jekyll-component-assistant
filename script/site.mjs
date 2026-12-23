@@ -94,11 +94,15 @@ export function buildSite() {
   const r = spawnSync(`bundle exec github-pages build --source . --destination "../web${BASE.slice(0, -1)}"`, { cwd: source, env, shell: true, encoding: "utf8" });
   if (r.status !== 0) throw new Error(`The site build failed\n${r.stdout}${r.stderr}`);
   for (const [f, text] of plain) put(f, text);
+  // Which commit is public, for pages.yml
+  writeFileSync(join(web, BASE, "commit.txt"), `${spawnSync("git", ["rev-parse", "HEAD"], { cwd: root, encoding: "utf8" }).stdout.trim()}\n`);
   return `${r.stdout}${r.stderr}`;
 }
 
+export const built = join(web, BASE);
+
 /** Serves the built site without a policy header, as GitHub Pages does: the pages carry their own. */
-export const serveSite = async (port = 0) => { const s = await serve(web, { csp: null, port }); return { ...s, url: s.url + BASE, dir: join(web, BASE) }; };
+export const serveSite = async (port = 0) => { const s = await serve(web, { csp: null, port }); return { ...s, url: s.url + BASE, dir: built }; };
 
 /** The picture of each scene that a shared link shows: its still on the card canvas, 1200 × 630. */
 export async function shareImages() {

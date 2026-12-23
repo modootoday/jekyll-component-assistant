@@ -1,0 +1,112 @@
+name: Pages
+
+# Publishes the showcase site from the head of main (adr:jca/20261223213125). While Pages is off in the repository's settings, it does nothing.
+# A merge made with the workflow's token starts no workflow. So a run after CI, when a pull request may just have merged, starts another
+# one from the head of main, and one a day finds the rest. A run builds only its own commit: nothing can name another.
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+  schedule:
+    - cron: "23 5 * * *"
+  workflow_dispatch:
+    inputs:
+      again:
+        description: Publish even when this commit is public already
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+# One at a time. A waiting run gives way to a newer one, which builds a newer main. The runs after CI build nothing and wait for nobody.
+concurrency:
+  group: ${{ github.event_name == 'workflow_run' && github.run_id || 'pages' }}
+
+jobs:
+  start:
+    name: start from the head of main
+    if: github.event_name == 'workflow_run' && github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      actions: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - name: Give auto-merge time to finish
+        run: sleep 30
+      - run: gh workflow run pages.yml --ref main -f again=false
+
+  compare:
+    name: compare what is public with main
+    if: github.event_name != 'workflow_run' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      pages: read
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      AGAIN: ${{ inputs.again }}
+    outputs:
+      publish: ${{ steps.compare.outputs.publish }}
+    steps:
+      - name: Compare
+        id: compare
+        run: |
+          if ! url=$(gh api "repos/$GH_REPO/pages" --jq .html_url 2>error.txt); then
+            grep -q 'HTTP 404' error.txt || { cat error.txt; exit 1; }
+            echo "::notice::Pages is off in the repository's settings, so nothing is published"; exit 0
+          fi
+          public=$(curl -fsS --retry 3 "${url%/}/commit.txt?run=$GITHUB_RUN_ID" || true)
+          echo "this run is $GITHUB_SHA, public is ${public:-nothing}"
+          if [ "$GITHUB_SHA" != "$public" ] || [ "$AGAIN" = true ]; then echo publish=true >> "$GITHUB_OUTPUT"; fi
+
+  site:
+    name: showcase site
+    needs: compare
+    if: needs.compare.outputs.publish == 'true'
+    uses: ./.github/workflows/site.yml
+    with:
+      publish: true
+
+  # The only job that may write to Pages. It runs no code of this repository.
+  deploy:
+    name: deploy
+    needs: site
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    outputs:
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/deploy-pages@v5
+        id: deploy
+
+  public:
+    name: check the public address
+    needs: deploy
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - uses: actions/download-artifact@v8
+        with:
+          name: site-built
+          path: dist/site
+      - run: node test/site.mjs "$URL"
+        env:
+          URL: ${{ needs.deploy.outputs.url }}
+          MEDIA: required

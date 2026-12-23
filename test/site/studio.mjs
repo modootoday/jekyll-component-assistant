@@ -1,6 +1,6 @@
 // The choices on a scene page (adr:jca/20261223062019): every scene in every shape and frame, against what Liquid draws from the line it offers.
 import assert from "node:assert/strict";
-import { canvases, scenes } from "../script/canvases.mjs";
+import { canvases, scenes } from "../../script/canvases.mjs";
 
 const PIN = `const pin = new CSSStyleSheet(); pin.replaceSync(".jca.pin { position: absolute !important; inset: 0 auto auto 0; width: 480px !important; max-width: none !important; margin: 0 !important }"); document.adoptedStyleSheets.push(pin);
   const boxes = (f) => { f.classList.add("pin"); const o = f.querySelector(".jca-stage").getBoundingClientRect(), all = [...f.querySelectorAll(".jca-stage *")].map((e) => { const r = e.getBoundingClientRect(); return !e.getClientRects().length ? "not drawn" : [r.x - o.x, r.y - o.y, r.width, r.height].map((n) => Math.round(n * 10) / 10).join(" "); }); f.classList.remove("pin"); return all; };`;

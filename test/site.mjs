@@ -1,15 +1,16 @@
-// The browser checks of the showcase site (adr:jca/20261223062019). node test/site.mjs builds it first; it needs a network for the theme.
+// The browser checks of the showcase site (adr:jca/20261223062019). node test/site.mjs builds it first, with a network for the theme; node test/site.mjs <address> checks the site published from that build.
 import assert from "node:assert/strict";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { gzipSync } from "node:zlib";
 import { launch, root } from "../script/browser.mjs";
-import { films } from "./films.mjs";
-import { studio } from "./studio.mjs";
-import { BASE, buildSite, serveSite, shareImages } from "../script/site.mjs";
+import { films } from "./site/films.mjs";
+import { samePublic } from "./site/public.mjs";
+import { studio } from "./site/studio.mjs";
+import { BASE, buildSite, built, serveSite, shareImages } from "../script/site.mjs";
 
 const HOME_CAP = 11136; // gzip size of the home page's HTML: measured plus 10 %, rounded up to 128 bytes
-const SIZES = [390, 1280], SCHEMES = ["light", "dark"], SHOTS = join(root, "dist/site/shots");
+const SIZES = [390, 1280], SCHEMES = ["light", "dark"], SHOTS = join(root, "dist/site/shots"), PUBLIC = process.argv[2];
 let failed = 0;
 const check = async (name, run) => {
   const t = Date.now();
@@ -20,12 +21,11 @@ const check = async (name, run) => {
 const PLAYS = `!!document.querySelector('script[src*="/assets/site/site.js"]')`;
 const settle = (page) => page.evaluate(`(async () => { for (let i = 0; i < 100 && ${PLAYS} && [...document.querySelectorAll("figure.jca")].some((f) => !f.querySelector("button")); i++) await new Promise((ok) => setTimeout(ok, 50)); await document.fonts.ready; })()`);
 
-await check("builds with the command GitHub Pages runs", () => { const log = buildSite(); assert.doesNotMatch(log, /does not exist|Liquid Warning|Liquid Exception/); });
+if (PUBLIC) await check("the public address serves the files that were built", () => samePublic(PUBLIC));
+else await check("builds with the command GitHub Pages runs", () => { const log = buildSite(); assert.doesNotMatch(log, /does not exist|Liquid Warning|Liquid Exception/); });
 if (failed) process.exit(1);
-await check("draws a share image of every scene", async () => {
-  await shareImages();
-});
-const site = await serveSite(), read = (path) => readFileSync(join(site.dir, path), "utf8"), html = (path) => read(path.endsWith("html") ? path : `${path}index.html`);
+if (!PUBLIC) await check("draws a share image of every scene", () => shareImages());
+const site = PUBLIC ? { url: PUBLIC, dir: built, close() {} } : await serveSite(), read = (path) => readFileSync(join(site.dir, path), "utf8"), html = (path) => read(path.endsWith("html") ? path : `${path}index.html`);
 const pages = [...read("sitemap.xml").matchAll(/<loc>[^<]*?\/jekyll-component-assistant\/([^<]*)/g)].map((m) => m[1]).concat("404.html");
 const chrome = await launch();
 mkdirSync(SHOTS, { recursive: true });
