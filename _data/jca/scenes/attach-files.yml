@@ -15,7 +15,7 @@ main:
     kind: files
     state: hidden
     items: [{label: spring-notes.pdf}, {icon: image, label: garden.jpg}]
-  - {id: question, kind: message, state: hidden, text: "@Gardener what goes in first?"}
+  - {id: question, kind: message, state: hidden, text: "@Gardener what's first?"}
   - id: answer
     kind: answer
     state: hidden
@@ -59,7 +59,7 @@ sequences:
       - {action: set, target: add, state: closed, fromFrame: 0, durationInFrames: 6}
       - {action: set, target: attached, state: shown, fromFrame: 4, durationInFrames: 10}
       - {action: set, target: composer, state: ready, fromFrame: 14, durationInFrames: 2}
-      - {action: type, target: composer, text: "@Gardener what goes in first?", fromFrame: 20, durationInFrames: 66}
+      - {action: type, target: composer, text: "@Gardener what's first?", fromFrame: 20, durationInFrames: 66}
       - {action: move, target: composer-send, at: [0.7, 0.75], fromFrame: 84, durationInFrames: 20}
       - {action: press, target: composer-send, fromFrame: 108, durationInFrames: 14}
   - name: answer

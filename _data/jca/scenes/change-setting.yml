@@ -19,8 +19,8 @@ right:
       fields:
         - {id: keep, label: Delete old chats after, lines: 2, value: 30 days}
       settings: [memory, training]       # the parts below, drawn inside the page
-    - {id: memory, kind: setting, state: active, label: Remember past chats, note: Uses them in new answers}
-    - {id: training, kind: setting, state: active, label: Train with my chats, note: Helps improve the model}
+    - {id: memory, kind: setting, state: active, label: Remember past chats, note: Used in new answers}
+    - {id: training, kind: setting, state: active, label: Train with my chats, note: Improves the model}
 main:
   - {kind: greeting, text: How can I help?}
   - id: more
