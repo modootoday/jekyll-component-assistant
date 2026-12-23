@@ -19,13 +19,19 @@ rel:
 **Staging**
 
 - Staging layers are drawn in canvas units, outside the camera, so they keep their size while the interface zooms: `ground` (background and window shadow), `caption` (the step's label in a reserved band), `spotlight`, `pointer`, `keys`, `callout`, `title`. They are built in that order.
+- The ground is a soft gradient. The screen has a shadow, and round corners only while the ground shows around it.
+- Captions are off by default, because a page lists the steps next to the picture. `captions=true` or `--captions` turns them on. The band's height is canvas data; the camera treats it as unsafe, so a caption never covers the screen's focus. It lies above the canvas's lower safe inset and holds at most two lines.
+- A spotlight is `mark` with `spot: true`. It dims the screen around one part and is drawn inside the camera, at a box that `measure.mjs` writes, so that it stays on the part. While it shines, the step's text is what it lights.
+- A key is `press` with `key: Enter` or `key: [Ctrl, K]`. The key caps show at the top of the safe area while the press lasts, and not in a phone, which has no keys.
+- A title is a card of its own, `_includes/jca/title.html`, not a layer over a scene: it opens a film and each of its scenes, and can stand on a slide.
 - The pointer is an arrow in desktop shells and a dot in `phone`. The person's and the agent's pointers differ in shape, not only in colour.
 - Steps change by a camera move or a cut. No spins, wipes or tilted text.
 - Reduced motion shows the steps as stills. Playback never starts by itself.
 
 **Export**
 
-- `script/render.mjs` takes `--canvas` and `--size` (`1080`, `4k`, `8k`) and renders the same layout at a higher device scale. 4K is the default for `wide`. It writes the H.264 4:2:0 file, one PNG per step, and a WebVTT file made from the step labels. `--master` adds a 4:4:4 file for editors.
+- `script/render.mjs` takes `--canvas` and `--size` (`1080`, `4k`, `8k`) and renders the same layout at a higher device scale. 4K is the default for `wide`. It writes the H.264 4:2:0 file, one PNG per step, and a WebVTT file made from the step labels. `--master` adds a ProRes 4444 file, because many editors do not open H.264 4:4:4.
+- A **film** is data, `_data/jca/films/<name>.yml`: a title and a list of scenes. `script/film.mjs` renders the title cards and the scenes side by side, joins them by cuts, always with captions, and writes one WebVTT file for the whole. A film refers to scenes and changes nothing in them.
 - Coloured text is never the only signal: diffs carry signs, states carry words or marks.
 
 **Quality is a test**
@@ -42,7 +48,7 @@ For every scene, canvas and scheme, on every step's last frame:
 8. the camera moves for at most 40 % of a step, and each move lasts at least half a second;
 9. nothing is blocked by the CSP, and the gzip caps hold.
 
-*The step's text* is the text in the parts named by `focus` and by `move`, `press`, `mark` and `type`. The rest of the screen is context: the camera may cut it, and it may be small. The target of `set` or `progress` does not count: the first is often a whole dialog, the second may run on behind another region. What is hidden or folded away is not measured. Captions and callouts join 3 to 6 when they are built.
+*The step's text* is the text in the parts named by `focus` and by `move`, `press`, `mark` and `type`. The rest of the screen is context: the camera may cut it, and it may be small. The target of `set` or `progress` does not count: the first is often a whole dialog, the second may run on behind another region. What is hidden or folded away is not measured. Captions belong to it when they are shown; callouts join when they are built. Because captions make the free area smaller, 2, 3 and 5 are checked on every still a second time with captions on.
 
 The floors, in canvas units (a third of an export pixel), come from research:jca/20261222235749: 12 for `wide` and `classic`, which is 18 pt on a slide; 11.1 for the 360-unit canvases, which is 12 CSS px on a phone 390 wide; 9.6 for `card`, which is 12 CSS px in a link preview 500 wide. The phone and preview widths are assumptions. `wide` seen in an upright phone feed is below the floor, so `vertical` or `square` is the shape for that.
 
@@ -53,5 +59,5 @@ Alternatives: 1080p by default (faster, but coloured code suffers); HDR and 60 f
 ## Consequences
 
 - The checks grow with scenes × canvases. They run side by side in one job while the whole run stays short, and are split into jobs when it does not: page behaviour, frame order, and stills. Every pull request checks every scene.
-- An 8K minute takes about 12 minutes to capture, so CI exports 1080p only.
+- An 8K minute takes about 12 minutes to capture, so CI exports single scenes at 720p and the film at 1080p.
 - The computer's fonts still decide the letter shapes. Pinning an open font for export is left to a later decision with its own licence check.
