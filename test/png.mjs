@@ -1,10 +1,10 @@
-// Chrome이 찍은 PNG(8비트 RGB, RGBA)를 의존성 없이 읽는다.
+// Reads the PNG files Chrome captures (8-bit RGB or RGBA) without dependencies.
 import { inflateSync } from "node:zlib";
 
-/** 크기와 픽셀. at(x, y)는 [r, g, b]다. */
+/** Size and pixels. at(x, y) is [r, g, b]. */
 export function readPng(file) {
   const width = file.readUInt32BE(16), height = file.readUInt32BE(20), n = { 2: 3, 6: 4 }[file[25]];
-  if (file[24] !== 8 || !n || file[28]) throw new Error("읽을 수 없는 PNG 형식");
+  if (file[24] !== 8 || !n || file[28]) throw new Error("a PNG format this cannot read");
   const parts = [];
   for (let at = 8; at < file.length; ) {
     const size = file.readUInt32BE(at);
@@ -27,7 +27,7 @@ export function readPng(file) {
 const light = ([r, g, b]) => { const [x, y, z] = [r, g, b].map((v) => (v /= 255) <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4); return 0.2126 * x + 0.7152 * y + 0.0722 * z; };
 export const contrast = (p, q) => { const [a, b] = [light(p), light(q)].sort((m, n) => n - m); return (a + 0.05) / (b + 0.05); };
 
-/** 상자 안에서 가장 흔한 색(바탕)과, 바탕에서 가장 먼 색(글자)의 대비. */
+/** The contrast between the most common colour in a box (its background) and the colour farthest from it (its text). */
 export function contrastIn(png, [left, top, right, bottom], scale) {
   const count = new Map();
   const [x0, y0, x1, y1] = [Math.max(0, Math.ceil(left * scale)), Math.max(0, Math.ceil(top * scale)), Math.min(png.width, Math.floor(right * scale)), Math.min(png.height, Math.floor(bottom * scale))];

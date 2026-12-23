@@ -1,4 +1,4 @@
-{%- comment -%}카드와 코드의 단추(id-단추의 id). 결과(yes, no)는 단추 자리에 보인다.{%- endcomment -%}
+{%- comment -%}Buttons of a card or code (id-<button id>). The result (yes, no) shows in their place.{%- endcomment -%}
 <div class="jca-card-foot">
 {%- for _it in _p.buttons %}{% capture _t %}|{{ _p.id }}-{{ _it.id }}|{% endcapture %}<span class="jca-button{% if _it.main %} jca-main-button{% endif %}" data-jca-id="{{ _p.id }}-{{ _it.id }}"{% if _mk contains _t %} data-jca-mark{% endif %}>{{ _it.label | escape }}</span>{% endfor -%}
 <span class="jca-verdict jca-yes">{% include jca/icon.html name="check" %}{{ include.yes | escape }}</span><span class="jca-verdict jca-no">{% include jca/icon.html name="x" %}{{ include.no | escape }}</span></div>

@@ -5,9 +5,9 @@ import { canvases } from "../../script/canvases.mjs";
 import { SIZES, cuesOf, vtt } from "../../script/encode.mjs";
 
 test("captions follow the frames of the steps, without gaps", () => {
-  const ranges = [{ first: 0, last: 29, label: "하나" }, { first: 30, last: 74, label: "a < b & c" }];
-  assert.deepEqual(cuesOf(ranges, 30, 60), [[60, 61, "하나"], [61, 62.5, "a < b & c"]]);
-  assert.equal(vtt(cuesOf(ranges, 30, 3599)), "WEBVTT\n\n00:59:59.000 --> 01:00:00.000\n하나\n\n01:00:00.000 --> 01:00:01.500\na &lt; b &amp; c\n");
+  const ranges = [{ first: 0, last: 29, label: "one" }, { first: 30, last: 74, label: "a < b & c" }];
+  assert.deepEqual(cuesOf(ranges, 30, 60), [[60, 61, "one"], [61, 62.5, "a < b & c"]]);
+  assert.equal(vtt(cuesOf(ranges, 30, 3599)), "WEBVTT\n\n00:59:59.000 --> 01:00:00.000\none\n\n01:00:00.000 --> 01:00:01.500\na &lt; b &amp; c\n");
 });
 
 test("every export size is even on every canvas, and 1080 is the size in the data", () => {

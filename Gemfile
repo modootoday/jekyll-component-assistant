@@ -1,4 +1,4 @@
 source "https://rubygems.org"
-# GitHub Pages 기본 빌드와 같은 조합. 다른 플러그인은 넣지 않는다.
+# The same versions as the GitHub Pages build. Do not add other plugins.
 gem "github-pages", "232"
 gem "webrick"

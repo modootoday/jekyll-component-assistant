@@ -1,7 +1,7 @@
-# 장면을 이어 한 편으로 만든다: node script/film.mjs showcase --canvas vertical
-title: 어시스턴트와 일하는 여섯 장면
-text: 묻고, 맡기고, 확인하기
-purpose: promote   # 홍보하는 영상에는 서비스를 설명하는 장면(explains)을 넣을 수 없다
+# Joins scenes into one film: node script/film.mjs showcase --canvas vertical
+title: Working with an assistant in six scenes
+text: Ask, hand over, check
+purpose: promote   # a film that promotes may not hold a scene that explains a service
 scenes:
   - {scene: ask-sources}
   - {scene: new-project}

@@ -1,49 +1,49 @@
-title: 새 프로젝트를 만들고 이름을 붙입니다
-description: 왼쪽 메뉴의 프로젝트 옆 더하기 버튼을 누르면 프로젝트 만들기 창이 열리고, 이름 칸에 블로그 도우미를 입력하는 화면
+title: Create a project
+description: The plus button beside Projects opens a dialog, and the person types Blog helper as the name
 shell: window
 width: 480
 height: 360
 fps: 30
-still: type-name       # 자바스크립트가 없거나 인쇄할 때 보일 단계
-canvas: portrait       # 따로 고르지 않을 때의 화면 모양(_data/jca/canvases.yml). 휴대폰에서도 읽기 쉬운 좁은 배치
-cursor: [0.8, 0.65]    # 커서의 첫 위치. 화면 너비와 높이에 대한 비율
+still: type-name       # the step shown in print and without JavaScript
+canvas: portrait       # the default shape (_data/jca/canvases.yml), narrow enough to read on a phone
+cursor: [0.8, 0.65]    # where the pointer starts, as a share of width and height
 
-name: 어시스턴트
+name: Assistant
 side:
-  state: open          # 좁은 배치에서 메뉴가 열린 채로 시작한다
+  state: open          # in the narrow layout the menu starts open
   parts:
     - kind: nav
       items:
-        - {icon: square-pen, label: 새 채팅}
-        - {icon: layers, label: 스페이스, add: true}
-        - {icon: plug, label: 플러그인}
-        - {icon: layout-grid, label: 더 보기}
+        - {icon: square-pen, label: New chat}
+        - {icon: layers, label: Spaces, add: true}
+        - {icon: plug, label: Plugins}
+        - {icon: layout-grid, label: More}
     - id: section
       kind: nav
-      label: 프로젝트
+      label: Projects
       add: true
       items:
-        - {icon: folder, label: 독서 기록}
-        - {icon: folder, label: 여행 준비}
+        - {icon: folder, label: Reading log}
+        - {icon: folder, label: Trip plans}
 main:
-  - {kind: greeting, text: 무엇을 도와드릴까요?}
-  - {id: composer, kind: composer, placeholder: 무엇이든 물어보세요}
+  - {kind: greeting, text: How can I help?}
+  - {id: composer, kind: composer, placeholder: Ask anything}
 over:
   - id: dialog
     kind: dialog
-    title: 프로젝트 만들기
-    label: 프로젝트 이름
-    placeholder: "예: 독서 모임"
-    hint: 대화와 파일, 지침을 한곳에 모아 둡니다. 이어서 할 일을 정리할 때 쓰기 좋습니다.
-    lines: [2, 3]      # hint의 줄 수. 넓은 배치, 좁은 배치
-    option: 기본 메모리
-    submit: 프로젝트 만들기
+    title: Create project
+    label: Project name
+    placeholder: "Example: Book club"
+    hint: Keeps chats, files and instructions in one place. Good for work you return to.
+    lines: [2, 3]      # lines of the hint in the wide and the narrow layout
+    option: Default memory
+    submit: Create project
 
-# 단계마다 fromFrame은 그 단계의 첫 프레임을 0으로 센다.
-# focus는 카메라가 비출 부품이다. 좌표는 script/measure.mjs가 재서 _data/jca/geometry에 쓴다.
+# In each step, fromFrame counts from that step's first frame.
+# focus names the parts the camera frames. script/measure.mjs measures them into _data/jca/geometry.
 sequences:
   - name: press-add
-    label: 왼쪽 메뉴에서 프로젝트 옆 +를 누릅니다.
+    label: In the menu, press + beside Projects.
     durationInFrames: 66
     focus: [section-head]
     actions:
@@ -51,15 +51,15 @@ sequences:
       - {action: mark, target: section-add, fromFrame: 30, durationInFrames: 8}
       - {action: press, target: section-add, fromFrame: 42, durationInFrames: 14}
   - name: open-dialog
-    label: 프로젝트 만들기 창이 열립니다.
+    label: The dialog opens.
     durationInFrames: 42
     focus: [dialog-title, dialog-field]
     actions:
       - {action: set, target: dialog, state: open, fromFrame: 0, durationInFrames: 9}
       - {action: move, target: dialog-field, at: [0.88, 0.62], fromFrame: 14, durationInFrames: 20}
   - name: type-name
-    label: 이름 칸에 “블로그 도우미”를 입력합니다.
+    label: Type “Blog helper” as the name.
     durationInFrames: 84
     focus: [dialog-title, dialog-field]
     actions:
-      - {action: type, target: dialog-field, text: 블로그 도우미, fromFrame: 6, durationInFrames: 54}
+      - {action: type, target: dialog-field, text: Blog helper, fromFrame: 6, durationInFrames: 54}

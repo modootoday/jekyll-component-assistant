@@ -1,4 +1,4 @@
-/* 메뉴 묶음 */
+/* Groups of menu items */
 .jca-row, .jca-section { display: flex; align-items: center; }
 .jca-row { gap: calc(9 * var(--u)); height: calc(38 * var(--u)); padding: 0 calc(16 * var(--u)); white-space: nowrap; }
 .jca-here { background: var(--jca-soft); font-weight: 600; }

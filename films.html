@@ -1,9 +1,9 @@
 ---
 layout: jca-demo
-title: 영상의 제목 카드
+title: Title cards for films
 ---
-<h1>영상의 제목 카드</h1>
-<p>장면을 이은 영상에서 처음과 장면 사이에 들어갑니다. <code>node script/film.mjs showcase</code>로 만듭니다.</p>
+<h1>Title cards for films</h1>
+<p>They open a film made of scenes and stand between the scenes. <code>node script/film.mjs showcase</code> makes one.</p>
 {% for f in site.data.jca.films %}{% for c in site.data.jca.canvases %}<section data-film="{{ f[0] }}" data-canvas="{{ c[0] }}" data-purpose="{{ f[1].purpose | default: "explain" }}"><h2>{{ f[0] }}, {{ c[0] }}</h2><div class="demo-pair">
 {% assign title = f[1].title %}{% assign text = f[1].text %}{% assign name = c[0] %}{% include jca/title.html title=title text=text canvas=name %}
 {% for s in f[1].scenes %}{% assign t = site.data.jca.scenes[s.scene].title %}{% include jca/title.html title=t canvas=name %}<span data-scene="{{ s.scene }}" data-shell="{{ s.shell }}" data-explains="{{ site.data.jca.scenes[s.scene].explains }}"></span>{% endfor %}

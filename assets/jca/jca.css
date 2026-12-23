@@ -2,7 +2,7 @@
 layout: null
 ---
 /*! jekyll-component-assistant 0.1.0 | MIT | https://github.com/modootoday/jekyll-component-assistant */
-/* Jekyll이 _includes/jca/css의 파일을 하나로 묶는다. 사이트는 이 파일만 연결한다. */
+/* Jekyll joins the files in _includes/jca/css into this one, the only file a site links. */
 {% include jca/css/base.css %}
 {% include jca/css/shell.css %}
 {% include jca/css/nav.css %}

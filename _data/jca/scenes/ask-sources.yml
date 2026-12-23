@@ -1,5 +1,5 @@
-title: 묻고, 찾아보고, 출처와 함께 답합니다
-description: 화분 흙이 잘 마르지 않는 이유를 묻자 어시스턴트가 자료를 찾아보고, 번호가 달린 답과 출처 세 개를 보여 주는 화면
+title: Answer with sources
+description: Asked why potting soil stays wet, the assistant searches, then answers with numbered citations and three sources
 shell: window
 width: 480
 height: 360
@@ -8,51 +8,51 @@ still: answer
 canvas: portrait
 cursor: [0.7, 0.55]
 
-name: 어시스턴트
+name: Assistant
 main:
-  - {id: greeting, kind: greeting, text: 무엇을 도와드릴까요?}
-  - {id: question, kind: message, state: hidden, text: 화분 흙이 잘 안 마르는 이유는?}
+  - {id: greeting, kind: greeting, text: How can I help?}
+  - {id: question, kind: message, state: hidden, text: Why does my soil stay wet?}
   - id: thinking
     kind: activity
     state: hidden
-    live: "생각하는 중 {n}초"
-    done: "{n}초 동안 생각함"
+    live: "Thinking for {n}s"
+    done: "Thought for {n}s"
     items:
-      - {icon: search, label: 화분 과습 원인 검색}
-      - {icon: globe, label: 자료 3개 읽는 중}
-      - {icon: file-text, label: 공통된 원인 정리}
+      - {icon: search, label: Search for causes of wet soil}
+      - {icon: globe, label: Read 3 pages}
+      - {icon: file-text, label: Compare the causes}
   - id: answer
     kind: answer
     state: hidden
     blocks:
-      - {text: 물길이 막혔거나 흙이 물을 오래 머금어서입니다., cite: [1], lines: [1, 2]}
-      - {item: true, text: 바닥 구멍이 막혔는지 봅니다., cite: [2]}
-      - {item: true, text: 흙에 굵은 알갱이를 섞습니다., cite: [3]}
-      - {item: true, text: 겉흙이 마른 뒤에 물을 줍니다., cite: [1]}
+      - {text: The drain is blocked or the soil holds water., cite: [1], lines: [1, 2]}
+      - {item: true, text: Check the drain hole., cite: [2]}
+      - {item: true, text: Mix in coarse grit., cite: [3]}
+      - {item: true, text: Water when the top is dry., cite: [1]}
   - id: sources
     kind: sources
     state: hidden
-    label: 출처 3개
-    items:                 # 설명용으로 지은 자료다. 주소는 예시용 도메인을 쓴다
-      - {label: 실내 식물 물주기 안내, site: plants.example}
-      - {label: 화분 배수 점검표, site: garden.example}
-      - {label: 흙 섞는 방법, site: soil.example}
-  - {id: composer, kind: composer, placeholder: 무엇이든 물어보세요}
+    label: 3 sources
+    items:                 # made up for the example, on example domains
+      - {label: Watering indoor plants, site: plants.example}
+      - {label: Pot drainage checklist, site: garden.example}
+      - {label: How to mix soil, site: soil.example}
+  - {id: composer, kind: composer, placeholder: Ask anything}
 
 sequences:
   - name: ask
-    label: 궁금한 것을 입력하고 보냅니다.
+    label: Type a question and send it.
     durationInFrames: 120
     focus: [composer]
     actions:
       - {action: move, target: composer, at: [0.6, 0.6], fromFrame: 4, durationInFrames: 18}
       - {action: press, target: composer, fromFrame: 22, durationInFrames: 10}
       - {action: set, target: composer, state: ready, fromFrame: 26, durationInFrames: 2}
-      - {action: type, target: composer, text: 화분 흙이 잘 안 마르는 이유는?, fromFrame: 32, durationInFrames: 50}
+      - {action: type, target: composer, text: Why does my soil stay wet?, fromFrame: 32, durationInFrames: 50}
       - {action: move, target: composer-send, at: [0.6, 0.65], fromFrame: 82, durationInFrames: 16}
       - {action: press, target: composer-send, fromFrame: 100, durationInFrames: 14}
   - name: think
-    label: 어시스턴트가 자료를 찾아보며 생각합니다.
+    label: The assistant searches and thinks.
     durationInFrames: 108
     focus: [question, thinking]
     actions:
@@ -64,7 +64,7 @@ sequences:
       - {action: progress, target: thinking, to: 8, fromFrame: 12, durationInFrames: 90}
       - {action: stream, target: thinking, fromFrame: 16, durationInFrames: 70}
   - name: answer
-    label: 근거 번호를 달아 답합니다.
+    label: It answers with numbered citations.
     durationInFrames: 126
     focus: [thinking, answer]
     actions:
@@ -74,7 +74,7 @@ sequences:
       - {action: set, target: sources, state: folded, fromFrame: 102, durationInFrames: 10}
       - {action: set, target: composer, state: idle, fromFrame: 102, durationInFrames: 2}
   - name: sources
-    label: 출처를 열어 어디에서 온 내용인지 확인합니다.
+    label: Open the sources to see where it came from.
     durationInFrames: 96
     focus: [sources]
     actions:

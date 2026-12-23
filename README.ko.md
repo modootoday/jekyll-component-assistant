@@ -25,6 +25,7 @@ ChatGPT, Codex, Gemini, Antigravity, Grok 같은 서비스의 생김새를 베�
 | `scheme` | `light`나 `dark`로 고정. 없으면 페이지를 따릅니다 |
 | `steps` | `false`면 아래의 단계 글을 숨깁니다 |
 | `captions` | `true`면 단계 글을 화면 안에 자막으로도 보입니다. `card`에는 쓸 수 없습니다 |
+| `lang` | 단추와 안내 띠의 언어. `en`이나 `ko`. 기본값은 페이지나 사이트의 `lang` |
 
 `wide`, `classic`, `card`는 부품을 넓게 놓고, 나머지 캔버스는 좁은 배치를 씁니다. 휴대폰으로 읽는 페이지에는 `portrait`나 `square`를 쓰세요. 넓은 화면은 휴대폰에서 글자가 너무 작아집니다.
 

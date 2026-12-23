@@ -1,6 +1,6 @@
 {%- comment -%}
-사람에게 묻는 카드. 계획 승인, 권한 요청. 단추가 없으면 한도나 오류를 알리기만 한다. waiting은 단추(id-단추의 id), allowed와 denied는 그 자리에 결과를 보인다.
-items는 계획의 순서이고 stream으로 한 줄씩 나온다.
+A card that asks the person: approve a plan, give a permission. Without buttons it only reports a limit or an error. waiting shows the buttons (id-<button id>); allowed and denied show the result in their place.
+items are the steps of a plan, streamed row by row.
 {%- endcomment -%}
 <div class="jca-part jca-card"{{ _at }}>
 <div class="jca-card-title" data-jca-id="{{ _p.id }}-title">{% include jca/icon.html name=_p.icon %}<b>{{ _p.title | escape }}</b></div>

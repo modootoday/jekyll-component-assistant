@@ -11,14 +11,14 @@ wide:
     points: {}
   fix:
     focus: [482, 85, 278, 187]
-    points: {finding-fix: [704, 225]}
+    points: {finding-fix: [707, 225]}
   repair:
     focus: [141, 35, 358, 260]
     spot: [164, 123, 311, 27]
     points: {}
   accept:
     focus: [141, 35, 358, 260]
-    points: {repair-keep: [435, 249]}
+    points: {repair-keep: [441, 249]}
 compact:
   change:
     focus: [0, 35, 320, 237]
@@ -31,14 +31,14 @@ compact:
     points: {}
   fix:
     focus: [0, 85, 320, 187]
-    points: {finding-fix: [264, 225]}
+    points: {finding-fix: [267, 225]}
   repair:
     focus: [0, 35, 320, 260]
     spot: [14, 123, 291, 27]
     points: {}
   accept:
     focus: [0, 35, 320, 260]
-    points: {repair-keep: [265, 249]}
+    points: {repair-keep: [271, 249]}
 phone:
   change:
     focus: [0, 65, 320, 237]
@@ -51,11 +51,11 @@ phone:
     points: {}
   fix:
     focus: [0, 115, 320, 187]
-    points: {finding-fix: [264, 255]}
+    points: {finding-fix: [267, 255]}
   repair:
     focus: [0, 65, 320, 260]
     spot: [14, 153, 291, 27]
     points: {}
   accept:
     focus: [0, 65, 320, 260]
-    points: {repair-keep: [265, 279]}
+    points: {repair-keep: [271, 279]}

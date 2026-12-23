@@ -1,6 +1,6 @@
-title: 말로 묻고, 말과 글로 답을 받습니다
-description: 마이크를 눌러 내일 우산이 필요한지 말로 묻자, 어시스턴트가 말로 답하면서 같은 내용을 대화에 글로 남기는 화면
-explains: chatgpt      # 음성은 대화 안에서 이루어지고 답이 글로도 보인다
+title: Ask by voice
+description: Asked aloud whether tomorrow needs an umbrella, the assistant speaks the answer and leaves the same words in the chat
+explains: chatgpt      # voice runs inside the chat and the answer also appears as text
 as_of: 2026-12-23
 shell: window
 width: 480
@@ -10,21 +10,21 @@ still: answer
 canvas: portrait
 cursor: [0.6, 0.55]
 
-name: 어시스턴트
+name: Assistant
 main:
-  - {id: greeting, kind: greeting, text: 무엇을 도와드릴까요?}
-  - {id: question, kind: message, state: hidden, text: 내일 우산 챙겨야 할까?}
+  - {id: greeting, kind: greeting, text: How can I help?}
+  - {id: question, kind: message, state: hidden, text: Umbrella tomorrow?}
   - id: answer
     kind: answer
     state: hidden
     blocks:
-      - {text: 오후 세 시쯤 비가 올 것 같습니다., lines: [1, 1]}
-      - {text: 작은 우산 하나면 충분합니다., lines: [1, 1]}
-  - {id: composer, kind: composer, voice: true, placeholder: 무엇이든 물어보세요, listening: 듣는 중, speaking: 말하는 중}
+      - {text: Rain is likely around 3 PM., lines: [1, 1]}
+      - {text: A small umbrella will do., lines: [1, 1]}
+  - {id: composer, kind: composer, voice: true, placeholder: Ask anything, listening: Listening, speaking: Speaking}
 
 sequences:
   - name: listen
-    label: 마이크를 누르고 말로 묻습니다.
+    label: Press the microphone and ask aloud.
     durationInFrames: 96
     focus: [composer]
     actions:
@@ -33,7 +33,7 @@ sequences:
       - {action: set, target: composer, state: listening, fromFrame: 38, durationInFrames: 2}
       - {action: set, target: pointer, state: hidden, fromFrame: 44, durationInFrames: 8}
   - name: answer
-    label: 말로 답하면서 같은 내용을 글로도 보여 줍니다.
+    label: It speaks the answer and shows it as text.
     durationInFrames: 126
     focus: [question, answer]
     actions:
@@ -43,7 +43,7 @@ sequences:
       - {action: set, target: answer, state: shown, fromFrame: 16, durationInFrames: 2}
       - {action: stream, target: answer, fromFrame: 18, durationInFrames: 80}
   - name: end
-    label: 멈춤을 눌러 끝냅니다. 대화는 글로 남습니다.
+    label: Press stop to end. The chat keeps the text.
     durationInFrames: 78
     focus: [composer]
     actions:

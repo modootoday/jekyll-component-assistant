@@ -23,6 +23,7 @@ It has eleven scenes, one or more for each thing in the [coverage table](.spec/p
 | `scheme` | `light` or `dark` to fix the colour scheme; follows the page when left out |
 | `steps` | `false` hides the step list below the screen |
 | `captions` | `true` also shows the step as a caption inside the picture; not for `card` |
+| `lang` | `en` or `ko` for the buttons and the notice; the page's or the site's `lang` when left out |
 
 `wide`, `classic` and `card` lay the parts out wide; the other canvases use a narrow layout. On pages read on phones, use `portrait` or `square`: wide screens get too small there.
 
@@ -56,7 +57,7 @@ The kit runs under a strict Content Security Policy (`script-src 'self'; style-s
 ## Scene data
 
 ```yaml
-name: 어시스턴트
+name: Assistant
 width: 480                  # the wide screen; the narrow ones are in layouts.yml
 height: 360
 fps: 30
@@ -64,11 +65,11 @@ still: answer               # the step shown without JavaScript and in print
 canvas: portrait            # the shape when the page does not name one
 cursor: [0.7, 0.55]         # where the cursor starts, as a share of the screen
 main:                       # parts; `side` holds the menu, `right` what is made, `over` the dialogs
-  - {id: question, kind: message, state: hidden, text: 화분 흙이 잘 안 마르는 이유는?}
-  - {id: composer, kind: composer, placeholder: 무엇이든 물어보세요}
+  - {id: question, kind: message, state: hidden, text: Why does my soil stay wet?}
+  - {id: composer, kind: composer, placeholder: Ask anything}
 sequences:                  # steps; each starts when the one before ends
   - name: ask
-    label: 궁금한 것을 입력하고 보냅니다.
+    label: Type a question and send it.
     durationInFrames: 120
     focus: [composer]       # the parts the camera shows; the whole screen when left out
     actions:

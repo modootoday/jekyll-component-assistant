@@ -1,4 +1,4 @@
-{%- comment -%}생각, 검색, 도구 사용. live는 하는 중, folded는 끝나고 접힘, open은 끝나고 펼침. 글의 {n}은 progress가 바꾸는 숫자다.{%- endcomment -%}
+{%- comment -%}Thinking, searching, using a tool. live is under way, folded is finished and folded, open is finished and unfolded. {n} in a text is the number progress changes.{%- endcomment -%}
 {%- assign _l = _p.live | escape | split: "{n}" -%}{%- assign _d = _p.done | escape | split: "{n}" -%}{%- capture _num %}<span data-jca-number>{{ _num }}</span>{% endcapture -%}
 <div class="jca-part jca-activity"{{ _at }}>
 <div class="jca-head" data-jca-id="{{ _p.id }}-head">{% include jca/icon.html name="loader-circle" %}{% include jca/icon.html name="lightbulb" %}<span class="jca-live">{{ _l[0] }}{% if _p.live contains "{n}" %}{{ _num }}{% endif %}{{ _l[1] }}</span><span class="jca-done">{{ _d[0] }}{% if _p.done contains "{n}" %}{{ _num }}{% endif %}{{ _d[1] }}</span>{% include jca/icon.html name="chevron-down" %}</div>

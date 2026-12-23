@@ -1,7 +1,7 @@
 /*! jekyll-component-assistant 0.1.0 | MIT | https://github.com/modootoday/jekyll-component-assistant */
-// 계산한 상태를 Jekyll이 그린 화면에 옮긴다. 값은 모두 state.js에서 오고, 여기서는 아무것도 계산하지 않는다.
+// Puts a computed state on the screen Jekyll drew. Every value comes from state.js; nothing is computed here.
 
-/** 흘러나올 단위. 줄 묶음은 줄마다, 글은 낱말마다다. */
+/** The units that stream: rows in a group of rows, words in a text. */
 function units(box) {
   box.classList.remove("jca-empty");
   return box.classList.contains("jca-rows") ? [...box.children] : [...box.children].flatMap((p) => [...p.children]);

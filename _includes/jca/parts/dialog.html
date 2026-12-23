@@ -1,4 +1,4 @@
-{%- comment -%}이름을 묻는 창. 안의 자리: id-title, id-label, id-field, id-submit{%- endcomment -%}
+{%- comment -%}A dialog that asks for a name. Places inside: id-title, id-label, id-field, id-submit{%- endcomment -%}
 {%- capture _t %}|{{ _p.id }}-field|{% endcapture -%}
 <div class="jca-part jca-overlay"{{ _at }}><div class="jca-dialog">
 <div class="jca-dialog-title"><b data-jca-id="{{ _p.id }}-title">{{ _p.title | escape }}</b><i></i>{% include jca/icon.html name="x" %}</div>

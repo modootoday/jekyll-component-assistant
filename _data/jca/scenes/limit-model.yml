@@ -1,5 +1,5 @@
-title: 한도에 닿으면 다른 방식으로 이어 갑니다
-description: 여행 일정을 부탁했는데 깊게 생각하기를 다 썼다는 안내가 나오자, 입력창에서 답하는 방식을 빠르게로 바꾸고 다시 시도해 답을 받는 화면
+title: Switch models
+description: A trip plan stops at the limit for deep thinking, so the person switches to Fast in the composer, tries again and gets the answer
 shell: window
 width: 480
 height: 380
@@ -9,45 +9,45 @@ canvas: portrait
 cursor: [0.6, 0.6]
 pointer: hidden
 
-name: 어시스턴트
+name: Assistant
 main:
-  - {id: question, kind: message, text: 제주 2박 3일 일정 짜 줘}
+  - {id: question, kind: message, text: Plan three days on Jeju}
   - id: limit
     kind: card
     state: hidden
     icon: gauge
-    title: 깊게 생각하기를 다 썼습니다
-    text: 오후 6시에 다시 채워집니다. 그전에는 다른 방식으로 계속할 수 있습니다.
+    title: Deep thinking is used up
+    text: It refills at 6 PM. Until then you can go on another way.
     lines: [2, 2]
     buttons:
-      - {id: retry, label: 다시 시도, main: true}
-    allowed: 빠르게로 다시 시도함
+      - {id: retry, label: Try again, main: true}
+    allowed: Tried again with Fast
   - id: answer
     kind: answer
     state: hidden
     blocks:
-      - {text: 이동이 짧은 순서로 짰습니다.}
-      - {item: true, text: 첫날은 동쪽 바다와 오름}
-      - {item: true, text: 둘째 날은 남쪽 폭포와 시장}
-      - {item: true, text: 마지막 날은 공항 가까운 숲길}
+      - {text: Ordered to keep drives short.}
+      - {item: true, text: "Day 1: east coast and hills"}
+      - {item: true, text: "Day 2: falls and market"}
+      - {item: true, text: "Day 3: forest near the airport"}
   - id: model
     kind: menu
-    label: 답하는 방식
+    label: How to answer
     options:
-      - {id: deep, icon: lightbulb, label: 깊게, note: 어려운 일에 오래 생각합니다}
-      - {id: fast, icon: zap, label: 빠르게, note: 가벼운 일에 바로 답합니다}
-  - {id: composer, kind: composer, state: working, menu: model, placeholder: 무엇이든 물어보세요}
+      - {id: deep, icon: lightbulb, label: Deep, note: Thinks longer on hard tasks}
+      - {id: fast, icon: zap, label: Fast, note: Answers light tasks at once}
+  - {id: composer, kind: composer, state: working, menu: model, placeholder: Ask anything}
 
 sequences:
   - name: limit
-    label: 답하기 전에 한도에 닿았다고 알려 줍니다.
+    label: Before answering, it says the limit is reached.
     durationInFrames: 72
     focus: [question, limit]
     actions:
       - {action: set, target: limit, state: waiting, fromFrame: 16, durationInFrames: 10}
       - {action: set, target: composer, state: idle, fromFrame: 16, durationInFrames: 2}
   - name: choose
-    label: 입력창에서 답하는 방식을 “빠르게”로 바꿉니다.
+    label: Switch to “Fast” in the composer.
     durationInFrames: 102
     focus: [model, composer]
     actions:
@@ -59,7 +59,7 @@ sequences:
       - {action: press, target: model-fast, fromFrame: 70, durationInFrames: 12}
       - {action: set, target: model-choice, state: fast, fromFrame: 76, durationInFrames: 2}
   - name: retry
-    label: “다시 시도”를 누릅니다.
+    label: Press “Try again”.
     durationInFrames: 72
     focus: [limit]
     actions:
@@ -69,7 +69,7 @@ sequences:
       - {action: set, target: limit, state: allowed, fromFrame: 44, durationInFrames: 2}
       - {action: set, target: composer, state: working, fromFrame: 44, durationInFrames: 2}
   - name: answer
-    label: 같은 부탁에 이어서 답합니다.
+    label: It answers the same request.
     durationInFrames: 96
     focus: [answer]
     actions:

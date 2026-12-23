@@ -1,6 +1,6 @@
 {%- comment -%}
-코드. rows의 줄은 text(그대로), add(더한 줄), del(지운 줄) 가운데 하나이고, from은 첫 줄의 번호다.
-지운 줄에는 옛 번호, 나머지에는 새 번호가 붙는다. 줄마다 id-순서(1부터)로 가리킬 수 있고 stream으로 한 줄씩 나온다.
+Code. A row is text (unchanged), add (a new line) or del (a removed line); from is the number of the first line.
+Removed lines carry old numbers, the others new ones. A row is addressed as id-<position>, from 1, and rows stream one by one.
 {%- endcomment -%}
 {%- assign _old = _p.from | default: 1 -%}{%- assign _new = _old -%}{%- assign _add = 0 -%}{%- assign _del = 0 -%}
 {%- for _it in _p.rows -%}{%- if _it.add -%}{%- assign _add = _add | plus: 1 -%}{%- elsif _it.del -%}{%- assign _del = _del | plus: 1 -%}{%- endif -%}{%- endfor -%}

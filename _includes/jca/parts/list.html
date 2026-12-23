@@ -1,4 +1,4 @@
-{%- comment -%}할 일. progress의 숫자가 끝난 개수이고, 그다음 일이 진행 중이다.{%- endcomment -%}
+{%- comment -%}Tasks. The number set by progress is how many are done; the next one is under way.{%- endcomment -%}
 {%- assign _did = _num | plus: 0 -%}
 <div class="jca-part jca-tasks"{{ _at }}>
 <div class="jca-tasks-title"><b>{{ _p.title | escape }}</b><i></i><span><span data-jca-number>{{ _did }}</span>/{{ _p.items | size }}</span></div>

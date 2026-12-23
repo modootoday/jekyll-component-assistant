@@ -1,4 +1,4 @@
-/* 단계 글과 조작 단추. 글자 크기는 페이지를 따른다. */
+/* The step text and the controls. Their text size follows the page. */
 .jca-steps { margin: .75rem 0 0; padding: 0 0 0 1.5rem; font-size: .9375rem; line-height: 1.6; }
 .jca-steps > li { margin: 0; padding: 0; opacity: .8; }
 .jca-steps > li[aria-current] { font-weight: 700; opacity: 1; }

@@ -1,5 +1,5 @@
-/* 캔버스마다 모양(--cw, --ch), 비워 둘 너비, 확대 한도. 장면과 배치마다 화면 크기, 단계마다 마지막 프레임의 커서(--x, --y), 어시스턴트의 커서(--ax, --ay)와 카메라가 비출 상자(--fx, --fy, --fw, --fh). */
-/* Jekyll이 데이터로 채운다. state.js의 stateAt과 같은 규칙이다. focus가 없는 단계는 화면 전체를 비춘다. */
+/* For each canvas: its shape (--cw, --ch), the width to keep clear and the zoom limit. For each scene and layout: the screen size. For each step: the cursor (--x, --y) at its last frame, the assistant's cursor (--ax, --ay) and the box the camera shows (--fx, --fy, --fw, --fh). */
+/* Jekyll fills this in from the data, by the same rules as stateAt in state.js. A step without focus shows the whole screen. */
 {%- for _c in site.data.jca.canvases %}{% assign _v = _c[1] %}
 .jca[data-jca-canvas="{{ _c[0] }}"] { --cw: {{ _v.width }}; --ch: {{ _v.height }}; --st: {{ _v.safe[0] }}; --sr: {{ _v.safe[1] }}; --sb: {{ _v.safe[2] }}; --sl: {{ _v.safe[3] }}; --zoom: {{ _v.zoom }}; }
 .jca[data-jca-canvas="{{ _c[0] }}"][data-jca-notice] { --note: {{ _v.note }}; --head: {{ _v.note | plus: _v.safe[0] }}; }{% if _v.band %}

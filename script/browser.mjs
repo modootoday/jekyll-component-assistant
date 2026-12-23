@@ -1,4 +1,4 @@
-// 의존성 없는 도구 모음: Jekyll 빌드, 정적 서버, 헤드리스 Chrome(DevTools 프로토콜)
+// Tools without dependencies: the Jekyll build, a static server and headless Chrome (DevTools protocol)
 import { spawn, spawnSync } from "node:child_process";
 import { createServer } from "node:http";
 import { existsSync, mkdtempSync, readFileSync, rmSync, statSync } from "node:fs";
@@ -9,13 +9,13 @@ import { fileURLToPath } from "node:url";
 export const root = resolve(fileURLToPath(import.meta.url), "../..");
 
 export function buildSite() {
-  // --safe는 GitHub Pages처럼 허용 목록 밖의 플러그인을 막는다. 명령은 고정 문자열이다.
+  // Like GitHub Pages, --safe blocks plugins outside the allow list. The command is a fixed string.
   const r = spawnSync("bundle exec jekyll build --safe --quiet", { cwd: root, shell: true, encoding: "utf8" });
-  if (r.status !== 0) throw new Error(`Jekyll 빌드 실패\n${r.stdout}${r.stderr}`);
+  if (r.status !== 0) throw new Error(`The Jekyll build failed\n${r.stdout}${r.stderr}`);
 }
 
 const TYPES = { ".html": "text/html; charset=utf-8", ".css": "text/css", ".js": "text/javascript", ".json": "application/json", ".svg": "image/svg+xml", ".webp": "image/webp", ".png": "image/png" };
-// 엄격한 CSP를 쓰는 사이트처럼 연다. 검사와 뽑기가 모두 이 정책 아래에서 돈다.
+// Served as a site with a strict CSP would. The checks and the exports all run under this policy.
 export const CSP = "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'; require-trusted-types-for 'script'";
 export async function serve(dir) {
   const base = resolve(dir);
@@ -34,7 +34,7 @@ function findChrome() {
   const env = process.env;
   const found = [env.CHROME, ...[env.ProgramFiles, env["ProgramFiles(x86)"], env.LOCALAPPDATA].filter(Boolean).map((d) => join(d, "Google/Chrome/Application/chrome.exe")),
     "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome", "/usr/bin/google-chrome", "/usr/bin/chromium"].find((p) => p && existsSync(p));
-  if (!found) throw new Error("Chrome을 찾지 못했습니다. CHROME 환경 변수에 실행 파일 경로를 넣으세요.");
+  if (!found) throw new Error("Chrome was not found. Set CHROME to the path of its executable.");
   return found;
 }
 
@@ -44,7 +44,7 @@ export async function launch() {
   const exited = new Promise((ok) => child.on("exit", ok));
   const endpoint = await new Promise((ok, no) => {
     let log = "";
-    const timer = setTimeout(() => { child.kill(); no(new Error(`Chrome이 열리지 않습니다\n${log}`)); }, 20000);
+    const timer = setTimeout(() => { child.kill(); no(new Error(`Chrome does not open\n${log}`)); }, 20000);
     child.stderr.on("data", (d) => { const m = (log += d).match(/DevTools listening on (ws:\S+)/); if (m) { clearTimeout(timer); ok(m[1]); } });
     child.on("error", no);
   });
@@ -60,19 +60,19 @@ export async function launch() {
     waiting.delete(m.id);
     m.error ? w.no(new Error(`${w.method}: ${m.error.message}`)) : w.ok(m.result);
   };
-  // 답이 오지 않으면 끝없이 기다리지 않고, 어느 호출이 멈췄는지 알린다.
+  // Without an answer, do not wait forever, and say which call hung.
   const send = (method, params = {}, sessionId) => new Promise((ok, no) => {
-    const n = ++id, timer = setTimeout(() => { waiting.delete(n); no(new Error(`${method}: 45초 동안 답이 없습니다`)); }, 45000);
+    const n = ++id, timer = setTimeout(() => { waiting.delete(n); no(new Error(`${method}: no answer for 45 seconds`)); }, 45000);
     waiting.set(n, { ok: (v) => { clearTimeout(timer); ok(v); }, no: (e) => { clearTimeout(timer); no(e); }, method });
     ws.send(JSON.stringify({ id: n, method, params, sessionId }));
   });
 
-  /** 새 탭. js: false면 자바스크립트를 끈다. */
+  /** A new tab. js: false turns JavaScript off. */
   async function open(url, { width = 1280, height = 900, scale = 1, scheme = "light", reduced = false, js = true, media = "" } = {}) {
     const { targetId } = await send("Target.createTarget", { url: "about:blank" });
     const { sessionId } = await send("Target.attachToTarget", { targetId, flatten: true });
     const call = (m, p) => send(m, p, sessionId);
-    const errors = [], blocked = []; // blocked: CSP가 막은 것
+    const errors = [], blocked = []; // blocked: what the CSP blocked
     listeners.add((m) => { if (m.sessionId === sessionId && m.method === "Runtime.exceptionThrown") errors.push(m.params.exceptionDetails.exception?.description ?? m.params.exceptionDetails.text); });
     listeners.add((m) => { if (m.sessionId === sessionId && m.method === "Audits.issueAdded" && m.params.issue.code === "ContentSecurityPolicyIssue") blocked.push(m.params.issue.details.contentSecurityPolicyIssueDetails.violatedDirective); });
     await call("Audits.enable");
@@ -96,12 +96,12 @@ export async function launch() {
   async function close() {
     await send("Browser.close").catch(() => {});
     await Promise.race([exited, new Promise((ok) => setTimeout(ok, 5000))]);
-    try { rmSync(profile, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 }); } catch { /* 임시 폴더라 남아도 된다 */ }
+    try { rmSync(profile, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 }); } catch { /* a temporary folder may stay */ }
   }
   return { open, close };
 }
 
-/** 장면을 고른 캔버스와 배치로 바꿔 왼쪽 위에 원래 크기로 고정하고, 프레임을 찍는 함수를 돌려준다. */
+/** Sets a scene to a canvas and shell, pins it at the top left in its real size, and returns a function that captures frames. */
 export async function stage(page, scene, canvas, layout, captions = false, notice = true) {
   const info = await page.evaluate(`(async () => {
     const { getPlayer } = await import("/assets/jca/jca.js");
@@ -113,17 +113,17 @@ export async function stage(page, scene, canvas, layout, captions = false, notic
     fig.toggleAttribute("data-jca-caption", ${captions});
     if (!${notice}) fig.removeAttribute("data-jca-notice");
     const css = getComputedStyle(fig), w = +css.getPropertyValue("--cw"), h = +css.getPropertyValue("--ch");
-    if (!w) return null; // 없는 캔버스
-    const s = new CSSStyleSheet(); // CSP는 <style>을 막지만 이 방식은 막지 않는다
+    if (!w) return null; // no such canvas
+    const s = new CSSStyleSheet(); // the CSP blocks <style> but not this
     s.replaceSync('body > * { visibility: hidden } .jca-export { visibility: visible; position: fixed; z-index: 9999; inset: 0 auto auto 0; width: ' + w + 'px; border: 0; border-radius: 0 }');
     document.adoptedStyleSheets.push(s);
     fig.querySelector(".jca-frame").classList.add("jca-export");
     await document.fonts.ready;
     return { w, h, total: p.total, fps: p.scene.fps, still: p.stillFrame, ranges: p.ranges.map((r, i) => ({ ...r, label: p.scene.sequences[i].label })) };
   })()`);
-  if (!info) throw new Error(`데모 첫 화면에 장면 ${scene}이 없거나 캔버스 ${canvas}가 없습니다.`);
+  if (!info) throw new Error(`The demo's first page has no scene ${scene}, or there is no canvas ${canvas}.`);
   const frame = async (n) => {
-    // 1px보다 작게 움직인 것을 Chrome이 다시 칠하지 않아 앞 프레임의 가장자리가 남는다. 껐다 켜서 모두 새로 칠한다.
+    // Chrome does not repaint what moved by less than 1px, and edges of the last frame stay. Hiding and showing repaints everything.
     await page.evaluate(`(() => { __jca.render(${n}); const f = document.querySelector(".jca-export"); f.style.display = "none"; f.getBoundingClientRect(); f.style.display = ""; })()`);
     return page.shot({ x: 0, y: 0, width: info.w, height: info.h });
   };

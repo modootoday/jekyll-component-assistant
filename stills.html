@@ -1,9 +1,9 @@
 ---
 layout: jca-demo
-title: 단계별 정지 화면
+title: A still for each step
 ---
-<h1>단계별 정지 화면</h1>
-<p>단계마다 한 장씩 뽑아 쓰는 예입니다.</p>
+<h1>A still for each step</h1>
+<p>An example with one picture for each step.</p>
 <div class="demo-pair">
 {% for q in site.data.jca.scenes["new-project"].sequences %}{% include jca/scene.html scene="new-project" still=q.name steps=false %}{% endfor %}
 </div>

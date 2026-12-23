@@ -5,36 +5,36 @@ wide:
     points: {form-date: [253, 132], form-people: [174, 177]}
   stop:
     focus: [412, 33, 288, 239]
-    points: {hand-take: [639, 225]}
+    points: {hand-take: [636, 225]}
   person:
     focus: [0, 35, 429, 277]
     points: {form-phone: [346, 218]}
   finish:
     focus: [0, 35, 429, 277]
-    points: {form-book: [336, 268]}
+    points: {form-book: [350, 268]}
 compact:
   fill:
     focus: [0, 35, 320, 277]
     points: {form-date: [191, 132], form-people: [134, 177]}
   stop:
     focus: [0, 33, 320, 218]
-    points: {hand-take: [259, 204]}
+    points: {hand-take: [256, 204]}
   person:
     focus: [0, 35, 320, 277]
     points: {form-phone: [258, 218]}
   finish:
     focus: [0, 35, 320, 277]
-    points: {form-book: [236, 268]}
+    points: {form-book: [250, 268]}
 phone:
   fill:
     focus: [0, 65, 320, 277]
     points: {form-date: [191, 162], form-people: [134, 207]}
   stop:
     focus: [0, 63, 320, 218]
-    points: {hand-take: [259, 234]}
+    points: {hand-take: [256, 234]}
   person:
     focus: [0, 65, 320, 277]
     points: {form-phone: [258, 248]}
   finish:
     focus: [0, 65, 320, 277]
-    points: {form-book: [236, 298]}
+    points: {form-book: [250, 298]}

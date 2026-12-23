@@ -1,4 +1,4 @@
-/* 실행한 명령과 코드. 번호와 부호는 CSS의 칸에 놓여, 글꼴이나 한글 너비가 달라도 줄이 맞는다. 줄은 바뀌지 않는다. */
+/* Commands and code. Numbers and signs sit in CSS columns, so rows line up in any font and with wide letters. Lines do not wrap. */
 .jca-code, .jca-command { border: 1px solid var(--jca-line); border-radius: calc(12 * var(--u)); background: var(--jca-panel); }
 .jca-command { padding: calc(8 * var(--u)) calc(12 * var(--u)); }
 .jca-command .jca-head { color: var(--jca-fg); }

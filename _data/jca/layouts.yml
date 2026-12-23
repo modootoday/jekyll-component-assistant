@@ -1,3 +1,3 @@
-# 좁은 배치와 휴대폰의 화면 크기 [너비, 높이]. 넓은 배치의 크기는 장면의 width와 height다.
+# Screen size [width, height] of the narrow and phone layouts. The wide one is the scene's width and height.
 compact: [320, 480]
 phone: [320, 640]

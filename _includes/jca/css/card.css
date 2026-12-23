@@ -1,4 +1,4 @@
-/* 사람에게 묻는 카드와 할 일 */
+/* Cards that ask the person, and tasks */
 .jca-card, .jca-tasks { padding: calc(10 * var(--u)) calc(14 * var(--u)) calc(12 * var(--u)); border: 1px solid var(--jca-line); border-radius: calc(14 * var(--u)); background: var(--jca-panel); }
 .jca-card[data-jca-state="waiting"] { border-color: var(--jca-focus); }
 .jca-card-title, .jca-card-foot, .jca-tasks-title, .jca-verdict { display: flex; align-items: center; }
@@ -10,7 +10,7 @@
 .jca-card-foot { position: relative; justify-content: flex-end; gap: calc(6 * var(--u)); height: calc(34 * var(--u)); margin-top: calc(10 * var(--u)); font-size: calc(13 * var(--u)); font-weight: 600; white-space: nowrap; }
 .jca-button { padding: 0 calc(12 * var(--u)); border-radius: calc(17 * var(--u)); background: var(--jca-soft); line-height: calc(34 * var(--u)); }
 .jca-main-button { background: var(--jca-solid); color: var(--jca-on-solid); }
-/* 결과는 단추 자리에 놓여 카드의 높이가 같다. */
+/* The result takes the place of the buttons, so the card keeps its height. */
 .jca-verdict { position: absolute; inset: 0 auto 0 0; gap: calc(6 * var(--u)); }
 .jca-no { inset: 0 0 0 auto; }
 .jca-stage .jca-verdict .jca-icon { width: calc(17 * var(--u)); height: calc(17 * var(--u)); color: var(--jca-accent); stroke-width: 2.5; }
