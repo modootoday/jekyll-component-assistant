@@ -29,7 +29,7 @@ The one screen is a fixed file with coordinates typed by hand. The research foun
 
 **Geometry**
 
-- Nobody types coordinates. `script/measure.mjs` opens the built page, reads the box of every part that a cursor or a focus names, at the last frame of the step that uses it, and writes `_data/jca/geometry/<scene>.yml` for both layouts. The file is committed, so the still knows the positions without a script.
+- Nobody types coordinates. `script/measure.mjs` opens the built page, reads the box of every part that a cursor or a focus names, at the last frame of the step that uses it, and writes `_data/jca/geometry/<scene>.yml` for both layouts: per step the focus box with its padding, and the points the cursor goes to. A `move` may say where in the part, as `at: [0.6, 0.7]`; the centre is the default. The file is committed, so the still knows the positions without a script.
 - Text that can wrap declares its `lines`. The layout reserves them, so a different font does not move the parts below. A check fails when the text needs more.
 - The tests check that every cursor tip lies in its part and every focus box contains its part, on the machine that runs them. They do not compare the numbers, because inline widths differ between fonts.
 - New parts enter at the bottom of the thread and push the older ones up. That is layout, not an action.
