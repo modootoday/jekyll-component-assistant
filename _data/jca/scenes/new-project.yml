@@ -36,7 +36,7 @@ over:
     placeholder: "Example: Book club"
     hint: Keeps chats, files and instructions in one place. Good for work you return to.
     lines: [2, 3]      # lines of the hint in the wide and the narrow layout
-    option: Default memory
+    option: Memory
     submit: Create project
 
 # In each step, fromFrame counts from that step's first frame.
