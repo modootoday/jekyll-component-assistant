@@ -1,0 +1,33 @@
+---
+id: adr:jca/20261223001002
+title: "Scene, stage and canvas are separate, and one camera rule fits a focus to any canvas"
+status: draft
+created: 2026-12-23T00:10:02Z
+updated: 2026-12-23T00:10:02Z
+rel:
+  governs: [_data/jca, _includes/jca, assets/jca]
+---
+
+# Scene, stage and canvas are separate, and one camera rule fits a focus to any canvas
+
+## Context
+
+Today a scene is a 480×360 drawing, the camera is a hand-written centre and scale that fits only that shape, and exports have the scene's shape. A desktop screen framed in 9:16 leaves body text at about 9.5 CSS px on a phone (research:jca/20261222235749). Writing one scene per ratio would multiply every lesson by seven.
+
+## Decision
+
+- Three boxes: the **scene** is the interface at a logical size in units; the **canvas** is the output shape; the **stage** between them holds the camera and the staging layers.
+- Canvases are data, `_data/jca/canvases.yml`: name, width and height in units, safe insets, text floor, layout (`wide` or `compact`). The first seven: `wide` 16:9, `classic` 4:3, `square` 1:1, `portrait` 4:5, `tall` 3:4, `vertical` 9:16, `card` 1.91:1. `{% include jca/scene.html scene="…" canvas="vertical" %}` picks one; the scene names a default.
+- Each step names its **focus**: one or more parts of the screen. The camera is not written by hand. It is the largest scale at which the focus, plus padding, fits the safe rectangle, up to a limit the canvas sets. The scene's edge is kept out of the canvas where possible; where that and the safe area conflict, the safe area wins and the ground shows.
+- The rule is one CSS formula (`min()` for the scale, two nested `clamp()` for the position) over the focus box and the canvas numbers. The still needs no script and no arithmetic in Liquid. `jca.js` moves only the four numbers of the focus box.
+- `zoom` and `views` go away. A step without a focus shows the whole scene.
+
+Tried on 2026-12-23 in headless Chrome 159 under the kit's CSP: four canvases, three focus boxes, two widths each, without JavaScript. The CSS agreed with the same formula in JavaScript to 0.1 units, and every focus was inside the safe area. An earlier form that clamped only to the scene's edge pushed a corner focus out of the safe area in 9:16.
+
+Alternatives: a view per canvas by hand (kept as an override for a single step, `camera:`); `object-view-box` (images and video only, no Firefox).
+
+## Consequences
+
+- This is format 2 of the scene data, a breaking change. The one existing scene is converted in the same series.
+- `cqh` needs a container with its own height, so the canvas always has an `aspect-ratio`.
+- A focus too large for a canvas cannot be shown readably. The quality checks report it, and the author names a smaller focus.
