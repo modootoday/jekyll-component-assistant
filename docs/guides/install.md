@@ -24,7 +24,7 @@ The kit is a set of files you copy, not a gem or an npm package. Your site keeps
 
 ## Copy the kit
 
-Copy these three folders from the [repository](https://github.com/modootoday/jekyll-component-assistant) into the root of your site.
+Download `jca-X.Y.Z.zip` from the latest [release](https://github.com/modootoday/jekyll-component-assistant/releases) and copy its three folders into the root of your site.
 
 | Folder | Holds |
 | --- | --- |
@@ -88,7 +88,7 @@ If your pages have a dark scheme, set the dark values too, and check that the te
 
 ## Update
 
-Copy the three folders again. Keep your own scenes in files with names of their own, so that the copy does not replace them. The format may still change before the first release, so read the [changelog](https://github.com/modootoday/jekyll-component-assistant/blob/main/CHANGELOG.md) first.
+Copy the three folders of the new release. Keep your own scenes in files with names of their own, so that the copy does not replace them. Below 1.0.0 the format may change in a minor version, so read the [changelog](https://github.com/modootoday/jekyll-component-assistant/blob/main/CHANGELOG.md) first.
 
 ## When something is wrong
 

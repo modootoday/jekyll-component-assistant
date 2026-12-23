@@ -6,7 +6,7 @@ A Jekyll kit with one assistant interface of its own, drawn in code, for explain
 
 It does not copy the look of ChatGPT, Codex, Gemini, Antigravity, Grok or any other service. It has parts that can explain what they do. The kit is not affiliated with any AI service company and contains no company logos, brand fonts, official icons, service code or CSS. Icons come from [Lucide](https://lucide.dev).
 
-It has eleven scenes, one or more for each thing in the [coverage table](.spec/plan/20261223001010-build-the-ui-kit-in-seven-pull-request-series.plan.md): `ask-sources` (ask, think, answer with sources), `limit-model` (reach a limit and change the model), `plan-approve` (approve a plan, then watch the work), `phone-approve` (allow or refuse on a phone), `take-over` (hand over a web page and take it back), `many-agents` (several agents at once), `fix-test` (fix a failing test in a terminal), `review-change` (review a change in an editor), `make-image`, `talk` (ask by voice) and `new-project`. Nothing is released yet, and the scene format may change without an upgrade path.
+It has eleven scenes, one or more for each thing in the [coverage table](.spec/plan/20261223001010-build-the-ui-kit-in-seven-pull-request-series.plan.md): `ask-sources` (ask, think, answer with sources), `limit-model` (reach a limit and change the model), `plan-approve` (approve a plan, then watch the work), `phone-approve` (allow or refuse on a phone), `take-over` (hand over a web page and take it back), `many-agents` (several agents at once), `fix-test` (fix a failing test in a terminal), `review-change` (review a change in an editor), `make-image`, `talk` (ask by voice) and `new-project`. Below 1.0.0 the scene format may change in a minor version; the [changelog](CHANGELOG.md) then says how to upgrade.
 
 ## Use
 
@@ -29,7 +29,7 @@ It has eleven scenes, one or more for each thing in the [coverage table](.spec/p
 
 `{% include jca/title.html title="…" text="…" canvas="wide" %}` draws a title card in the same shapes, for a slide or a film.
 
-Link `assets/jca/jca.css` on the page. Jekyll puts it together from the parts and the scene data. To change the colours, set its `--jca-*` properties in your own stylesheet. For playback, add `assets/jca/jca.js` as `<script type="module">`; it adds a bar that looks and works like the one of a browser's video player. To use the kit in another site, copy `_data/jca`, `_includes/jca` and `assets/jca`. A remote theme does not pass on `_data`.
+Link `assets/jca/jca.css` on the page. Jekyll puts it together from the parts and the scene data. To change the colours, set its `--jca-*` properties in your own stylesheet. For playback, add `assets/jca/jca.js` as `<script type="module">`; it adds a bar that looks and works like the one of a browser's video player. To use the kit in another site, copy `_data/jca`, `_includes/jca` and `assets/jca` from the zip of a [release](https://github.com/modootoday/jekyll-component-assistant/releases). A remote theme does not pass on `_data`.
 
 The kit runs under a strict Content Security Policy (`script-src 'self'; style-src 'self'`): it has no inline styles or scripts, and the checks run with that policy on.
 
