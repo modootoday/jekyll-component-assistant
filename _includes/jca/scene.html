@@ -11,7 +11,7 @@ scheme light or dark to fix it; follows the page when left out
 captions true also shows the step text as a caption at the bottom of the screen
 steps  false hides the step text (it stays in the description of the picture)
 The still is the last frame of the still step. Actions are folded in order by the same rules as stateAt in state.js.
-The numbers of the cursor and the camera are in _includes/jca/css/data.css. No style attributes: a strict CSP blocks them.
+The numbers of the cursor and the camera are in _includes/jca/css/data.css, for every scene in jca.css or for the scenes a page names (adr:jca/20261223110919). No style attributes: a strict CSP blocks them.
 {%- endcomment -%}
 {%- assign _sc = site.data.jca.scenes[include.scene] -%}
 {%- assign _cn = include.canvas | default: _sc.canvas -%}

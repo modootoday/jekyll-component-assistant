@@ -1,0 +1,6 @@
+/* For each canvas: its shape (--cw, --ch), the width to keep clear and the zoom limit. */
+{%- for _c in site.data.jca.canvases %}{% assign _v = _c[1] %}
+.jca[data-jca-canvas="{{ _c[0] }}"] { --cw: {{ _v.width }}; --ch: {{ _v.height }}; --st: {{ _v.safe[0] }}; --sr: {{ _v.safe[1] }}; --sb: {{ _v.safe[2] }}; --sl: {{ _v.safe[3] }}; --zoom: {{ _v.zoom }}; }
+.jca[data-jca-canvas="{{ _c[0] }}"][data-jca-notice] { --note: {{ _v.note }}; --head: {{ _v.note | plus: _v.safe[0] }}; }{% if _v.band %}
+.jca[data-jca-canvas="{{ _c[0] }}"][data-jca-caption] { --band: {{ _v.band }}; }{% endif %}
+{%- endfor -%}

@@ -10,11 +10,13 @@ import { measure } from "../script/measure.mjs";
 import { canvases, scenes } from "../script/canvases.mjs";
 import { calm } from "./quality.mjs";
 import { bars, elsewhere, paper, parts } from "./embed.mjs";
+import { numbers } from "./numbers.mjs";
 import { korean, notices, refusals, smallSite } from "./small.mjs";
 import { hash, pixels, stills } from "./stills.mjs";
 
 const SCHEMES = ["light", "dark"], LAYOUTS = ["wide", "compact", "phone"], SHAPES = Object.keys(canvases).length + 2; // the phone shell is seen on two canvases
 const CSS_CAP = 12416; // gzip size of the jca.css a site loads, with the numbers of the scenes
+const COMMON_CAP = 10368; // the same without them
 let failed = 0;
 const check = async (name, run) => {
   const t = Date.now();
@@ -41,9 +43,9 @@ await check("builds without plugins (github-pages 232, --safe)", () => {
   const steps = readFileSync(join(root, "_site/index.html"), "utf8").match(/<ol class="jca-steps">.*?<\/ol>/gs).join("").split("<li").length - 1;
   total = count("canvases");
   assert.equal(total, steps * SHAPES);
-  const css = gzipSync(readFileSync(join(root, "_site/assets/jca/jca.css")), { level: 9 }).length;
-  assert.ok(css <= CSS_CAP, `jca.css ${css} > ${CSS_CAP}`);
-  return `jca.css ${css} bytes (gzip)`;
+  const [css, common] = ["jca", "common"].map((f) => gzipSync(readFileSync(join(root, `_site/assets/jca/${f}.css`)), { level: 9 }).length);
+  assert.ok(css <= CSS_CAP && common <= COMMON_CAP, `jca.css ${css} of ${CSS_CAP}, common.css ${common} of ${COMMON_CAP}`);
+  return `jca.css ${css} bytes, common.css ${common} (gzip)`;
 });
 
 const only = process.argv[2], PARTS = ["pages", "frames", "stills", "pixels"];
@@ -116,6 +118,7 @@ try {
       await check("under the picture the bar covers nothing", () => bars(small, b));
       await check("one scene plays other steps in each place", () => parts(small, b));
       await check("a printed figure is not split, and its size can be set", () => paper(small, b));
+      await check("a page can load the numbers of its own scenes only", () => numbers(small, b));
       await check("the notice of every service can be read on every canvas", () => notices(small, b));
       small.close();
     })(),

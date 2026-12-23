@@ -33,7 +33,7 @@ ChatGPT, Codex, Gemini, Antigravity, Grok 같은 서비스의 생김새를 베�
 
 `{% include jca/title.html title="…" text="…" canvas="wide" %}`는 발표 자료나 영상에 쓸 제목 카드를 같은 화면 모양으로 그립니다.
 
-페이지에 `assets/jca/jca.css`를 연결합니다. Jekyll이 부품과 장면 데이터로 이 파일을 만듭니다. 색을 바꾸려면 사이트의 스타일시트에서 `--jca-*` 값을 정합니다. 인쇄할 때의 최대 크기는 `--jca-print-width`와 `--jca-print-height`입니다. 재생하려면 `assets/jca/jca.js`를 `<script type="module">`로 더합니다. 브라우저의 기본 영상 플레이어처럼 보이고 움직이는 재생 막대가 생깁니다. 다른 사이트에서 쓰려면 [릴리스](https://github.com/modootoday/jekyll-component-assistant/releases)의 zip에서 `_data/jca`, `_includes/jca`, `assets/jca`를 복사합니다. 원격 테마로는 `_data`가 전달되지 않습니다.
+페이지에 `assets/jca/jca.css`를 연결합니다. Jekyll이 부품과 장면 데이터로 이 파일을 만듭니다. 장면이 많은 사이트는 대신 `common.css`를 연결하고, 작은 스타일시트로 [그 페이지에서 쓰는 장면의 숫자만 실을 수 있습니다](docs/guides/install.md#many-scenes). 색을 바꾸려면 사이트의 스타일시트에서 `--jca-*` 값을 정합니다. 인쇄할 때의 최대 크기는 `--jca-print-width`와 `--jca-print-height`입니다. 재생하려면 `assets/jca/jca.js`를 `<script type="module">`로 더합니다. 브라우저의 기본 영상 플레이어처럼 보이고 움직이는 재생 막대가 생깁니다. 다른 사이트에서 쓰려면 [릴리스](https://github.com/modootoday/jekyll-component-assistant/releases)의 zip에서 `_data/jca`, `_includes/jca`, `assets/jca`를 복사합니다. 원격 테마로는 `_data`가 전달되지 않습니다.
 
 엄격한 콘텐츠 보안 정책(`script-src 'self'; style-src 'self'`)에서도 작동합니다. 인라인 스타일과 스크립트가 없고, 검사도 이 정책을 켜고 돌립니다.
 

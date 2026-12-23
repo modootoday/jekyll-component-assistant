@@ -2,21 +2,6 @@
 layout: null
 ---
 /*! jekyll-component-assistant 0.1.0 | MIT | https://github.com/modootoday/jekyll-component-assistant */
-/* Jekyll joins the files in _includes/jca/css into this one, the only file a site links. */
-{% include jca/css/base.css %}
-{% include jca/css/shell.css %}
-{% include jca/css/nav.css %}
-{% include jca/css/thread.css %}
-{% include jca/css/activity.css %}
-{% include jca/css/card.css %}
-{% include jca/css/code.css %}
-{% include jca/css/work/work.css %}
-{% include jca/css/composer.css %}
-{% include jca/css/menu.css %}
-{% include jca/css/dialog.css %}
-{% include jca/css/controls.css %}
-{% include jca/css/shells/terminal.css %}
-{% include jca/css/shells/editor.css %}
-{% include jca/css/shells/browser.css %}
-{% include jca/css/stage/staging.css %}
+/* Everything in one file: the parts and the numbers of every scene of the site. */
+{% include jca/common.css %}
 {% include jca/css/data.css %}

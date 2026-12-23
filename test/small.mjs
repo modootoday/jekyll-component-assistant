@@ -8,6 +8,7 @@ import { root, serve } from "../script/browser.mjs";
 import { canvases } from "../script/canvases.mjs";
 import { measure } from "../script/measure.mjs";
 import { MISTAKES, PAGES } from "./embed.mjs";
+import { FILES } from "./numbers.mjs";
 import { VIEW, captioned, examine } from "./quality.mjs";
 
 const scene = (name) => readFileSync(join(root, `_data/jca/scenes/${name}.yml`), "utf8");
@@ -47,6 +48,7 @@ export async function smallSite() {
     put("korean.html", `---\nlang: ko\n---\n<!doctype html><html lang="ko"><meta charset="utf-8"><link rel="stylesheet" href="/assets/jca/jca.css"><script type="module" src="/assets/jca/jca.js"></script>
 {% include jca/scene.html scene="korean" %}{% include jca/scene.html scene="on-chatgpt" %}</html>`);
     for (const [name, text] of Object.entries({ ...PAGES, ...Object.fromEntries(Object.entries(MISTAKES).map(([n, [t]]) => [n, `---\n---\n${t}`])) })) put(`${name}.html`, text);
+    for (const [name, text] of Object.entries(FILES)) put(name, text);
     // Other checks run meanwhile, so waiting must not block them. The command is a fixed string.
     // CI keeps its gems where the repository's .bundle/config says, so Bundler gets the repository's Gemfile.
     const [code, log] = await new Promise((ok) => {

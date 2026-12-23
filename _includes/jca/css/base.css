@@ -16,6 +16,8 @@
 .jca-frame { container-type: inline-size; overflow: hidden; border: 1px solid var(--jca-line); border-radius: 12px; background: var(--jca-bg); }
 @supports (width: 1cqw) { .jca-stage { --u: calc(100cqw / var(--cw)); } }
 .jca-stage { position: relative; overflow: hidden; width: 100%; height: calc(var(--ch) * var(--u)); color: var(--jca-fg); background: linear-gradient(170deg, var(--jca-ground), var(--jca-ground-end)); font: 400 calc(15 * var(--u))/1.4 "Pretendard Variable", Pretendard, system-ui, -apple-system, "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", sans-serif; letter-spacing: 0; text-align: start; word-break: keep-all; user-select: none; -webkit-user-select: none; }
+/* Every scene in data.css sets --lost to none, so this shows when the page has no numbers for the scene. */
+.jca[data-jca-scene]::before { content: var(--lost, "jca: The page has no numbers for the scene “" attr(data-jca-scene) "”. Add it to the stylesheet that includes data.css."); font-weight: 700; }
 .jca-stage i { flex: 1; }
 .jca-stage p { margin: 0; }
 .jca-stage b { font-weight: 700; }
