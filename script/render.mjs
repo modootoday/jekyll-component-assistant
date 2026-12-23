@@ -1,11 +1,11 @@
-// Exports one scene as an MP4, an image for each step and a caption file.
+// Exports one scene as a WebM film, a WebP image for each step and a caption file.
 //   node script/render.mjs new-project --canvas vertical --shell phone --scheme dark --size 1080 --captions --master --out dist
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { parseArgs } from "node:util";
 import { buildSite, launch, root, serve, stage } from "./browser.mjs";
 import { canvases, scenes } from "./canvases.mjs";
-import { SIZES, cuesOf, encode, vtt } from "./encode.mjs";
+import { SIZES, cuesOf, encode, vtt, webp } from "./encode.mjs";
 
 const { values: o, positionals } = parseArgs({ allowPositionals: true, options: {
   canvas: { type: "string", default: "wide" }, shell: { type: "string", default: "window" }, scheme: { type: "string", default: "light" },
@@ -29,11 +29,11 @@ try {
   const base = join(out, `${scene}.${o.canvas}${o.shell === "phone" ? ".phone" : ""}.${o.scheme}`);
   await encode(base, { ...s, master: o.master });
   writeFileSync(`${base}.vtt`, vtt(cuesOf(s.ranges, s.fps)));
-  for (const r of s.ranges) writeFileSync(`${base}.${r.name}.png`, await s.frame(r.last));
-  console.log(`${base}.mp4 (${size.join("×")}, ${s.total} frames, ${s.fps} fps)`);
+  for (const r of s.ranges) await webp(`${base}.${r.name}.webp`, await s.frame(r.last));
+  console.log(`${base}.webm (${size.join("×")}, ${s.total} frames, ${s.fps} fps)`);
   if (o.master) console.log(`${base}.mov`);
   console.log(`${base}.vtt`);
-  for (const r of s.ranges) console.log(`${base}.${r.name}.png${r.last === s.still ? " (still)" : ""}`);
+  for (const r of s.ranges) console.log(`${base}.${r.name}.webp${r.last === s.still ? " (still)" : ""}`);
 } finally {
   await chrome.close();
   site.close();
