@@ -4,7 +4,7 @@
 
 > 이 문서는 [README.md](README.md)의 번역입니다. 내용이 다르면 영어 문서가 우선합니다.
 
-AI 서비스가 어떻게 작동하는지 강의자료, 문서, 영상에서 설명할 때 쓰는 Jekyll 키트입니다. 코드로 그린 자체 어시스턴트 화면 하나를 씁니다. 장면 데이터(YAML) 하나에서 정지 화면, 웹 재생, 인쇄, MP4와 이미지를 16:9부터 9:16까지 일곱 가지 모양으로 만듭니다.
+AI 서비스가 어떻게 작동하는지 강의자료, 문서, 영상에서 설명할 때 쓰는 Jekyll 키트입니다. 코드로 그린 자체 어시스턴트 화면 하나를 씁니다. 장면 데이터(YAML) 하나에서 정지 화면, 웹 재생, 인쇄, 영상과 이미지를 16:9부터 9:16까지 일곱 가지 모양으로 만듭니다.
 
 ChatGPT, Codex, Gemini, Antigravity, Grok 같은 서비스의 생김새를 베끼지 않습니다. 그 서비스들이 하는 일을 설명할 수 있는 부품을 갖춥니다. 각 AI 서비스 회사와 관계없으며, 회사의 로고, 전용 글꼴, 공식 아이콘, 서비스 코드나 CSS를 넣지 않습니다. 아이콘은 [Lucide](https://lucide.dev)를 씁니다.
 
@@ -48,7 +48,7 @@ ChatGPT, Codex, Gemini, Antigravity, Grok 같은 서비스의 생김새를 베�
 | `_data/jca/icons.yml` | 쓰고 있는 Lucide 아이콘. `script/icons.mjs`가 씁니다 |
 | `_includes/jca/` | 정지 화면을 그리는 Liquid. 부품마다 `parts/`와 `css/`에 파일이 하나씩 있고, 그림은 `pictures/`에 있습니다 |
 | `assets/jca/` | CSS와 재생 엔진(의존성 없음) |
-| `script/render.mjs` | 장면 하나를 MP4, 이미지, WebVTT 자막으로 뽑기 |
+| `script/render.mjs` | 장면 하나를 WebM 영상, WebP 이미지, WebVTT 자막으로 뽑기 |
 | `script/film.mjs` | 장면을 제목 카드와 함께 한 편으로 잇기 |
 | `script/measure.mjs` | 커서와 카메라가 갈 위치 재기 |
 | `script/icons.mjs` | Lucide 아이콘 더하기: `node script/icons.mjs check` |
@@ -137,7 +137,7 @@ node script/film.mjs showcase --canvas vertical
 npm test
 ```
 
-뽑은 파일은 `dist/`에 `<장면>.<캔버스>.<밝기>.mp4`와 `<장면>.<캔버스>.<밝기>.<단계>.png`로 저장됩니다(휴대폰 틀이면 캔버스 뒤에 `.phone`이 붙습니다). 자막은 `.vtt`로 저장합니다. `--size`는 `720`, `1080`, `4k`, `8k` 가운데 하나입니다. 색이 있는 글자가 더 선명하도록 `wide`는 `4k`, 나머지는 `1080`이 기본값입니다. `--captions`는 자막을 화면에 그려 넣습니다. 여러 장면을 이은 영상에는 늘 들어갑니다. `--master`는 편집용 ProRes 4444 `.mov`를 더합니다. `CHROME`과 `FFMPEG`로 실행 파일을 바꿀 수 있습니다. 글꼴은 PC에 있는 것을 쓰므로 PC가 다르면 글자 모양이 달라질 수 있습니다.
+뽑은 파일은 `dist/`에 `<장면>.<캔버스>.<밝기>.webm`와 `<장면>.<캔버스>.<밝기>.<단계>.webp`로 저장됩니다(휴대폰 틀이면 캔버스 뒤에 `.phone`이 붙습니다). 자막은 `.vtt`로 저장합니다. `--size`는 `720`, `1080`, `4k`, `8k` 가운데 하나입니다. 색이 있는 글자가 더 선명하도록 `wide`는 `4k`, 나머지는 `1080`이 기본값입니다. `--captions`는 자막을 화면에 그려 넣습니다. 여러 장면을 이은 영상에는 늘 들어가고, 포스터가 `.webp`로 함께 나옵니다. `--master`는 편집용 ProRes 4444 `.mov`를 더합니다. `CHROME`과 `FFMPEG`로 실행 파일을 바꿀 수 있습니다. 글꼴은 PC에 있는 것을 쓰므로 PC가 다르면 글자 모양이 달라질 수 있습니다.
 
 ## 기여
 

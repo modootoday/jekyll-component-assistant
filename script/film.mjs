@@ -6,7 +6,7 @@ import { join, resolve } from "node:path";
 import { parseArgs } from "node:util";
 import { buildSite, launch, root, serve, stage } from "./browser.mjs";
 import { canvases } from "./canvases.mjs";
-import { SIZES, cuesOf, encode, ffmpeg, vtt } from "./encode.mjs";
+import { INDEX, SIZES, cuesOf, encode, ffmpeg, vtt, webp } from "./encode.mjs";
 
 const FPS = 30, OPENING = 75, CARD = 48, RISE = 12; // frames: the first card, a scene's card, the text's rise
 const films = readdirSync(join(root, "_data/jca/films")).map((f) => f.replace(/\.yml$/, ""));
@@ -39,6 +39,7 @@ try {
   const named = list.filter((s) => s.purpose === "promote" && s.explains).map((s) => s.scene);
   if (named.length) throw new Error(`a film that promotes cannot hold scenes that explain a service: ${named}`);
   // Each piece has its own window and is captured at the same time; the same settings let them be joined without encoding again
+  let poster;
   const parts = [{ card: 0 }, ...list.flatMap((s, i) => [{ card: i + 1 }, s])], done = [], todo = parts.map((p, i) => [p, i]);
   await Promise.all(Array.from({ length: availableParallelism() >= 12 ? 4 : 2 }, async () => {
     for (let next; (next = todo.shift()); ) {
@@ -49,16 +50,19 @@ try {
         if (s.fps !== FPS) throw new Error(`${p.scene}: a scene in a film must be ${FPS} fps.`);
         await encode(join(temp, String(i)), { ...s, master: o.master });
         done[i] = s;
+        if (!i) poster = await s.frame(s.total - 1); // the opening card, complete
       } finally { await chrome.close(); }
     }
   }));
   const out = resolve(o.out), base = join(out, `${film}.${o.canvas}.${o.scheme}`);
   mkdirSync(out, { recursive: true });
-  for (const ext of o.master ? ["mp4", "mov"] : ["mp4"]) {
+  for (const ext of o.master ? ["webm", "mov"] : ["webm"]) {
     writeFileSync(join(temp, `${ext}.txt`), done.map((_, i) => `file '${i}.${ext}'\n`).join(""));
-    await ffmpeg(["-f", "concat", "-i", join(temp, `${ext}.txt`), "-c", "copy", ...(ext === "mp4" ? ["-movflags", "+faststart"] : []), `${base}.${ext}`]);
+    await ffmpeg(["-f", "concat", "-i", join(temp, `${ext}.txt`), "-c", "copy", ...(ext === "webm" ? INDEX : []), `${base}.${ext}`]);
     console.log(`${base}.${ext}`);
   }
+  await webp(`${base}.webp`, poster, false);
+  console.log(`${base}.webp (poster)`);
   let at = 0;
   const cues = done.flatMap((s) => { const c = cuesOf(s.ranges, FPS, at / FPS); at += s.total; return c; });
   writeFileSync(`${base}.vtt`, vtt(cues));

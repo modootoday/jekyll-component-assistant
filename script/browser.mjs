@@ -14,7 +14,7 @@ export function buildSite() {
   if (r.status !== 0) throw new Error(`The Jekyll build failed\n${r.stdout}${r.stderr}`);
 }
 
-const TYPES = { ".html": "text/html; charset=utf-8", ".css": "text/css", ".js": "text/javascript", ".json": "application/json", ".svg": "image/svg+xml", ".webp": "image/webp", ".png": "image/png", ".xml": "application/xml" };
+const TYPES = { ".html": "text/html; charset=utf-8", ".css": "text/css", ".js": "text/javascript", ".json": "application/json", ".svg": "image/svg+xml", ".webp": "image/webp", ".png": "image/png", ".xml": "application/xml", ".webm": "video/webm", ".vtt": "text/vtt" };
 // Served as a site with a strict CSP would. The checks and the exports all run under this policy.
 export const CSP = "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'; require-trusted-types-for 'script'";
 export async function serve(dir, { csp = CSP, port = 0 } = {}) {
@@ -101,7 +101,7 @@ export async function launch() {
       if (r.exceptionDetails) throw new Error(r.exceptionDetails.exception?.description ?? r.exceptionDetails.text);
       return r.result.value;
     };
-    const shot = async (clip, full = false) => Buffer.from((await call("Page.captureScreenshot", { format: "png", optimizeForSpeed: true, captureBeyondViewport: full, ...(clip && { clip: { ...clip, scale: 1 } }) })).data, "base64");
+    const shot = async (clip, full = false, as = { format: "png" }) => Buffer.from((await call("Page.captureScreenshot", { ...as, optimizeForSpeed: as.format === "png", captureBeyondViewport: full, ...(clip && { clip: { ...clip, scale: 1 } }) })).data, "base64");
     return { call, evaluate, shot, errors, blocked, close: () => send("Target.closeTarget", { targetId }) };
   }
   async function close() {

@@ -2,7 +2,7 @@
 
 English | [한국어](README.ko.md)
 
-A Jekyll kit with one assistant interface of its own, drawn in code, for explaining how AI services work: in lessons, documentation and videos. One scene file (YAML) gives the still, the web playback, the printed page, the MP4 and the images, in seven shapes from 16:9 to 9:16.
+A Jekyll kit with one assistant interface of its own, drawn in code, for explaining how AI services work: in lessons, documentation and videos. One scene file (YAML) gives the still, the web playback, the printed page, the film and the images, in seven shapes from 16:9 to 9:16.
 
 It does not copy the look of ChatGPT, Codex, Gemini, Antigravity, Grok or any other service. It has parts that can explain what they do. The kit is not affiliated with any AI service company and contains no company logos, brand fonts, official icons, service code or CSS. Icons come from [Lucide](https://lucide.dev).
 
@@ -46,7 +46,7 @@ The kit runs under a strict Content Security Policy (`script-src 'self'; style-s
 | `_data/jca/icons.yml` | the Lucide icons in use, written by `script/icons.mjs` |
 | `_includes/jca/` | the Liquid that draws the still, with one file per part in `parts/` and `css/`, and drawings in `pictures/` |
 | `assets/jca/` | CSS and the playback engine (no dependencies) |
-| `script/render.mjs` | exports one scene: MP4, images, WebVTT captions |
+| `script/render.mjs` | exports one scene: a WebM film, WebP images, WebVTT captions |
 | `script/film.mjs` | joins scenes with title cards into one film |
 | `script/measure.mjs` | measures where the cursor and the camera go |
 | `script/icons.mjs` | adds Lucide icons: `node script/icons.mjs check` |
@@ -135,7 +135,7 @@ node script/film.mjs showcase --canvas vertical
 npm test
 ```
 
-Exports go to `dist/` as `<scene>.<canvas>.<scheme>.mp4` and `<scene>.<canvas>.<scheme>.<step>.png` (with `.phone` after the canvas for the phone), and the captions as `.vtt`. `--size` is `720`, `1080`, `4k` or `8k`: `4k` is the default for `wide`, because coloured text stays sharper, and `1080` for the others. `--captions` draws the captions into the picture; a film always has them. `--master` adds a ProRes 4444 `.mov` for editing. Set `CHROME` and `FFMPEG` to use other executables. Fonts come from the computer, so letter shapes can differ between computers.
+Exports go to `dist/` as `<scene>.<canvas>.<scheme>.webm` and `<scene>.<canvas>.<scheme>.<step>.webp` (with `.phone` after the canvas for the phone), and the captions as `.vtt`. `--size` is `720`, `1080`, `4k` or `8k`: `4k` is the default for `wide`, because coloured text stays sharper, and `1080` for the others. `--captions` draws the captions into the picture; a film always has them, and comes with a poster as `.webp`. `--master` adds a ProRes 4444 `.mov` for editing. Set `CHROME` and `FFMPEG` to use other executables. Fonts come from the computer, so letter shapes can differ between computers.
 
 ## Contributing
 

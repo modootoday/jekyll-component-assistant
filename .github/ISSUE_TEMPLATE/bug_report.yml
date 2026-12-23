@@ -10,7 +10,7 @@ body:
     id: output
     attributes:
       label: Where it goes wrong
-      options: [Still (no JavaScript), Web playback, Print, MP4 or PNG export, Jekyll build]
+      options: [Still (no JavaScript), Web playback, Print, film or image export, Jekyll build]
     validations: {required: true}
   - type: input
     id: browser

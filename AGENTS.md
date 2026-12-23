@@ -2,7 +2,7 @@
 
 The short entry point for coding agents and contributors. [CONTRIBUTING.md](CONTRIBUTING.md) is the long form and wins where they differ. `CLAUDE.md` imports this file.
 
-`jekyll-component-assistant` (`jca`) is a Jekyll kit that has one assistant interface of its own for explaining how AI services work; one YAML scene gives the still, the web playback, the printed page, the MP4 and the PNGs. It builds on GitHub Pages (`github-pages` 232, `--safe`, no custom plugins). Sites copy it; it is not a gem or an npm package.
+`jekyll-component-assistant` (`jca`) is a Jekyll kit that has one assistant interface of its own for explaining how AI services work; one YAML scene gives the still, the web playback, the printed page, the WebM film and the WebP images. It builds on GitHub Pages (`github-pages` 232, `--safe`, no custom plugins). Sites copy it; it is not a gem or an npm package.
 
 ## Read order
 
