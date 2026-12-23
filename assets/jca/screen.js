@@ -1,0 +1,44 @@
+/*! jekyll-component-assistant 0.1.0 | MIT | https://github.com/modootoday/jekyll-component-assistant */
+// 계산한 상태를 Jekyll이 그린 화면에 옮긴다. 값은 모두 state.js에서 오고, 여기서는 아무것도 계산하지 않는다.
+
+/** 흘러나올 단위. 줄 묶음은 줄마다, 글은 낱말마다다. */
+function units(box) {
+  box.classList.remove("jca-empty");
+  return box.classList.contains("jca-rows") ? [...box.children] : [...box.children].flatMap((p) => [...p.children]);
+}
+
+export class Screen {
+  constructor(figure) {
+    const all = (q, key) => [...figure.querySelectorAll(q)].map((el) => [el.dataset[key], el]);
+    this.camera = figure.querySelector(".jca-camera");
+    this.items = new Map(all("[data-jca-id]", "jcaId"));
+    this.values = all("[data-jca-value]", "jcaValue");
+    this.streams = all("[data-jca-stream]", "jcaStream").map(([id, el]) => [id, units(el)]);
+  }
+
+  paint(s) {
+    const cursor = this.items.get("pointer");
+    for (const name of ["x", "y", "press"]) cursor.style.setProperty(`--${name}`, s[name]);
+    this.camera.style.setProperty("--wave", s.wave);
+    ["--fx", "--fy", "--fw", "--fh"].forEach((name, i) => this.camera.style.setProperty(name, s.focus[i]));
+    for (const [id, el] of this.items) {
+      const mark = s.mark[id] ?? 0, part = s.parts[id];
+      el.toggleAttribute("data-jca-mark", mark > 0);
+      if (mark > 0) el.style.setProperty("--mark", mark);
+      if (!part) continue;
+      el.dataset.jcaState = part.state;
+      el.toggleAttribute("data-jca-away", part.in === 0);
+      el.style.setProperty("--in", part.in);
+      el.style.setProperty("--fold", part.fold);
+      for (const n of el.querySelectorAll("[data-jca-number]")) n.textContent = s.number[id] ?? 0;
+    }
+    for (const [id, el] of this.values) {
+      el.textContent = s.typed[id] ?? "";
+      el.closest(".jca-part").toggleAttribute("data-jca-filled", el.textContent !== "");
+    }
+    for (const [id, list] of this.streams) {
+      const n = Math.floor((s.shown[id] ?? 1) * list.length + 1e-9);
+      list.forEach((el, i) => { el.classList.toggle("jca-off", i >= n); if (el.matches(".jca-item")) el.classList.toggle("jca-now", i === n - 1); });
+    }
+  }
+}

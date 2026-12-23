@@ -1,7 +1,7 @@
 ---
 id: adr:jca/20261223001004
 title: "Screens are composed from typed parts in regions, with a wide and a compact layout"
-status: draft
+status: active
 created: 2026-12-23T00:10:04Z
 updated: 2026-12-23T00:10:04Z
 rel:
@@ -26,7 +26,8 @@ The one screen is a fixed file with coordinates typed by hand. The research foun
 
 - Every shell except `phone` and `terminal` has a `wide` and a `compact` layout. The canvas chooses: `wide`, `classic` and `card` are wide, the four others compact. `compact` is 320 units wide and 480 high: one region at a time, sidebar as a drawer, menus as bottom sheets. At 320, text of 13 units still reaches the floor of 11.1 inside the safe area of `vertical`; at 375 it would not.
 - `phone` is the compact arrangement with a phone's outline, 320 by 640, and a touch dot as the pointer. `{% include jca/scene.html scene="…" shell="phone" %}` shows any scene in it, on any canvas.
-- The markup is the same in every layout. The layout is an attribute on the figure, `data-jca-layout`, and only CSS reads it, so the exporter can switch without a new build.
+- A page that is read on phones uses a compact canvas: at 320 CSS px a wide screen of 480 units would leave body text at about 9 px. Both demo scenes default to `portrait`.
+- The markup is the same in every layout, and text that is streamed is split into words by Jekyll, not by the script, so the still and the playback place every letter alike. The layout is an attribute on the figure, `data-jca-layout`, and only CSS reads it, so the exporter can switch without a new build.
 - The terminal is sized in columns and rows: 80×24, 120×40, and 40 columns for `compact`. The grid sets each cell's width, and a Korean character takes two cells, whatever the font does.
 
 **Geometry**

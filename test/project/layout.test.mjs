@@ -8,10 +8,10 @@ const MAX_FILES = 12, MAX_LINES = 150, MAX_TEST_LINES = 300;
 const FLAT_OK = new Set([".", ".spec/adr"]); // standard repository files; one dated record per file
 const LONG_OK = {}; // "path": "reason"
 // Measured gzip size plus 10 %, rounded up to 128 bytes. Move a cap in the commit that changes the file.
-const GZIP_CAPS = { "assets/jca/jca.css": 3584, "assets/jca/jca.js": 2560, "assets/jca/scenes.css": 896, "assets/jca/state.js": 1920 };
+const GZIP_CAPS = { "assets/jca/jca.js": 2304, "assets/jca/screen.js": 1408, "assets/jca/state.js": 2432 }; // jca.css is built from its parts; test/check.mjs measures it
 
 const limit = (f) => (/\.test\.mjs$|^test\/check\.mjs$/.test(f) ? MAX_TEST_LINES : MAX_LINES);
-const code = files.filter((f) => /^(script|assets|test)\//.test(f) && /\.(m?js|css)$|^script\/hooks\//.test(f));
+const code = files.filter((f) => /^(script|assets|test|_includes)\//.test(f) && /\.(m?js|css)$|^script\/hooks\//.test(f));
 
 test("directories hold at most 12 files", () => {
   const count = {};
@@ -26,8 +26,8 @@ test("code files are short", () => {
   assert.deepEqual(Object.keys(LONG_OK).filter((f) => !code.includes(f) || lines(f) <= limit(f)), [], "remove from LONG_OK");
 });
 
-test("shipped CSS and JavaScript stay under their gzip caps", () => {
-  assert.deepEqual(files.filter((f) => /^assets\/jca\/.*\.(js|css)$/.test(f)).sort(), Object.keys(GZIP_CAPS).sort(), "one cap per file");
+test("shipped JavaScript stays under its gzip caps", () => {
+  assert.deepEqual(files.filter((f) => /^assets\/jca\/.*\.js$/.test(f)).sort(), Object.keys(GZIP_CAPS).sort(), "one cap per file");
   const over = Object.entries(GZIP_CAPS).map(([f, cap]) => [f, gzipSync(read(f), { level: 9 }).length, cap]).filter(([, n, cap]) => n > cap);
   assert.deepEqual(over, []);
 });

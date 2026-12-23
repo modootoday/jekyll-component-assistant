@@ -1,0 +1,11 @@
+{%- comment -%}
+어시스턴트의 답. blocks마다 한 문단이고, item이면 목록, cite는 출처 번호다. 낱말마다 흘러나온다.
+낱말을 여기서 나누어야 재생할 때와 글자 위치가 같다. 목록의 점은 첫 낱말과 함께 나온다. 번호는 마지막 낱말에 묶어 혼자 다음 줄로 떨어지지 않게 한다.
+{%- endcomment -%}
+<div class="jca-part jca-answer{% if _empty %} jca-empty{% endif %}"{{ _at }} data-jca-stream="{{ _p.id }}">
+{%- for _b in _p.blocks %}<p{% if _b.item %} class="jca-li"{% endif %} data-jca-lines="{{ _b.lines | join: ' ' | default: 1 }}">
+{%- assign _dot = "" -%}{%- if _b.item -%}{%- assign _dot = '<span class="jca-dot"></span>' -%}{%- endif -%}
+{%- assign _words = _b.text | escape | split: " " -%}
+{%- for _w in _words %}{% if forloop.last %}<span class="jca-last">{{ _dot }}{{ _w }}{% for _c in _b.cite %}<span class="jca-cite">{{ _c }}</span>{% endfor %}</span>{% else %}<span>{{ _dot }}{{ _w }} </span>{% endif %}{% assign _dot = "" %}{% endfor -%}
+</p>{% endfor -%}
+</div>

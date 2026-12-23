@@ -38,33 +38,50 @@ export function ranges(scene) {
 /** 카메라가 단계의 첫 프레임부터 움직이는 길이. 0.8초이고, 단계가 짧으면 단계의 40%다. */
 export const cameraFrames = (scene, seq) => Math.min(0.8 * scene.fps, 0.4 * seq.durationInFrames);
 
-/** 한 프레임의 화면 상태. 같은 장면과 프레임이면 늘 같은 값이다. 60fps로 뽑을 수 있게 소수 프레임도 받는다. */
-export function stateAt(scene, frame) {
+// 사라진 상태는 자리를 차지하지 않고, 접힌 상태는 속의 줄을 닫는다.
+const away = (state) => state === "hidden" || state === "closed";
+const show = (off, was, p) => round(off ? (was ? 0 : 1 - p) : was ? p : 1);
+const part = (from, state, p) => {
+  // 나타나거나 사라지는 동안에는 접힌 채로, 또는 펼친 채로 있는다
+  const gone = away(state), come = away(from), shut = state === "folded", was = from === "folded";
+  return { state, from, in: show(gone, come, p), fold: gone || come ? +!(gone ? was : shut) : show(shut, was, p) };
+};
+
+/**
+ * 한 프레임의 화면 상태. 같은 장면과 프레임, 배치면 늘 같은 값이다. 60fps로 뽑을 수 있게 소수 프레임도 받는다.
+ * parts는 부품마다 상태와 나타난 정도(in), 펼친 정도(fold), shown은 흘러나온 정도, number는 숫자다.
+ */
+export function stateAt(scene, frame, layout = "wide") {
   const f = Math.min(durationInFrames(scene) - 1, Math.max(0, frame));
-  const whole = [0, 0, scene.width, scene.height];
-  const state = { frame: f, step: 0, x: scene.cursor.x, y: scene.cursor.y, press: 0, focus: whole, set: {}, typed: {}, mark: {} };
+  const [w, h] = scene.layouts[layout], whole = [0, 0, w, h];
+  const state = { frame: f, step: 0, x: Math.round(scene.cursor[0] * w), y: Math.round(scene.cursor[1] * h), press: 0, wave: 0, focus: whole, parts: {}, typed: {}, shown: {}, number: {}, mark: {} };
+  for (const [id, v] of Object.entries(scene.states ?? {})) state.parts[id] = part(v, v, 1);
+  for (const a of scene.sequences.flatMap((s) => s.actions ?? [])) if (a.action === "stream") state.shown[a.target] = 0;
   let start = 0;
   for (const [i, seq] of scene.sequences.entries()) {
     if (f < start) break;
-    const geo = scene.geometry?.wide?.[seq.name];
+    const geo = scene.geometry?.[layout]?.[seq.name];
     state.step = i;
     state.mark = {}; // 강조는 그 단계 안에서만 보인다
+    state.wave = round((Math.max(0, start + seq.durationInFrames - 1 - f) / (1.2 * scene.fps)) % 1); // 도는 표시. 단계의 마지막 프레임에서 0이 된다
     const to = geo?.focus ?? whole, moved = ease(clamp((f - start) / cameraFrames(scene, seq)));
     state.focus = state.focus.map((v, k) => mix(v, to[k], moved));
     for (const a of seq.actions ?? []) {
-      const p = clamp((f - start - a.fromFrame) / a.durationInFrames);
+      const id = a.target, p = clamp((f - start - a.fromFrame) / a.durationInFrames);
       if (p <= 0) continue;
       if (a.action === "move") {
-        const point = geo?.points?.[a.target];
-        if (!point) throw new Error(`jca: ${seq.name}/${a.target}의 위치가 없습니다. node script/measure.mjs를 실행하세요.`);
+        const point = geo?.points?.[id];
+        if (!point) throw new Error(`jca: ${seq.name}/${id}의 위치가 없습니다. node script/measure.mjs를 실행하세요.`);
         state.x = mix(state.x, point[0], ease(p));
         state.y = mix(state.y, point[1], ease(p));
       } else if (a.action === "press") state.press = p < 1 ? round(p) : 0;
-      else if (a.action === "set") state.set[a.target] = { state: a.state, p: round(1 - (1 - p) ** 3) };
-      else if (a.action === "mark") state.mark[a.target] = round(p);
+      else if (a.action === "set") state.parts[id] = part(state.parts[id]?.state, a.state, round(1 - (1 - p) ** 3));
+      else if (a.action === "mark") state.mark[id] = round(p);
+      else if (a.action === "stream") state.shown[id] = p;
+      else if (a.action === "progress") state.number[id] = Math.round(mix(state.number[id] ?? 0, a.to, p));
       else if (a.action === "type") {
         const keys = keystrokes(a.text);
-        state.typed[a.target] = p < 1 ? (keys[Math.floor(p * keys.length) - 1] ?? "") : a.text;
+        state.typed[id] = p < 1 ? (keys[Math.floor(p * keys.length) - 1] ?? "") : a.text;
       } else throw new Error(`jca: 모르는 동작 ${a.action}`);
     }
     start += seq.durationInFrames;

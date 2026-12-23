@@ -1,7 +1,7 @@
 ---
 id: adr:jca/20261223001006
 title: Actions set named states on overlapping tracks
-status: draft
+status: active
 created: 2026-12-23T00:10:06Z
 updated: 2026-12-23T00:10:06Z
 rel:
@@ -24,7 +24,7 @@ The scenes proposed by the six product studies need far more than `move`, `highl
 | `press` | click, tap or key; shows a ring, a touch dot or a key cap | nothing remains |
 | `set` | a part changes to a named state, with a transition its kind defines | the state |
 | `type` | text enters a field, Korean letter by letter | the full text |
-| `stream` | content appears `by: word` (default) or `row`; `line` comes with code | all of it |
+| `stream` | content appears piece by piece; the kind decides the piece: words in an answer, rows in an activity, lines in code | all of it |
 | `progress` | a number runs from its last value, 0 at first, `to` a new one: percent, seconds, count | the last value |
 | `mark` | outline or spotlight on a part, during the step | gone with the next step |
 

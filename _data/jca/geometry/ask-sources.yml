@@ -1,0 +1,40 @@
+# Written by script/measure.mjs. Do not edit.
+wide:
+  ask:
+    focus: [0, 276, 480, 84]
+    points: {composer: [285, 328], composer-send: [445, 328]}
+  think:
+    focus: [11, 33, 458, 206]
+    points: {}
+  answer:
+    focus: [11, 74, 458, 195]
+    points: {}
+  sources:
+    focus: [11, 131, 458, 182]
+    points: {sources-button: [141, 177]}
+compact:
+  ask:
+    focus: [0, 396, 320, 84]
+    points: {composer: [189, 448], composer-send: [285, 448]}
+  think:
+    focus: [0, 33, 320, 206]
+    points: {}
+  answer:
+    focus: [0, 85, 320, 218]
+    points: {}
+  sources:
+    focus: [0, 251, 320, 182]
+    points: {sources-button: [121, 297]}
+phone:
+  ask:
+    focus: [0, 546, 320, 94]
+    points: {composer: [189, 598], composer-send: [285, 598]}
+  think:
+    focus: [0, 63, 320, 206]
+    points: {}
+  answer:
+    focus: [0, 115, 320, 218]
+    points: {}
+  sources:
+    focus: [0, 296, 320, 182]
+    points: {sources-button: [121, 343]}

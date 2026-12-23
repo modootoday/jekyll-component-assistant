@@ -1,6 +1,7 @@
 /*! jekyll-component-assistant 0.1.0 | MIT | https://github.com/modootoday/jekyll-component-assistant */
 // Jekyll이 그린 정지 화면 위에서 움직임만 맡는다. 화면은 프레임 번호만으로 정해지고 시계나 이전 상태를 읽지 않는다.
 
+import { Screen } from "./screen.js";
 import { durationInFrames, ranges, stateAt } from "./state.js";
 
 const players = new WeakMap();
@@ -13,9 +14,7 @@ export class Player {
     this.total = durationInFrames(this.scene);
     this.ranges = ranges(this.scene);
     this.stillFrame = (this.ranges.find((r) => r.name === this.scene.still) ?? this.ranges.at(-1)).last;
-    this.cursor = figure.querySelector(".jca-cursor");
-    this.camera = figure.querySelector(".jca-camera");
-    this.items = new Map([...figure.querySelectorAll("[data-jca-id]")].map((el) => [el.dataset.jcaId, el]));
+    this.screen = new Screen(figure);
     this.steps = [...figure.querySelectorAll(".jca-steps > li")];
     this.frame = this.stillFrame;
     this.untouched = true; // 처음 재생은 정지 화면이 아니라 첫 프레임부터
@@ -30,30 +29,9 @@ export class Player {
   }
 
   render(frame) {
-    const s = stateAt(this.scene, Math.floor(frame));
+    const s = stateAt(this.scene, Math.floor(frame), this.figure.dataset.jcaLayout);
     this.frame = s.frame;
-    this.cursor.style.setProperty("--x", s.x);
-    this.cursor.style.setProperty("--y", s.y);
-    this.cursor.style.setProperty("--press", s.press);
-    ["--fx", "--fy", "--fw", "--fh"].forEach((name, i) => this.camera.style.setProperty(name, s.focus[i]));
-    for (const [id, el] of this.items) {
-      const mark = s.mark[id] ?? 0;
-      el.toggleAttribute("data-jca-mark", mark > 0);
-      if (mark > 0) el.style.setProperty("--mark", mark);
-      if (el.classList.contains("jca-overlay")) {
-        const { state, p } = s.set[id] ?? { state: "closed", p: 1 };
-        const open = state === "open" ? p : 1 - p;
-        el.hidden = open === 0;
-        el.style.setProperty("--open", open);
-      }
-      const value = el.querySelector(":scope > [data-jca-value]");
-      if (value) {
-        const text = s.typed[id] ?? "";
-        value.textContent = text;
-        el.classList.toggle("jca-filled", text !== "");
-        el.closest(".jca-dialog")?.classList.toggle("jca-filled", text !== "");
-      }
-    }
+    this.screen.paint(s);
     this.steps.forEach((li, i) => (i === s.step ? li.setAttribute("aria-current", "step") : li.removeAttribute("aria-current")));
     this.step = s.step;
     this.#sync();

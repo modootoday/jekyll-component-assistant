@@ -1,0 +1,43 @@
+/* 화면 안의 크기는 모두 --u의 배수다. --u는 캔버스 폭을 --cw로 나눈 값이라 폭이 바뀌어도 배치와 줄바꿈이 같다. */
+
+/* 색. 사이트가 --jca-* 값을 바꿔 쓸 수 있다. 인쇄는 늘 밝은 색이다. */
+.jca { --jca-bg: #ffffff; --jca-side: #fafafa; --jca-fg: #171717; --jca-sub: #6b6b6b; --jca-line: #e5e5e5; --jca-panel: #ffffff; --jca-soft: #f5f5f5; --jca-accent: #b94022; --jca-focus: #b94022; --jca-solid: #b94022; --jca-on-solid: #ffffff; --jca-mark: #d94925; --jca-dim: rgba(0,0,0,.4); }
+@media screen and (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .jca:not([data-jca-scheme="light"]) { --jca-bg: #0a0a0a; --jca-side: #171717; --jca-fg: #fafafa; --jca-sub: #a1a1a1; --jca-line: #2e2e2e; --jca-panel: #1c1c1c; --jca-soft: #262626; --jca-accent: #e96346; --jca-focus: #e96346; --jca-solid: #e96346; --jca-on-solid: #0a0a0a; --jca-mark: #e96346; --jca-dim: rgba(0,0,0,.6); } }
+@media screen { :root[data-theme="dark"] .jca:not([data-jca-scheme="light"]), .jca[data-jca-scheme="dark"] { --jca-bg: #0a0a0a; --jca-side: #171717; --jca-fg: #fafafa; --jca-sub: #a1a1a1; --jca-line: #2e2e2e; --jca-panel: #1c1c1c; --jca-soft: #262626; --jca-accent: #e96346; --jca-focus: #e96346; --jca-solid: #e96346; --jca-on-solid: #0a0a0a; --jca-mark: #e96346; --jca-dim: rgba(0,0,0,.6); } }
+
+/* 정지 화면의 값. 재생할 때는 jca.js가 요소마다 바꾼다. 장면마다 다른 값은 data.css에 있다. */
+.jca { --press: 0; --in: 1; --fold: 1; --mark: 1; --wave: 0; }
+.jca { --u: .7px; box-sizing: border-box; width: 100%; max-width: min(35rem, calc(36rem * var(--cw) / var(--ch))); margin: 1.5rem auto; padding: 0; color: inherit; }
+.jca *, .jca *::before, .jca *::after { box-sizing: border-box; }
+.jca [hidden] { display: none !important; }
+.jca-part[data-jca-away] { display: none; }
+.jca-part[data-jca-state="folded"] { --fold: 0; }
+.jca-frame { container-type: inline-size; overflow: hidden; border: 1px solid var(--jca-line); border-radius: 12px; background: var(--jca-bg); }
+@supports (width: 1cqw) { .jca-stage { --u: calc(100cqw / var(--cw)); } }
+.jca-stage { position: relative; overflow: hidden; width: 100%; height: calc(var(--ch) * var(--u)); color: var(--jca-fg); background: var(--jca-soft); font: 400 calc(15 * var(--u))/1.4 "Pretendard Variable", Pretendard, system-ui, -apple-system, "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", sans-serif; letter-spacing: 0; text-align: start; word-break: keep-all; user-select: none; -webkit-user-select: none; }
+.jca-stage i { flex: 1; }
+.jca-stage p { margin: 0; }
+.jca-stage b { font-weight: 700; }
+.jca-stage .jca-icon { display: block; flex: none; width: calc(20 * var(--u)); height: calc(20 * var(--u)); margin: 0; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
+
+/* 카메라: 상자(--fx, --fy, --fw, --fh)가 안전 영역에 꽉 차는 배율(--s)과 위치(--tx, --ty). */
+/* 가운데에 맞추고(--mx, --my), 화면 끝이 드러나지 않게 당기고(--ex, --ey), 화면이 캔버스보다 작으면 안전 영역 가운데에 두고(--rx, --ry), 그래도 상자가 안전 영역을 벗어나지 않게 한다. */
+.jca-camera { position: absolute; top: 0; left: 0; overflow: hidden; width: calc(var(--w) * var(--u)); height: calc(var(--h) * var(--u)); background: var(--jca-bg); transform-origin: 0 0;
+  --s: min(var(--zoom), (var(--cw) - var(--sl) - var(--sr)) / var(--fw), (var(--ch) - var(--st) - var(--sb)) / var(--fh));
+  --gx: calc(var(--cw) - var(--w) * var(--s)); --gy: calc(var(--ch) - var(--h) * var(--s));
+  --mx: calc((var(--cw) + var(--sl) - var(--sr)) / 2 - (var(--fx) + var(--fw) / 2) * var(--s)); --my: calc((var(--ch) + var(--st) - var(--sb)) / 2 - (var(--fy) + var(--fh) / 2) * var(--s));
+  --rx: clamp(0, (max(0, var(--gx)) + var(--sl) - var(--sr)) / 2, max(0, var(--gx))); --ry: clamp(0, (max(0, var(--gy)) + var(--st) - var(--sb)) / 2, max(0, var(--gy)));
+  --ex: clamp(min(var(--gx), var(--rx)), var(--mx), var(--rx)); --ey: clamp(min(var(--gy), var(--ry)), var(--my), var(--ry));
+  --tx: clamp(var(--sl) - var(--fx) * var(--s), var(--ex), var(--cw) - var(--sr) - (var(--fx) + var(--fw)) * var(--s));
+  --ty: clamp(var(--st) - var(--fy) * var(--s), var(--ey), var(--ch) - var(--sb) - (var(--fy) + var(--fh)) * var(--s));
+  transform: translate(calc(var(--tx) * var(--u)), calc(var(--ty) * var(--u))) scale(var(--s)); }
+
+/* 줄이 바뀔 수 있는 글은 줄 수를 미리 잡아 둔다. 글꼴이 달라도 아래 부품이 움직이지 않는다. 앞 숫자는 넓은 배치, 뒤는 좁은 배치다. */
+.jca-stage [data-jca-lines] { min-height: calc(var(--wl) * 1lh); }
+.jca:not([data-jca-layout="wide"]) [data-jca-lines] { min-height: calc(var(--cl) * 1lh); }
+[data-jca-lines^="1"] { --wl: 1; } [data-jca-lines$="1"] { --cl: 1; }
+[data-jca-lines^="2"] { --wl: 2; } [data-jca-lines$="2"] { --cl: 2; }
+[data-jca-lines^="3"] { --wl: 3; } [data-jca-lines$="3"] { --cl: 3; }
+[data-jca-lines^="4"] { --wl: 4; } [data-jca-lines$="4"] { --cl: 4; }
+[data-jca-lines^="5"] { --wl: 5; } [data-jca-lines$="5"] { --cl: 5; }
+[data-jca-lines^="6"] { --wl: 6; } [data-jca-lines$="6"] { --cl: 6; }

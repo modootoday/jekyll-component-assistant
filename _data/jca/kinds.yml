@@ -1,0 +1,12 @@
+# 부품 종류마다 쓸 수 있는 상태. 첫 번째가 기본값이다. 여기 없는 상태를 쓰면 빌드한 자리에 오류가 보인다.
+# hidden과 closed는 자리를 차지하지 않고, folded는 속의 줄을 접는다(adr:jca/20261223001006).
+nav: [shown, hidden]
+greeting: [shown, hidden]
+message: [shown, hidden]
+answer: [shown, hidden]
+activity: [live, folded, open, hidden]
+sources: [folded, open, hidden]
+composer: [idle, ready, working]
+dialog: [closed, open]
+side: [closed, open]        # 왼쪽 메뉴. 넓은 배치에서는 늘 보인다
+pointer: [shown, hidden]    # 커서

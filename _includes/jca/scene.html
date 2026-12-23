@@ -3,32 +3,57 @@
   {% raw %}{% include jca/scene.html scene="new-project" canvas="vertical" still="press-add" steps=false %}{% endraw %}
 scene  _data/jca/scenes의 파일 이름(필수)
 canvas _data/jca/canvases.yml의 이름, 기본값은 장면의 canvas
+shell  window 또는 phone, 기본값은 장면의 shell
 still  정지 화면으로 보일 단계 이름, 기본값은 장면의 still
 scheme light 또는 dark로 고정한다. 없으면 페이지를 따른다
 steps  false면 단계 글을 숨긴다(글은 화면 설명에 남는다)
 정지 화면은 still 단계의 마지막 프레임이다. state.js의 stateAt과 같은 규칙으로 동작을 차례로 접는다.
-커서와 카메라의 숫자는 assets/jca/scenes.css에 있다. style 속성은 엄격한 CSP가 막으므로 쓰지 않는다.
+커서와 카메라의 숫자는 _includes/jca/css/data.css에 있다. style 속성은 엄격한 CSP가 막으므로 쓰지 않는다.
 {%- endcomment -%}
 {%- assign _sc = site.data.jca.scenes[include.scene] -%}
 {%- assign _cn = include.canvas | default: _sc.canvas -%}
+{%- assign _shell = include.shell | default: _sc.shell | default: "window" -%}
 {%- assign _still = include.still | default: _sc.still -%}
-{%- assign _err = "" -%}
+{%- assign _err = "" -%}{%- assign _none = "" | split: "" -%}
 {%- if _sc == nil -%}{%- capture _err %}장면 “{{ include.scene }}”가 없습니다.{% endcapture -%}
 {%- elsif site.data.jca.canvases[_cn] == nil -%}{%- capture _err %}캔버스 “{{ _cn }}”가 없습니다.{% endcapture -%}
+{%- elsif _shell != "window" and _shell != "phone" -%}{%- capture _err %}화면 틀 “{{ _shell }}”가 없습니다.{% endcapture -%}
 {%- endif -%}
-{%- assign _st = "|" -%}{%- assign _ty = "" -%}{%- assign _mk = "|" -%}{%- assign _n = 0 -%}{%- assign _found = false -%}
+{%- assign _layout = site.data.jca.canvases[_cn].layout -%}{%- if _shell == "phone" -%}{%- assign _layout = "phone" -%}{%- endif -%}
+{%- comment -%}부품의 첫 상태. _st는 "|id=상태"를 이어 붙인 글이고, 마지막 것이 지금 상태다. _ok는 쓸 수 있는 상태다.{%- endcomment -%}
+{%- assign _side = _sc.side.parts | default: _none -%}{%- assign _main = _sc.main | default: _none -%}{%- assign _over = _sc.over | default: _none -%}
+{%- assign _all = _side | concat: _main | concat: _over -%}
+{%- assign _st = "|side=" | append: _sc.side.state | append: "|pointer=shown|" -%}{%- assign _ok = "|side:open|side:closed|pointer:shown|pointer:hidden|" -%}
+{%- unless _sc.side.state -%}{%- assign _st = "|side=closed|pointer=shown|" -%}{%- endunless -%}
+{%- for _p in _all -%}
+  {%- assign _k = site.data.jca.kinds[_p.kind] -%}
+  {%- if _k == nil -%}{%- capture _err %}모르는 부품 종류 “{{ _p.kind }}”가 있습니다.{% endcapture -%}{%- endif -%}
+  {%- if _p.id -%}
+    {%- for _v in _k -%}{%- assign _ok = _ok | append: _p.id | append: ":" | append: _v | append: "|" -%}{%- endfor -%}
+    {%- assign _v = _p.state | default: _k[0] -%}{%- assign _st = _st | append: _p.id | append: "=" | append: _v | append: "|" -%}
+    {%- capture _t %}|{{ _p.id }}:{{ _v }}|{% endcapture -%}
+    {%- unless _ok contains _t -%}{%- capture _err %}부품 “{{ _p.id }}”에 모르는 상태 “{{ _v }}”가 있습니다.{% endcapture -%}{%- endunless -%}
+  {%- endif -%}
+{%- endfor -%}
+{%- assign _first = _st | remove_first: "|" | split: "|" -%}
+{%- assign _ty = "" -%}{%- assign _pr = "|" -%}{%- assign _mk = "|" -%}{%- assign _wait = "|" -%}{%- assign _n = 0 -%}{%- assign _found = false -%}
 {%- for _q in _sc.sequences -%}
-  {%- assign _mk = "|" -%}{%- assign _n = forloop.index -%}
+  {%- unless _found -%}{%- assign _mk = "|" -%}{%- assign _n = forloop.index -%}{%- endunless -%}
   {%- for _a in _q.actions -%}
     {%- case _a.action -%}
     {%- when "move", "press" -%}
-    {%- when "set" -%}{%- assign _st = _st | append: _a.target | append: "=" | append: _a.state | append: "|" -%}
-    {%- when "type" -%}{%- assign _ty = _ty | append: "|" | append: _a.target | append: "=" | append: _a.text -%}
-    {%- when "mark" -%}{%- assign _mk = _mk | append: _a.target | append: "|" -%}
+    {%- when "set" -%}
+      {%- capture _t %}|{{ _a.target }}:{{ _a.state }}|{% endcapture -%}
+      {%- unless _ok contains _t -%}{%- capture _err %}단계 “{{ _q.name }}”에서 “{{ _a.target }}”를 모르는 상태 “{{ _a.state }}”로 바꿉니다.{% endcapture -%}{%- endunless -%}
+      {%- unless _found -%}{%- assign _st = _st | append: _a.target | append: "=" | append: _a.state | append: "|" -%}{%- endunless -%}
+    {%- when "type" -%}{%- unless _found -%}{%- assign _ty = _ty | append: "|" | append: _a.target | append: "=" | append: _a.text -%}{%- endunless -%}
+    {%- when "progress" -%}{%- unless _found -%}{%- assign _pr = _pr | append: _a.target | append: "=" | append: _a.to | append: "|" -%}{%- endunless -%}
+    {%- when "stream" -%}{%- if _found -%}{%- assign _wait = _wait | append: _a.target | append: "|" -%}{%- endif -%}
+    {%- when "mark" -%}{%- unless _found -%}{%- assign _mk = _mk | append: _a.target | append: "|" -%}{%- endunless -%}
     {%- else -%}{%- capture _err %}단계 “{{ _q.name }}”에 모르는 동작 “{{ _a.action }}”가 있습니다.{% endcapture -%}
     {%- endcase -%}
   {%- endfor -%}
-  {%- if _q.name == _still -%}{%- assign _found = true -%}{%- break -%}{%- endif -%}
+  {%- if _q.name == _still -%}{%- assign _found = true -%}{%- endif -%}
 {%- endfor -%}
 {%- if _err == "" and _found == false -%}{%- capture _err %}장면 “{{ include.scene }}”에 단계 “{{ _still }}”가 없습니다.{% endcapture -%}{%- endif -%}
 {%- if _err != "" -%}
@@ -36,15 +61,24 @@ steps  false면 단계 글을 숨긴다(글은 화면 설명에 남는다)
 {%- else -%}
 {%- assign _lang = include.lang | default: page.lang | default: site.lang | default: "ko" -%}
 {%- assign _lb = site.data.jca.labels[_lang] | default: site.data.jca.labels.ko -%}
-<figure class="jca" data-jca-scene="{{ include.scene }}" data-jca-canvas="{{ _cn }}"{% if include.scheme %} data-jca-scheme="{{ include.scheme }}"{% endif %} data-jca-still="{{ _still }}">
+{%- assign _sv = _st | split: "|side=" | last | split: "|" | first -%}{%- assign _pv = _st | split: "|pointer=" | last | split: "|" | first -%}
+<figure class="jca" data-jca-scene="{{ include.scene }}" data-jca-canvas="{{ _cn }}" data-jca-layout="{{ _layout }}"{% if include.scheme %} data-jca-scheme="{{ include.scheme }}"{% endif %} data-jca-still="{{ _still }}">
 <div class="jca-frame"><div class="jca-stage" role="img" aria-label="{{ _sc.description | escape }}">
-<div class="jca-camera">
-{% include jca/screens/{{ _sc.screen }}.html ui=_sc.ui states=_st typed=_ty marks=_mk %}
-<div class="jca-cursor"><span class="jca-ring"></span>{% include jca/icon.html name="mouse-pointer-2" %}</div>
+<div class="jca-camera{% if _sc.side %} jca-has-side{% endif %}">
+{% if _sc.side %}<div class="jca-part jca-side" data-jca-id="side" data-jca-state="{{ _sv }}"{% if _sv == "closed" %} data-jca-away{% endif %}>
+<div class="jca-brand"><b>{{ _sc.name | escape }}</b>{% include jca/icon.html name="chevron-down" %}<i></i>{% include jca/icon.html name="search" %}{% include jca/icon.html name="panel-left" %}</div>
+{% for _p in _side %}{% include jca/part.html %}{% endfor %}</div>{% endif %}
+<div class="jca-main">
+<div class="jca-bar">{% include jca/icon.html name="menu" %}<b>{{ _sc.name | escape }}</b><i></i>{% include jca/icon.html name="square-pen" %}</div>
+<div class="jca-thread"><div class="jca-list">{% for _p in _main %}{% if _p.kind != "composer" %}{% include jca/part.html %}{% endif %}{% endfor %}</div></div>
+{% for _p in _main %}{% if _p.kind == "composer" %}{% include jca/part.html %}{% endif %}{% endfor %}
+</div>
+{% for _p in _over %}{% include jca/part.html %}{% endfor %}
+<div class="jca-part jca-cursor" data-jca-id="pointer" data-jca-state="{{ _pv }}"{% if _pv == "hidden" %} data-jca-away{% endif %}><span class="jca-ring"></span>{% include jca/icon.html name="mouse-pointer-2" %}</div>
 </div></div></div>
 {% unless include.steps == false %}<ol class="jca-steps">
 {%- for _q in _sc.sequences %}<li{% if forloop.index == _n %} aria-current="step"{% endif %}>{{ _q.label | escape }}</li>{% endfor -%}
 </ol>{% endunless %}
-<script type="application/json" data-jca-data>{"fps":{{ _sc.fps }},"width":{{ _sc.width }},"height":{{ _sc.height }},"still":{{ _still | jsonify }},"cursor":{{ _sc.cursor | jsonify }},"geometry":{{ site.data.jca.geometry[include.scene] | jsonify }},"sequences":{{ _sc.sequences | jsonify }},"labels":{{ _lb | jsonify }}}</script>
+<script type="application/json" data-jca-data>{"fps":{{ _sc.fps }},"layouts":{"wide":[{{ _sc.width }},{{ _sc.height }}],"compact":{{ site.data.jca.layouts.compact | jsonify }},"phone":{{ site.data.jca.layouts.phone | jsonify }}},"still":{{ _still | jsonify }},"cursor":{{ _sc.cursor | jsonify }},"states":{ {%- for _v in _first %}{% assign _t = _v | split: "=" %}{{ _t[0] | jsonify }}:{{ _t[1] | jsonify }}{% unless forloop.last %},{% endunless %}{% endfor -%} },"geometry":{{ site.data.jca.geometry[include.scene] | jsonify }},"sequences":{{ _sc.sequences | jsonify }},"labels":{{ _lb | jsonify }}}</script>
 </figure>
 {%- endif -%}

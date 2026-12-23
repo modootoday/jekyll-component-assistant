@@ -1,0 +1,9 @@
+/* 질문과 답 */
+.jca-message { align-self: flex-end; max-width: 85%; padding: calc(9 * var(--u)) calc(14 * var(--u)); border-radius: calc(16 * var(--u)) calc(16 * var(--u)) calc(4 * var(--u)); background: var(--jca-soft); }
+.jca-message p { line-height: calc(22 * var(--u)); }
+.jca-answer { display: grid; gap: calc(6 * var(--u)); line-height: calc(23 * var(--u)); }
+.jca-li { position: relative; padding-inline-start: calc(16 * var(--u)); }
+.jca-last { white-space: nowrap; }
+.jca-dot { position: absolute; top: calc(9 * var(--u)); left: calc(3 * var(--u)); width: calc(5 * var(--u)); height: calc(5 * var(--u)); border-radius: 50%; background: var(--jca-accent); }
+.jca-cite { display: inline-grid; place-items: center; flex: none; width: calc(19 * var(--u)); height: calc(19 * var(--u)); margin-inline-start: calc(4 * var(--u)); border-radius: calc(6 * var(--u)); background: var(--jca-soft); color: var(--jca-fg); font-size: calc(13 * var(--u)); font-weight: 600; line-height: 1; vertical-align: calc(1 * var(--u)); }
+.jca-answer.jca-empty, .jca-answer .jca-off { visibility: hidden; }

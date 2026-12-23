@@ -29,9 +29,10 @@ script/hooks/pre-push
 
 - Liquid only in `_includes/` and `_layouts/`: no custom Ruby plugins, no other gems.
 - No npm dependencies, in the kit or in its tools.
-- A frame is a function of its number: `stateAt` reads no clock, no earlier frame and no randomness. `_includes/jca/scene.html` and `assets/jca/scenes.css` fold the actions by the same rules, so a new action changes both sides in one commit.
+- A frame is a function of its number: `stateAt` reads no clock, no earlier frame and no randomness. `_includes/jca/scene.html` and `_includes/jca/css/data.css` fold the actions by the same rules, so a new action changes both sides in one commit.
 - Without JavaScript the still is complete.
 - The kit runs under `script-src 'self'; style-src 'self'`: no `style` attributes, inline scripts or HTML string sinks.
+- A screen is made of parts (`_data/jca/kinds.yml`, `_includes/jca/parts/`, `_includes/jca/css/`). The markup is the same in every layout; only CSS differs.
 - One design: no themes, nothing named after a service. A part is judged by what it can explain (adr:jca/20261223001000). Icons only from Lucide, through `script/icons.mjs`.
 - No company logos, brand fonts, official icons, service code or CSS. Service names only say which service is explained.
 - `assets/jca/` files have gzip caps in `test/project/layout.test.mjs`, changed in the same diff.

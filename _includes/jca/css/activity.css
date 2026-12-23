@@ -1,0 +1,18 @@
+/* 생각과 도구 사용, 출처. 머리줄과 접을 수 있는 줄(--fold)로 이루어진다. */
+.jca-head, .jca-item, .jca-chip { display: flex; align-items: center; white-space: nowrap; }
+.jca-head { gap: calc(7 * var(--u)); height: calc(24 * var(--u)); color: var(--jca-sub); font-size: calc(14 * var(--u)); font-weight: 600; font-variant-numeric: tabular-nums; }
+.jca-stage .jca-head .jca-icon { width: calc(17 * var(--u)); height: calc(17 * var(--u)); }
+.jca-head .jca-icon-loader-circle { color: var(--jca-accent); transform: rotate(calc(var(--wave) * -1turn)); }
+.jca-stage .jca-activity[data-jca-state="live"] :is(.jca-done, .jca-icon-lightbulb, .jca-icon-chevron-down), .jca-stage .jca-activity:not([data-jca-state="live"]) :is(.jca-live, .jca-icon-loader-circle) { display: none; }
+.jca-stage .jca-part[data-jca-state="open"] > :is(.jca-head, .jca-chip) .jca-icon-chevron-down { transform: rotate(180deg); }
+.jca-item { overflow: hidden; gap: calc(8 * var(--u)); height: calc(27 * var(--fold) * var(--u)); color: var(--jca-sub); font-size: calc(14 * var(--u)); opacity: var(--fold); }
+.jca-stage .jca-item .jca-icon { width: calc(17 * var(--u)); height: calc(17 * var(--u)); }
+.jca-activity .jca-rows { margin-inline-start: calc(8 * var(--u)); padding-inline-start: calc(15 * var(--u)); border-inline-start: calc(1.5 * var(--u)) solid var(--jca-line); }
+.jca-activity[data-jca-state="live"] .jca-now { color: var(--jca-fg); }
+.jca-rows.jca-empty > *, .jca-rows > .jca-off { display: none; }
+.jca-chip { width: fit-content; gap: calc(6 * var(--u)); height: calc(32 * var(--u)); padding: 0 calc(12 * var(--u)); border-radius: calc(16 * var(--u)); background: var(--jca-soft); font-size: calc(14 * var(--u)); font-weight: 600; }
+.jca-stage .jca-chip .jca-icon { width: calc(16 * var(--u)); height: calc(16 * var(--u)); }
+.jca-sources .jca-rows { padding-top: calc(5 * var(--fold) * var(--u)); }
+.jca-sources .jca-item { height: calc(32 * var(--fold) * var(--u)); color: var(--jca-fg); }
+.jca-sources .jca-cite { margin: 0; }
+.jca-sources small { color: var(--jca-sub); font-size: calc(13 * var(--u)); }

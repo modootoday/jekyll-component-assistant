@@ -93,13 +93,14 @@ Every change passes `npm run test:project`, `npm test` and `spec check`, with th
 
 | Change | Files to touch |
 | --- | --- |
-| Scene | `_data/jca/scenes/`; the demo page; `test/check.mjs`, which names the scenes it checks; look at `dist/sheet.light.png` and `dist/sheet.dark.png` |
+| Scene | `_data/jca/scenes/`; the demo page; `test/check.mjs`, which names the scenes it checks, and `measure.mjs`; look at `dist/sheet.light.png` and `dist/sheet.dark.png` |
 | Part or scene layout | `node script/measure.mjs`, and commit `_data/jca/geometry/` |
+| Kind of part | `_data/jca/kinds.yml`, `_includes/jca/parts/`, `_includes/jca/css/`; how it is drawn from a state in `assets/jca/screen.js`; the list in both READMEs |
 | Canvas | `_data/jca/canvases.yml`, with its export size and smallest text; the list in both READMEs |
 | Icon | `node script/icons.mjs <name>`; never edit `_data/jca/icons.yml` by hand |
-| Action | `stateAt` in `state.js` and the same fold in `_includes/jca/scene.html` or, for the cursor and the camera, `assets/jca/scenes.css`; the action table in both READMEs; an ADR when it changes the format |
+| Action | `stateAt` in `state.js` and the same fold in `_includes/jca/scene.html` or, for the cursor and the camera, `_includes/jca/css/data.css`; the action table in both READMEs; an ADR when it changes the format |
 | Include parameter | `_includes/jca/scene.html`; the parameter table in both READMEs |
-| File in `assets/jca/` | its cap in `test/project/layout.test.mjs`: measured gzip size plus 10 %, rounded up to 128 bytes |
+| File in `assets/jca/`, or a part's CSS | the cap in `test/project/layout.test.mjs`, or `CSS_CAP` in `test/check.mjs` for the built stylesheet: measured gzip size plus 10 %, rounded up to 128 bytes |
 | Rule, limit or exception | an ADR; `AGENTS.md` and this file; the test that enforces it |
 | Release | [RELEASING.md](RELEASING.md) |
 
@@ -116,7 +117,7 @@ A passing run shows that nothing is wrong, not that the picture is good. It writ
 1. **Standards first.** Where Jekyll, Bundler or npm fix a place or a name, use it.
 2. **One responsibility per file.** When a file grows a second job, split it.
 3. **Group by context.** A directory holds at most 12 files, the repository root and `.spec/adr/` apart.
-4. **Short files.** Code in `script/`, `assets/` and `test/` stays at 150 lines, a test at 300. Exceptions are listed with a reason in `LONG_OK`, and the test fails when one no longer applies.
+4. **Short files.** Code in `script/`, `assets/`, `_includes/` (CSS) and `test/` stays at 150 lines, a test at 300. Exceptions are listed with a reason in `LONG_OK`, and the test fails when one no longer applies.
 
 ## Conduct and security
 

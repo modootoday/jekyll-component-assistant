@@ -1,0 +1,16 @@
+{%- comment -%}
+부품 하나(_p)의 지금 상태를 골라 종류에 맞는 파일로 그린다. 값은 scene.html이 접어 둔 것을 쓴다.
+_v 상태, _at 부품의 속성, _val 입력한 글, _num 숫자, _empty 아직 흘러나오지 않은 내용인지
+{%- endcomment -%}
+{%- assign _v = _p.state | default: site.data.jca.kinds[_p.kind][0] -%}{%- assign _at = "" -%}{%- assign _val = "" -%}{%- assign _num = 0 -%}{%- assign _empty = false -%}
+{%- if _p.id -%}
+  {%- capture _t %}|{{ _p.id }}={% endcapture -%}
+  {%- assign _v = _st | split: _t | last | split: "|" | first -%}
+  {%- if _pr contains _t -%}{%- assign _num = _pr | split: _t | last | split: "|" | first -%}{%- endif -%}
+  {%- if _p.kind == "dialog" -%}{%- capture _t %}|{{ _p.id }}-field={% endcapture -%}{%- endif -%}
+  {%- if _ty contains _t -%}{%- assign _val = _ty | split: _t | last | split: "|" | first -%}{%- endif -%}
+  {%- capture _t %}|{{ _p.id }}|{% endcapture -%}
+  {%- if _wait contains _t -%}{%- assign _empty = true -%}{%- endif -%}
+{%- endif -%}
+{%- capture _at %}{% if _p.id %} data-jca-id="{{ _p.id }}"{% endif %} data-jca-state="{{ _v }}"{% if _v == "hidden" or _v == "closed" %} data-jca-away{% endif %}{% if _val != "" %} data-jca-filled{% endif %}{% if _p.id and _mk contains _t %} data-jca-mark{% endif %}{% endcapture -%}
+{% include jca/parts/{{ _p.kind }}.html %}
