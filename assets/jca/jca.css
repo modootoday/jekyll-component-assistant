@@ -16,4 +16,5 @@ layout: null
 {% include jca/css/controls.css %}
 {% include jca/css/shells/terminal.css %}
 {% include jca/css/shells/editor.css %}
+{% include jca/css/stage/staging.css %}
 {% include jca/css/data.css %}

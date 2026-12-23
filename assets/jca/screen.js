@@ -11,6 +11,7 @@ export class Screen {
   constructor(figure) {
     const all = (q, key) => [...figure.querySelectorAll(q)].map((el) => [el.dataset[key], el]);
     this.camera = figure.querySelector(".jca-camera");
+    this.keys = figure.querySelector(".jca-keys");
     this.items = new Map(all("[data-jca-id]", "jcaId"));
     this.values = all("[data-jca-value]", "jcaValue");
     this.choices = all("[data-jca-choice]", "jcaChoice");
@@ -21,6 +22,9 @@ export class Screen {
     for (const [id, at] of [["pointer", s], ["agent", s.agent]]) for (const name of ["x", "y", "press"]) this.items.get(id).style.setProperty(`--${name}`, at[name]);
     this.camera.style.setProperty("--wave", s.wave);
     ["--fx", "--fy", "--fw", "--fh"].forEach((name, i) => this.camera.style.setProperty(name, s.focus[i]));
+    ["--spx", "--spy", "--spw", "--sph", "--spot"].forEach((name, i) => this.camera.style.setProperty(name, s.spot[i]));
+    this.keys.replaceChildren(...s.keys.names.map((name) => Object.assign(document.createElement("span"), { textContent: name })));
+    this.keys.style.setProperty("opacity", s.keys.in);
     for (const [id, el] of this.items) {
       const mark = s.mark[id] ?? 0, part = s.parts[id];
       el.toggleAttribute("data-jca-mark", mark > 0);

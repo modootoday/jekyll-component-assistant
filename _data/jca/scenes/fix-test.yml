@@ -48,11 +48,12 @@ main:
 sequences:
   - name: ask
     label: 터미널에서 할 일을 적고 Enter를 누릅니다.
-    durationInFrames: 78
+    durationInFrames: 90
     focus: [composer]
     actions:
       - {action: set, target: composer, state: ready, fromFrame: 6, durationInFrames: 2}
       - {action: type, target: composer, text: 실패한 테스트 고쳐 줘, fromFrame: 12, durationInFrames: 48}
+      - {action: press, target: composer, key: Enter, fromFrame: 64, durationInFrames: 22}
   - name: fail
     label: 어시스턴트가 테스트를 돌려 어디서 틀리는지 봅니다.
     durationInFrames: 102

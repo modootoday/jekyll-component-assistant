@@ -1,0 +1,9 @@
+{%- comment -%}
+제목 카드 한 장. 영상의 처음과 장면 사이, 발표 자료에 쓴다. 자바스크립트가 필요 없다.
+  {% raw %}{% include jca/title.html title="여섯 장면" text="묻고, 고치고, 확인하기" canvas="vertical" %}{% endraw %}
+{%- endcomment -%}
+{%- assign _cn = include.canvas | default: "wide" -%}
+{%- if site.data.jca.canvases[_cn] == nil -%}<p class="jca-error"><strong>jca: 캔버스 “{{ _cn | escape }}”가 없습니다.</strong></p>
+{%- else -%}
+<figure class="jca" data-jca-canvas="{{ _cn }}"{% if include.scheme %} data-jca-scheme="{{ include.scheme }}"{% endif %}><div class="jca-frame"><div class="jca-stage"><div class="jca-title"><b>{{ include.title | escape }}</b>{% if include.text %}<span>{{ include.text | escape }}</span>{% endif %}</div></div></div></figure>
+{%- endif -%}

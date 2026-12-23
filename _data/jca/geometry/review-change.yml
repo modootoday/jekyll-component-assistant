@@ -14,6 +14,7 @@ wide:
     points: {finding-fix: [704, 225]}
   repair:
     focus: [141, 35, 358, 260]
+    spot: [164, 123, 311, 27]
     points: {}
   accept:
     focus: [141, 35, 358, 260]
@@ -33,6 +34,7 @@ compact:
     points: {finding-fix: [264, 225]}
   repair:
     focus: [0, 35, 320, 260]
+    spot: [14, 123, 291, 27]
     points: {}
   accept:
     focus: [0, 35, 320, 260]
@@ -52,6 +54,7 @@ phone:
     points: {finding-fix: [264, 255]}
   repair:
     focus: [0, 65, 320, 260]
+    spot: [14, 153, 291, 27]
     points: {}
   accept:
     focus: [0, 65, 320, 260]

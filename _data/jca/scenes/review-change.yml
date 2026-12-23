@@ -100,7 +100,7 @@ sequences:
       - {action: set, target: finding, state: allowed, fromFrame: 42, durationInFrames: 2}
   - name: repair
     label: 어시스턴트가 빠진 줄을 되살린 코드를 내놓습니다.
-    durationInFrames: 90
+    durationInFrames: 108
     focus: [repair]
     actions:
       - {action: set, target: pointer, state: hidden, fromFrame: 0, durationInFrames: 8}
@@ -108,6 +108,7 @@ sequences:
       - {action: set, target: right, state: open, fromFrame: 4, durationInFrames: 14}
       - {action: set, target: repair, state: shown, fromFrame: 6, durationInFrames: 10}
       - {action: stream, target: repair, fromFrame: 20, durationInFrames: 36}
+      - {action: mark, target: repair-2, spot: true, fromFrame: 64, durationInFrames: 12}
   - name: accept
     label: 바뀐 줄을 확인하고 “받아들이기”를 누릅니다.
     durationInFrames: 78

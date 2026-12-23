@@ -22,8 +22,11 @@ It currently has six scenes: `ask-sources` (ask, think, answer with sources), `p
 | `still` | the step shown as the still; the scene's `still` when left out |
 | `scheme` | `light` or `dark` to fix the colour scheme; follows the page when left out |
 | `steps` | `false` hides the step list below the screen |
+| `captions` | `true` also shows the step as a caption inside the picture; not for `card` |
 
 `wide`, `classic` and `card` lay the parts out wide; the other canvases use a narrow layout. On pages read on phones, use `portrait` or `square`: wide screens get too small there.
+
+`{% include jca/title.html title="…" text="…" canvas="wide" %}` draws a title card in the same shapes, for a slide or a film.
 
 Link `assets/jca/jca.css` on the page. Jekyll puts it together from the parts and the scene data. To change the colours, set its `--jca-*` properties in your own stylesheet. For playback, add `assets/jca/jca.js` as `<script type="module">`. To use the kit in another site, copy `_data/jca`, `_includes/jca` and `assets/jca`. A remote theme does not pass on `_data`.
 
@@ -34,18 +37,20 @@ The kit runs under a strict Content Security Policy (`script-src 'self'; style-s
 | Path | What it does |
 |---|---|
 | `_data/jca/scenes/` | scene data |
-| `_data/jca/canvases.yml` | the shapes: size, safe area, zoom limit, layout, export size, smallest text |
+| `_data/jca/canvases.yml` | the shapes: size, safe area, caption band, zoom limit, layout, export size, smallest text |
+| `_data/jca/films/` | films: a title and the scenes in order |
 | `_data/jca/kinds.yml`, `layouts.yml` | the kinds of parts with their states; the size of the narrow and phone screens |
 | `_data/jca/geometry/` | measured positions, written by `script/measure.mjs` |
 | `_data/jca/icons.yml` | the Lucide icons in use, written by `script/icons.mjs` |
 | `_includes/jca/` | the Liquid that draws the still, with one file per part in `parts/` and `css/` |
 | `assets/jca/` | CSS and the playback engine (no dependencies) |
-| `script/render.mjs` | exports the MP4 and images |
+| `script/render.mjs` | exports one scene: MP4, images, WebVTT captions |
+| `script/film.mjs` | joins scenes with title cards into one film |
 | `script/measure.mjs` | measures where the cursor and the camera go |
 | `script/icons.mjs` | adds Lucide icons: `node script/icons.mjs check` |
 | `test/check.mjs` | build, browser and picture quality checks |
 | `test/project/` | repository rules, checked without a build |
-| `index.html`, `canvases.html`, `stills.html` | demo |
+| `index.html`, `canvases.html`, `stills.html`, `films.html` | demo |
 
 ## Scene data
 
@@ -93,8 +98,8 @@ The camera fits the parts in `focus`, and the cursor, into the safe area of whic
 | Action | On screen |
 |---|---|
 | `move` | the cursor goes to `target`; `at: [0.6, 0.7]` picks a place in it, the centre when left out; `by: agent` moves the assistant's cursor |
-| `mark` | draws an outline around `target`, during that step only |
-| `press` | a circle spreads from the pressed point |
+| `mark` | draws an outline around `target`, during that step only; `spot: true` dims everything else instead |
+| `press` | a circle spreads from the pressed point; `key: Enter` or `key: [Ctrl, K]` shows key caps instead |
 | `set` | changes `target` to one of its states |
 | `stream` | the content of `target` appears: an answer word by word, an activity, output or code row by row |
 | `progress` | the number in `target` runs to `to`: `{n}` in a text, or the tasks done in a list |
@@ -110,10 +115,11 @@ You need Ruby 3.3, Node 22 or later, Chrome and ffmpeg. There are no npm package
 bundle install
 bundle exec jekyll serve
 node script/render.mjs ask-sources --canvas vertical --shell phone --scheme dark
+node script/film.mjs showcase --canvas vertical
 npm test
 ```
 
-Exports go to `dist/` as `<scene>.<canvas>.<scheme>.mp4` and `<scene>.<canvas>.<scheme>.<step>.png` (with `.phone` after the canvas for the phone): 1920×1080 for `wide`, 1080×1920 for `vertical`. Set `CHROME` and `FFMPEG` to use other executables. Fonts come from the computer, so letter shapes can differ between computers.
+Exports go to `dist/` as `<scene>.<canvas>.<scheme>.mp4` and `<scene>.<canvas>.<scheme>.<step>.png` (with `.phone` after the canvas for the phone), and the captions as `.vtt`. `--size` is `720`, `1080`, `4k` or `8k`: `4k` is the default for `wide`, because coloured text stays sharper, and `1080` for the others. `--captions` draws the captions into the picture; a film always has them. `--master` adds a ProRes 4444 `.mov` for editing. Set `CHROME` and `FFMPEG` to use other executables. Fonts come from the computer, so letter shapes can differ between computers.
 
 ## Contributing
 

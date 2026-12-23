@@ -1,0 +1,10 @@
+# 장면을 이어 한 편으로 만든다: node script/film.mjs showcase --canvas vertical
+title: 어시스턴트와 일하는 여섯 장면
+text: 묻고, 맡기고, 확인하기
+scenes:
+  - {scene: ask-sources}
+  - {scene: new-project}
+  - {scene: plan-approve}
+  - {scene: phone-approve, shell: phone}
+  - {scene: fix-test}
+  - {scene: review-change}

@@ -24,8 +24,11 @@ ChatGPT, Codex, Gemini, Antigravity, Grok 같은 서비스의 생김새를 베�
 | `still` | 정지 화면으로 보일 단계 이름. 기본값은 장면의 `still` |
 | `scheme` | `light`나 `dark`로 고정. 없으면 페이지를 따릅니다 |
 | `steps` | `false`면 아래의 단계 글을 숨깁니다 |
+| `captions` | `true`면 단계 글을 화면 안에 자막으로도 보입니다. `card`에는 쓸 수 없습니다 |
 
 `wide`, `classic`, `card`는 부품을 넓게 놓고, 나머지 캔버스는 좁은 배치를 씁니다. 휴대폰으로 읽는 페이지에는 `portrait`나 `square`를 쓰세요. 넓은 화면은 휴대폰에서 글자가 너무 작아집니다.
+
+`{% include jca/title.html title="…" text="…" canvas="wide" %}`는 발표 자료나 영상에 쓸 제목 카드를 같은 화면 모양으로 그립니다.
 
 페이지에 `assets/jca/jca.css`를 연결합니다. Jekyll이 부품과 장면 데이터로 이 파일을 만듭니다. 색을 바꾸려면 사이트의 스타일시트에서 `--jca-*` 값을 정합니다. 재생하려면 `assets/jca/jca.js`를 `<script type="module">`로 더합니다. 다른 사이트로 옮길 때는 `_data/jca`, `_includes/jca`, `assets/jca`를 복사합니다. 원격 테마로는 `_data`가 전달되지 않습니다.
 
@@ -36,18 +39,20 @@ ChatGPT, Codex, Gemini, Antigravity, Grok 같은 서비스의 생김새를 베�
 | 자리 | 하는 일 |
 |---|---|
 | `_data/jca/scenes/` | 장면 데이터 |
-| `_data/jca/canvases.yml` | 화면 모양: 크기, 안전 영역, 확대 한도, 배치, 뽑는 크기, 가장 작은 글자 |
+| `_data/jca/canvases.yml` | 화면 모양: 크기, 안전 영역, 자막 자리, 확대 한도, 배치, 뽑는 크기, 가장 작은 글자 |
+| `_data/jca/films/` | 영상: 제목과 이을 장면의 순서 |
 | `_data/jca/kinds.yml`, `layouts.yml` | 부품의 종류와 상태, 좁은 화면과 휴대폰 화면의 크기 |
 | `_data/jca/geometry/` | 측정한 위치. `script/measure.mjs`가 씁니다 |
 | `_data/jca/icons.yml` | 쓰고 있는 Lucide 아이콘. `script/icons.mjs`가 씁니다 |
 | `_includes/jca/` | 정지 화면을 그리는 Liquid. 부품마다 `parts/`와 `css/`에 파일이 하나씩 있습니다 |
 | `assets/jca/` | CSS와 재생 엔진(의존성 없음) |
-| `script/render.mjs` | MP4와 이미지 뽑기 |
+| `script/render.mjs` | 장면 하나를 MP4, 이미지, WebVTT 자막으로 뽑기 |
+| `script/film.mjs` | 장면을 제목 카드와 함께 한 편으로 잇기 |
 | `script/measure.mjs` | 커서와 카메라가 갈 위치 재기 |
 | `script/icons.mjs` | Lucide 아이콘 더하기: `node script/icons.mjs check` |
 | `test/check.mjs` | 빌드, 브라우저, 화면 품질 검사 |
 | `test/project/` | 빌드가 필요 없는 저장소 규칙 검사 |
-| `index.html`, `canvases.html`, `stills.html` | 데모 |
+| `index.html`, `canvases.html`, `stills.html`, `films.html` | 데모 |
 
 ## 장면 데이터
 
@@ -95,8 +100,8 @@ sequences:                  # 단계. 앞 단계가 끝나면 다음 단계가 �
 | 동작 | 화면 |
 |---|---|
 | `move` | 커서가 `target`으로 갑니다. `at: [0.6, 0.7]`로 부품 안의 자리를 정하며, 기본값은 가운데입니다. `by: agent`를 적으면 어시스턴트의 커서가 움직입니다 |
-| `mark` | `target`에 테두리를 두릅니다. 그 단계 안에서만 보입니다 |
-| `press` | 누른 자리에 원이 퍼집니다 |
+| `mark` | `target`에 테두리를 두릅니다. 그 단계 안에서만 보입니다. `spot: true`를 적으면 테두리 대신 나머지를 어둡게 합니다 |
+| `press` | 누른 자리에 원이 퍼집니다. `key: Enter`나 `key: [Ctrl, K]`를 적으면 원 대신 누른 키를 보입니다 |
 | `set` | `target`을 그 부품의 다른 상태(`state`)로 바꿉니다 |
 | `stream` | `target`의 내용이 흘러나옵니다. 답은 낱말마다, 활동과 출력, 코드는 줄마다 나옵니다 |
 | `progress` | `target`의 숫자가 `to`까지 바뀝니다. 글에 적은 `{n}`이나 할 일에서 끝난 개수입니다 |
@@ -112,10 +117,11 @@ Ruby 3.3, Node 22 이상, Chrome, ffmpeg가 필요합니다. npm 패키지는 �
 bundle install
 bundle exec jekyll serve
 node script/render.mjs ask-sources --canvas vertical --shell phone --scheme dark
+node script/film.mjs showcase --canvas vertical
 npm test
 ```
 
-뽑은 파일은 `dist/`에 `<장면>.<캔버스>.<밝기>.mp4`와 `<장면>.<캔버스>.<밝기>.<단계>.png`로 저장됩니다(휴대폰 틀이면 캔버스 뒤에 `.phone`이 붙습니다). `wide`는 1920×1080, `vertical`은 1080×1920입니다. `CHROME`과 `FFMPEG`로 실행 파일을 바꿀 수 있습니다. 글꼴은 PC에 있는 것을 쓰므로 PC가 다르면 글자 모양이 달라질 수 있습니다.
+뽑은 파일은 `dist/`에 `<장면>.<캔버스>.<밝기>.mp4`와 `<장면>.<캔버스>.<밝기>.<단계>.png`로 저장됩니다(휴대폰 틀이면 캔버스 뒤에 `.phone`이 붙습니다). 자막은 `.vtt`로 저장합니다. `--size`는 `720`, `1080`, `4k`, `8k` 가운데 하나입니다. 색이 있는 글자가 더 선명하도록 `wide`는 `4k`, 나머지는 `1080`이 기본값입니다. `--captions`는 자막을 화면에 그려 넣습니다. 여러 장면을 이은 영상에는 늘 들어갑니다. `--master`는 편집용 ProRes 4444 `.mov`를 더합니다. `CHROME`과 `FFMPEG`로 실행 파일을 바꿀 수 있습니다. 글꼴은 PC에 있는 것을 쓰므로 PC가 다르면 글자 모양이 달라질 수 있습니다.
 
 ## 기여
 

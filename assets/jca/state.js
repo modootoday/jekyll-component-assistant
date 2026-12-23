@@ -54,7 +54,7 @@ const part = (from, state, p) => {
 export function stateAt(scene, frame, layout = "wide") {
   const f = Math.min(durationInFrames(scene) - 1, Math.max(0, frame));
   const [w, h] = scene.layouts[layout], whole = [0, 0, w, h];
-  const state = { frame: f, step: 0, x: Math.round(scene.cursor[0] * w), y: Math.round(scene.cursor[1] * h), press: 0, agent: { x: w / 2, y: h / 2, press: 0 }, wave: 0, focus: whole, parts: {}, typed: {}, shown: {}, number: {}, mark: {} };
+  const state = { frame: f, step: 0, x: Math.round(scene.cursor[0] * w), y: Math.round(scene.cursor[1] * h), press: 0, agent: { x: w / 2, y: h / 2, press: 0 }, wave: 0, focus: whole, spot: [0, 0, 0, 0, 0], keys: { names: [], in: 0 }, parts: {}, typed: {}, shown: {}, number: {}, mark: {} };
   for (const [id, v] of Object.entries(scene.states ?? {})) state.parts[id] = part(v, v, 1);
   for (const a of scene.sequences.flatMap((s) => s.actions ?? [])) if (a.action === "stream") state.shown[a.target] = 0;
   let start = 0;
@@ -62,7 +62,7 @@ export function stateAt(scene, frame, layout = "wide") {
     if (f < start) break;
     const geo = scene.geometry?.[layout]?.[seq.name];
     state.step = i;
-    state.mark = {}; // 강조는 그 단계 안에서만 보인다
+    [state.mark, state.spot, state.keys] = [{}, [0, 0, 0, 0, 0], { names: [], in: 0 }]; // 강조는 그 단계 안에서만 보인다
     state.wave = round((Math.max(0, start + seq.durationInFrames - 1 - f) / (1.2 * scene.fps)) % 1); // 도는 표시. 단계의 마지막 프레임에서 0이 된다
     const to = geo?.focus ?? whole, moved = ease(clamp((f - start) / cameraFrames(scene, seq)));
     state.focus = state.focus.map((v, k) => mix(v, to[k], moved));
@@ -74,8 +74,10 @@ export function stateAt(scene, frame, layout = "wide") {
         if (!point) throw new Error(`jca: ${seq.name}/${id}의 위치가 없습니다. node script/measure.mjs를 실행하세요.`);
         who.x = mix(who.x, point[0], ease(p));
         who.y = mix(who.y, point[1], ease(p));
-      } else if (a.action === "press") who.press = p < 1 ? round(p) : 0;
+      } else if (a.key) state.keys = p < 1 ? { names: [a.key].flat(), in: round(Math.min(1, p * 6, (1 - p) * 6)) } : state.keys;
+      else if (a.action === "press") who.press = p < 1 ? round(p) : 0;
       else if (a.action === "set") state.parts[id] = part(state.parts[id]?.state, a.state, round(1 - (1 - p) ** 3));
+      else if (a.spot) state.spot = [...(geo?.spot ?? whole), round(p)];
       else if (a.action === "mark") state.mark[id] = round(p);
       else if (a.action === "stream") state.shown[id] = p;
       else if (a.action === "progress") state.number[id] = Math.round(mix(state.number[id] ?? 0, a.to, p));
