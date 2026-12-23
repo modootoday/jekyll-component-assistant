@@ -161,12 +161,14 @@ try {
       const key = async (k, code, text) => { for (const type of ["keyDown", "keyUp"]) await page.call("Input.dispatchKeyEvent", { type, key: k, code: k === " " ? "Space" : k, windowsVirtualKeyCode: code, ...(type === "keyDown" && text && { text }) }); };
       const get = () => page.evaluate(`(async () => { const { getPlayer } = await import("/assets/jca/jca.js"); const p = getPlayer(document.querySelector("figure.jca")); return { frame: p.frame, playing: p.playing, step: p.step, focus: document.activeElement.className, status: p.status.textContent, last: p.total - 1 }; })()`);
       const wait = (ms) => new Promise((ok) => setTimeout(ok, ms));
+      // 느린 컴퓨터에서도 같은 결과가 나오게 정한 시간 대신 상태를 기다린다
+      const until = async (ok) => { for (const t = Date.now(); ; await wait(50)) { const s = await get(); if (ok(s) || Date.now() - t > 20000) return s; } };
       assert.equal((await get()).playing, false); // 저절로 재생하지 않는다
       await key("Tab", 9); await key("Tab", 9);
       assert.equal((await get()).focus, "jca-play");
-      await key("Enter", 13, "\r"); await wait(500);
-      const p1 = await get();
-      assert.ok(p1.playing && p1.frame > 3 && p1.frame < 60, JSON.stringify(p1));
+      const began = Date.now(); await key("Enter", 13, "\r");
+      const p1 = await until((s) => s.frame > 3);
+      assert.ok(p1.playing && p1.frame > 3 && p1.frame <= ((Date.now() - began) * 30) / 1000 + 1, JSON.stringify(p1)); // 30fps보다 빠르지 않다
       await key(" ", 32, " ");
       const p2 = await get(); await wait(200);
       assert.equal(p2.playing, false); assert.equal((await get()).frame, p2.frame);
@@ -175,8 +177,8 @@ try {
       assert.equal(p3.step, 1); assert.match(p3.status, /2\/3/);
       await key("ArrowLeft", 37); await key("ArrowLeft", 37);
       assert.equal((await get()).step, 0);
-      await key("Enter", 13, "\r"); await wait(5500);
-      const end = await get();
+      await key("Enter", 13, "\r");
+      const end = await until((s) => !s.playing);
       assert.ok(!end.playing && end.frame === end.last && end.focus === "jca-play", JSON.stringify(end));
       assert.deepEqual(page.errors, []);
     }),
