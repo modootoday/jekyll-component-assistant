@@ -1,4 +1,4 @@
-/* 여러 에이전트, 만드는 그림, 웹 페이지 */
+/* Several agents, pictures being made, web pages */
 .jca-worker, .jca-page { padding: calc(8 * var(--u)) calc(14 * var(--u)) calc(12 * var(--u)); border: 1px solid var(--jca-line); border-radius: calc(14 * var(--u)); background: var(--jca-panel); }
 .jca-worker-head, .jca-worker-head > .jca-done, .jca-page-title, .jca-page-title > span, .jca-blank { display: flex; align-items: center; white-space: nowrap; }
 .jca-worker-head { gap: 0 calc(7 * var(--u)); line-height: calc(24 * var(--u)); font-size: calc(14 * var(--u)); font-variant-numeric: tabular-nums; }

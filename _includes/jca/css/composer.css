@@ -1,4 +1,4 @@
-/* 입력창 */
+/* The composer */
 .jca-composer { display: flex; align-items: center; flex: none; height: calc(46 * var(--u)); margin: 0 calc(14 * var(--u)) calc(14 * var(--u)); padding: 0 calc(8 * var(--u)) 0 calc(16 * var(--u)); border: calc(1.5 * var(--u)) solid var(--jca-line); border-radius: calc(23 * var(--u)); background: var(--jca-panel); font-size: calc(14 * var(--u)); white-space: nowrap; }
 .jca-composer[data-jca-state="ready"] { border-color: var(--jca-focus); }
 .jca-composer:not([data-jca-state="ready"]) :is(.jca-value, .jca-caret), .jca-composer[data-jca-state="ready"][data-jca-filled] .jca-placeholder { display: none; }
@@ -8,7 +8,7 @@
 .jca-caret { width: calc(1.5 * var(--u)); height: calc(20 * var(--u)); background: var(--jca-fg); }
 .jca-placeholder { margin-inline-start: calc(2 * var(--u)); color: var(--jca-sub); }
 .jca-overlay[data-jca-filled] .jca-placeholder { display: none; }
-/* 말로 묻고 답하기. 막대의 높이는 단계의 남은 프레임(--wave)으로 정해져 마지막 프레임에서 늘 같다. */
+/* Asking and answering aloud. The bars follow the frames left in the step (--wave), so the last frame is always the same. */
 .jca-talk, .jca-bars, .jca-voice { display: flex; align-items: center; }
 .jca-talk { gap: calc(10 * var(--u)); font-weight: 600; }
 .jca-voice { margin-inline-end: calc(8 * var(--u)); }

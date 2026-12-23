@@ -1,4 +1,4 @@
-/* 질문과 답 */
+/* Questions and answers */
 .jca-message { align-self: flex-end; max-width: 85%; padding: calc(9 * var(--u)) calc(14 * var(--u)); border-radius: calc(16 * var(--u)) calc(16 * var(--u)) calc(4 * var(--u)); background: var(--jca-soft); }
 .jca-message p { line-height: calc(22 * var(--u)); }
 .jca-answer { display: grid; gap: calc(6 * var(--u)); line-height: calc(23 * var(--u)); }

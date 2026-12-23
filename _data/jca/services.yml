@@ -1,6 +1,6 @@
-# 장면이 설명할 수 있는 서비스. 장면에는 explains에 이름표를, as_of에 확인한 날짜를 적는다.
-# was는 예전 이름, rules는 이름과 화면에 관한 소유자의 규칙, checked는 그 규칙을 마지막으로 읽은 날이다.
-# 모양에 관한 값은 두지 않는다. 키트의 화면은 하나이고, 서비스는 무엇을 설명하는지만 정한다(adr:jca/20261223001000).
+# The services a scene can explain. A scene gives the key in explains and the day it was checked in as_of.
+# was holds earlier names, rules is the owner's rules on names and screens, checked is the day they were last read.
+# Nothing here is about looks. The kit has one design, and a service only says what is explained (adr:jca/20261223001000).
 chatgpt:
   name: ChatGPT
   owner: OpenAI

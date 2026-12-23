@@ -1,6 +1,6 @@
 {%- comment -%}
-웹 페이지. fields의 칸은 id-칸의 id로 가리키고 type으로 채운다. 단추는 id-단추의 id다.
-agent는 어시스턴트가, person은 사람이 쓰는 중이고 done은 끝난 상태다. 누가 쓰는지는 같은 이름의 글로 보인다.
+A web page. A field is addressed as id-<field id> and filled by type. A button is id-<button id>.
+agent means the assistant is using it, person that the person is, done that it is finished. The text of the same name says who.
 {%- endcomment -%}
 <div class="jca-part jca-page"{{ _at }}>
 <div class="jca-page-title"><b>{{ _p.title | escape }}</b><i></i><span class="jca-has-agent">{{ _p.agent | escape }}</span><span class="jca-has-person">{{ _p.person | escape }}</span><span class="jca-has-done">{% include jca/icon.html name="check" %}{{ _p.done | escape }}</span></div>

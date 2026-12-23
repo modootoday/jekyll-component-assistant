@@ -1,5 +1,5 @@
-title: 큰일을 나누어 여러 에이전트가 함께합니다
-description: 소개 자료를 부탁하자 어시스턴트가 조사, 글, 그림을 맡을 에이전트 셋에게 일을 나누고, 저마다 진행한 뒤 결과를 하나로 모으는 화면
+title: Split a task
+description: Asked for an introduction page, the assistant splits research, writing and drawing between three agents and joins their results
 shell: window
 width: 480
 height: 400
@@ -9,22 +9,22 @@ canvas: portrait
 cursor: [0.6, 0.6]
 pointer: hidden
 
-name: 어시스턴트
+name: Assistant
 main:
-  - {id: question, kind: message, text: 새 모임 소개 자료 만들어 줘}
-  - {id: research, kind: worker, state: hidden, name: 조사, text: 비슷한 모임 다섯 곳 비교, done: 끝남}
-  - {id: writing, kind: worker, state: hidden, name: 글, text: 소개 문구 세 가지 쓰기, done: 끝남}
-  - {id: drawing, kind: worker, state: hidden, name: 그림, text: 첫 장에 넣을 그림 그리기, done: 끝남}
+  - {id: question, kind: message, text: Make a page for our new club}
+  - {id: research, kind: worker, state: hidden, name: Research, text: Compare five clubs, done: Done}
+  - {id: writing, kind: worker, state: hidden, name: Writing, text: Draft three intros, done: Done}
+  - {id: drawing, kind: worker, state: hidden, name: Drawing, text: Draw the cover, done: Done}
   - id: answer
     kind: answer
     state: hidden
     blocks:
-      - {text: 세 결과를 모아 소개 자료 한 장으로 만들었습니다., lines: [1, 2]}
-  - {id: composer, kind: composer, state: working, placeholder: 무엇이든 맡겨 보세요}
+      - {text: All three are joined into one page., lines: [1, 2]}
+  - {id: composer, kind: composer, state: working, placeholder: Hand over a task}
 
 sequences:
   - name: split
-    label: 일을 셋으로 나누어 에이전트에게 맡깁니다.
+    label: It splits the task between three agents.
     durationInFrames: 90
     focus: [question, research, writing, drawing]
     actions:
@@ -35,7 +35,7 @@ sequences:
       - {action: progress, target: writing, to: 12, fromFrame: 34, durationInFrames: 42}
       - {action: progress, target: drawing, to: 8, fromFrame: 44, durationInFrames: 32}
   - name: work
-    label: 저마다 다른 속도로 동시에 일합니다.
+    label: They work at once, each at its own pace.
     durationInFrames: 96
     focus: [research, writing, drawing]
     actions:
@@ -44,7 +44,7 @@ sequences:
       - {action: progress, target: writing, to: 70, fromFrame: 4, durationInFrames: 76}
       - {action: progress, target: drawing, to: 45, fromFrame: 4, durationInFrames: 76}
   - name: gather
-    label: 모두 끝나면 결과를 하나로 모읍니다.
+    label: When all are done, it joins the results.
     durationInFrames: 126
     focus: [research, writing, drawing, answer]
     actions:

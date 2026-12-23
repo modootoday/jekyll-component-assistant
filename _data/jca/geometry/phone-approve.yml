@@ -11,7 +11,7 @@ wide:
     points: {}
   deny:
     focus: [11, 147, 458, 166]
-    points: {remove-deny: [223, 265]}
+    points: {remove-deny: [235, 265]}
   finish:
     focus: [11, 112, 458, 201]
     points: {}
@@ -27,7 +27,7 @@ compact:
     points: {}
   deny:
     focus: [0, 235, 320, 166]
-    points: {remove-deny: [83, 353]}
+    points: {remove-deny: [95, 353]}
   finish:
     focus: [0, 209, 320, 224]
     points: {}
@@ -43,7 +43,7 @@ phone:
     points: {}
   deny:
     focus: [0, 265, 320, 166]
-    points: {remove-deny: [83, 383]}
+    points: {remove-deny: [95, 383]}
   finish:
     focus: [0, 265, 320, 223]
     points: {}

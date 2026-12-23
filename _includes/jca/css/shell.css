@@ -1,4 +1,4 @@
-/* 화면 틀: 왼쪽 메뉴, 대화 영역, 커서 */
+/* The shell: the menu on the left, the conversation, the cursor */
 .jca-brand, .jca-bar { display: flex; align-items: center; }
 .jca-side { position: absolute; z-index: 1; inset: 0 auto 0 0; width: calc(252 * var(--u)); border-inline-end: 1px solid var(--jca-line); background: var(--jca-side); }
 .jca-brand { gap: calc(4 * var(--u)); height: calc(54 * var(--u)); padding: 0 calc(16 * var(--u)); }
@@ -8,7 +8,7 @@
 .jca-body { position: absolute; inset: 0; display: flex; }
 .jca-main { position: relative; display: flex; flex: 1; flex-direction: column; min-width: 0; }
 .jca-dock { position: relative; flex: none; box-sizing: border-box; width: 100%; margin: 0 auto; }
-/* 오른쪽 영역. 넓은 배치에서는 대화 옆에 열리고, 대화의 너비는 열기 전후가 같다. 좁은 배치에서는 화면을 덮는다. */
+/* The region on the right. In the wide layout it opens beside the conversation, whose width does not change. In the narrow layout it covers the screen. */
 .jca-right { position: relative; flex: none; overflow: hidden; width: calc(280 * var(--in) * var(--u)); background: var(--jca-side); }
 .jca-right-in { box-sizing: border-box; width: calc(280 * var(--u)); height: 100%; border-inline-start: 1px solid var(--jca-line); }
 .jca-doc { display: grid; gap: calc(12 * var(--u)); padding: calc(14 * var(--u)) calc(16 * var(--u)); }
@@ -17,26 +17,26 @@
 .jca:not([data-jca-layout="wide"]) .jca-right-in { width: 100%; border: 0; }
 .jca-bar { flex: none; gap: calc(10 * var(--u)); height: calc(46 * var(--u)); padding: 0 calc(16 * var(--u)); border-bottom: 1px solid var(--jca-line); }
 .jca-bar b { font-size: calc(15 * var(--u)); }
-/* 대화는 위에서 시작하고, 넘치면 끝에 맞춰 오래된 것부터 위로 사라진다. */
+/* The conversation starts at the top. When it overflows it aligns to the end, and the oldest goes first. */
 .jca-thread { position: relative; display: flex; flex: 1; flex-direction: column; justify-content: flex-end; overflow: hidden; min-height: 0; }
 .jca-list { display: flex; flex: none; flex-direction: column; gap: calc(12 * var(--u)); box-sizing: border-box; width: 100%; max-width: calc(440 * var(--u)); min-height: 100%; margin: 0 auto; padding: calc(12 * var(--u)) calc(16 * var(--u)); }
 .jca-list > .jca-part { flex: none; opacity: var(--in); }
 .jca-greeting { position: absolute; inset: 0; display: grid; place-items: center; padding-bottom: calc(8 * var(--u)); font-size: calc(17 * var(--u)); font-weight: 600; }
 
-/* 넓은 배치에서는 메뉴가 늘 옆에 있다. 좁은 배치에서는 서랍처럼 대화 위로 나온다. */
+/* In the wide layout the menu is always beside the conversation. In the narrow layout it slides over it like a drawer. */
 .jca[data-jca-layout="wide"] .jca-side { display: block; }
 .jca[data-jca-layout="wide"] .jca-has-side .jca-body { left: calc(252 * var(--u)); }
 .jca[data-jca-layout="wide"] .jca-has-side .jca-main .jca-bar { display: none; }
 .jca:not([data-jca-layout="wide"]) .jca-side { width: calc(264 * var(--u)); box-shadow: 0 0 0 calc(640 * var(--u)) var(--jca-dim); opacity: var(--in); transform: translateX(calc((var(--in) - 1) * 40 * var(--u))); }
 
-/* 휴대폰: 좁은 배치에 테두리와 상태 줄을 더한다. */
+/* Phone: the narrow layout with a frame and a status bar. */
 .jca[data-jca-layout="phone"] .jca-camera { border-radius: calc(34 * var(--u)); }
 .jca[data-jca-layout="phone"] .jca-camera::after { content: ""; position: absolute; z-index: 4; inset: 0; border: calc(3 * var(--u)) solid var(--jca-fg); border-radius: inherit; }
 .jca[data-jca-layout="phone"] .jca-main { padding-top: calc(30 * var(--u)); padding-bottom: calc(10 * var(--u)); }
 .jca[data-jca-layout="phone"] .jca-body::before { content: "9:30"; position: absolute; z-index: 2; top: calc(10 * var(--u)); left: calc(28 * var(--u)); font-size: calc(13 * var(--u)); font-weight: 600; }
 .jca[data-jca-layout="phone"] :is(.jca-side, .jca-right) { padding-top: calc(30 * var(--u)); }
 
-/* 강조 테두리, 커서, 누름. 어시스턴트의 커서는 색이 있고 이름이 붙는다. 휴대폰에서는 화살표 대신 손끝 자리를 점으로 보인다. */
+/* Outline, cursors, press. The assistant's cursor has a colour and a name. On a phone a dot marks the fingertip instead of an arrow. */
 .jca-stage [data-jca-mark] { box-shadow: 0 0 0 calc(2.5 * var(--mark) * var(--u)) var(--jca-mark); }
 .jca-cursor { position: absolute; z-index: 3; top: calc(var(--y) * var(--u)); left: calc(var(--x) * var(--u)); width: 0; height: 0; opacity: var(--in); }
 .jca-stage .jca-cursor svg { position: absolute; top: calc(-3 * var(--u)); left: calc(-3 * var(--u)); width: calc(24 * var(--u)); height: calc(24 * var(--u)); fill: #111; stroke: #fff; }

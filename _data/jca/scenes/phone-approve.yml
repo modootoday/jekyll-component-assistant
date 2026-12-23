@@ -1,5 +1,5 @@
-title: 휴대폰에서 허락할 일과 막을 일을 고릅니다
-description: 휴대폰에서 어시스턴트가 사진 폴더를 읽겠다고 묻자 이번만 허용하고, 사진을 지우겠다고 묻자 거절하는 화면
+title: Allow or deny
+description: On a phone, the person lets the assistant read a photo folder once, then refuses when it asks to delete photos
 shell: phone
 width: 480
 height: 360
@@ -7,49 +7,49 @@ fps: 30
 still: deny
 canvas: portrait
 cursor: [0.6, 0.8]
-pointer: hidden        # 첫 단계에는 누를 것이 없다
+pointer: hidden        # nothing to press in the first step
 
-name: 어시스턴트
+name: Assistant
 main:
-  - {id: question, kind: message, text: 행사 사진 정리해 줘}
+  - {id: question, kind: message, text: Tidy the event photos}
   - id: read
     kind: card
     state: hidden
     icon: folder
-    title: 사진 폴더를 읽을까요?
-    text: 사진 48장을 보기만 하고 바꾸지 않습니다.
+    title: Read the photo folder?
+    text: Looks at 48 photos and changes none.
     lines: [1, 2]
     buttons: &buttons
-      - {id: deny, label: 거절}
-      - {id: always, label: 항상 허용}
-      - {id: once, label: 이번만 허용, main: true}
-    allowed: 이번만 허용함
-    denied: 거절함
+      - {id: deny, label: Deny}
+      - {id: always, label: Always}
+      - {id: once, label: Allow once, main: true}
+    allowed: Allowed once
+    denied: Denied
   - id: remove
     kind: card
     state: hidden
     icon: trash
-    title: 겹친 사진 12장을 지울까요?
-    text: 지우면 되돌릴 수 없습니다.
+    title: Delete 12 duplicates?
+    text: This cannot be undone.
     buttons: *buttons
-    allowed: 이번만 허용함
-    denied: 거절함
+    allowed: Allowed once
+    denied: Denied
   - id: answer
     kind: answer
     state: hidden
     blocks:
-      - {text: 지우지 않고 겹친 사진만 따로 모았습니다., lines: [1, 2]}
-  - {id: composer, kind: composer, state: working, placeholder: 무엇이든 맡겨 보세요}
+      - {text: Nothing deleted. The duplicates are in one folder., lines: [1, 2]}
+  - {id: composer, kind: composer, state: working, placeholder: Hand over a task}
 
 sequences:
   - name: request
-    label: 어시스턴트가 사진 폴더를 읽어도 되는지 묻습니다.
+    label: The assistant asks to read the photo folder.
     durationInFrames: 60
     focus: [question, read]
     actions:
       - {action: set, target: read, state: waiting, fromFrame: 14, durationInFrames: 10}
   - name: allow
-    label: 보기만 하는 일이라 “이번만 허용”을 누릅니다.
+    label: It only looks, so press “Allow once”.
     durationInFrames: 72
     focus: [read]
     actions:
@@ -58,14 +58,14 @@ sequences:
       - {action: press, target: read-once, fromFrame: 34, durationInFrames: 14}
       - {action: set, target: read, state: allowed, fromFrame: 42, durationInFrames: 2}
   - name: ask-again
-    label: 이번에는 사진을 지워도 되는지 묻습니다.
+    label: Now it asks to delete photos.
     durationInFrames: 66
     focus: [remove]
     actions:
       - {action: set, target: pointer, state: hidden, fromFrame: 0, durationInFrames: 8}
       - {action: set, target: remove, state: waiting, fromFrame: 12, durationInFrames: 10}
   - name: deny
-    label: 되돌릴 수 없는 일이라 “거절”을 누릅니다.
+    label: That cannot be undone, so press “Deny”.
     durationInFrames: 72
     focus: [remove]
     actions:
@@ -74,7 +74,7 @@ sequences:
       - {action: press, target: remove-deny, fromFrame: 34, durationInFrames: 14}
       - {action: set, target: remove, state: denied, fromFrame: 42, durationInFrames: 2}
   - name: finish
-    label: 어시스턴트가 허락한 만큼만 일하고 알립니다.
+    label: It does only what was allowed and says so.
     durationInFrames: 72
     focus: [remove, answer]
     actions:

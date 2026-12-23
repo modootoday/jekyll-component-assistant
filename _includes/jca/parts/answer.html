@@ -1,6 +1,6 @@
 {%- comment -%}
-어시스턴트의 답. blocks마다 한 문단이고, head면 제목, item이면 목록, cite는 출처 번호다. 낱말마다 흘러나온다.
-낱말을 여기서 나누어야 재생할 때와 글자 위치가 같다. 목록의 점은 첫 낱말과 함께 나온다. 번호는 마지막 낱말에 묶어 혼자 다음 줄로 떨어지지 않게 한다.
+The assistant's answer. Each block is a paragraph, a heading with head, a list item with item; cite holds source numbers. It streams word by word.
+Words are split here so that letters stand in the same place as in playback. A bullet comes with its first word. Numbers are tied to the last word so that none wraps alone.
 {%- endcomment -%}
 <div class="jca-part jca-answer{% if _empty %} jca-empty{% endif %}"{{ _at }} data-jca-stream="{{ _p.id }}">
 {%- for _b in _p.blocks %}<p{% if _b.item %} class="jca-li"{% elsif _b.head %} class="jca-h"{% endif %} data-jca-lines="{{ _b.lines | join: ' ' | default: 1 }}">

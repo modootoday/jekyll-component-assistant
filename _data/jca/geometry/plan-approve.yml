@@ -2,7 +2,7 @@
 wide:
   mode:
     focus: [129, 210, 382, 230]
-    points: {mode-button: [426, 409], mode-plan: [435, 351]}
+    points: {mode-button: [423, 409], mode-plan: [435, 351]}
   ask:
     focus: [129, 356, 382, 84]
     points: {composer-send: [465, 408]}
@@ -11,7 +11,7 @@ wide:
     points: {}
   approve:
     focus: [131, 85, 377, 226]
-    points: {plan-go: [449, 264]}
+    points: {plan-go: [436, 264]}
   work:
     focus: [131, 211, 377, 182]
     points: {}
@@ -21,16 +21,16 @@ wide:
 compact:
   mode:
     focus: [0, 250, 320, 230]
-    points: {mode-button: [246, 449], mode-plan: [255, 391]}
+    points: {mode-button: [244, 449], mode-plan: [255, 391]}
   ask:
     focus: [0, 396, 320, 84]
-    points: {composer-send: [285, 448]}
+    points: {composer-send: [289, 448]}
   plan:
     focus: [0, 33, 320, 278]
     points: {}
   approve:
     focus: [0, 85, 320, 226]
-    points: {plan-go: [269, 264]}
+    points: {plan-go: [256, 264]}
   work:
     focus: [0, 251, 320, 182]
     points: {}
@@ -40,16 +40,16 @@ compact:
 phone:
   mode:
     focus: [0, 400, 320, 240]
-    points: {mode-button: [246, 599], mode-plan: [255, 541]}
+    points: {mode-button: [244, 599], mode-plan: [255, 541]}
   ask:
     focus: [0, 546, 320, 94]
-    points: {composer-send: [285, 598]}
+    points: {composer-send: [289, 598]}
   plan:
     focus: [0, 63, 320, 278]
     points: {}
   approve:
     focus: [0, 115, 320, 226]
-    points: {plan-go: [269, 294]}
+    points: {plan-go: [256, 294]}
   work:
     focus: [0, 304, 320, 182]
     points: {}

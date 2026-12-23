@@ -1,32 +1,32 @@
 {%- comment -%}
-장면 하나를 정지 화면으로 그린다. 플러그인과 자바스크립트가 필요 없다.
+Draws one scene as a still. Needs no plugin and no JavaScript.
   {% raw %}{% include jca/scene.html scene="new-project" canvas="vertical" still="press-add" steps=false %}{% endraw %}
-scene  _data/jca/scenes의 파일 이름(필수)
-canvas _data/jca/canvases.yml의 이름, 기본값은 장면의 canvas
-shell  window, terminal, editor, browser, phone, 기본값은 장면의 shell
-still  정지 화면으로 보일 단계 이름, 기본값은 장면의 still
-scheme light 또는 dark로 고정한다. 없으면 페이지를 따른다
-captions true면 단계 글을 화면 아래 자막으로도 보인다
-steps  false면 단계 글을 숨긴다(글은 화면 설명에 남는다)
-정지 화면은 still 단계의 마지막 프레임이다. state.js의 stateAt과 같은 규칙으로 동작을 차례로 접는다.
-커서와 카메라의 숫자는 _includes/jca/css/data.css에 있다. style 속성은 엄격한 CSP가 막으므로 쓰지 않는다.
+scene  a file name in _data/jca/scenes (required)
+canvas a name in _data/jca/canvases.yml; the scene's canvas when left out
+shell  window, terminal, editor, browser or phone; the scene's shell when left out
+still  the step shown as the still; the scene's still when left out
+scheme light or dark to fix it; follows the page when left out
+captions true also shows the step text as a caption at the bottom of the screen
+steps  false hides the step text (it stays in the description of the picture)
+The still is the last frame of the still step. Actions are folded in order by the same rules as stateAt in state.js.
+The numbers of the cursor and the camera are in _includes/jca/css/data.css. No style attributes: a strict CSP blocks them.
 {%- endcomment -%}
 {%- assign _sc = site.data.jca.scenes[include.scene] -%}
 {%- assign _cn = include.canvas | default: _sc.canvas -%}
 {%- assign _shell = include.shell | default: _sc.shell | default: "window" -%}
 {%- assign _still = include.still | default: _sc.still -%}
 {%- assign _sv0 = site.data.jca.services[_sc.explains] -%}{%- assign _err = "" -%}{%- assign _none = "" | split: "" -%}
-{%- if _sc == nil -%}{%- capture _err %}장면 “{{ include.scene }}”가 없습니다.{% endcapture -%}
-{%- elsif site.data.jca.canvases[_cn] == nil -%}{%- capture _err %}캔버스 “{{ _cn }}”가 없습니다.{% endcapture -%}
-{%- elsif include.captions and site.data.jca.canvases[_cn].band == nil -%}{%- capture _err %}캔버스 “{{ _cn }}”에는 자막 자리가 없습니다.{% endcapture -%}
-{%- elsif _sc.purpose and _sc.purpose != "explain" and _sc.purpose != "promote" -%}{%- capture _err %}모르는 용도 “{{ _sc.purpose }}”가 있습니다.{% endcapture -%}
-{%- elsif _sc.explains and _sv0 == nil -%}{%- capture _err %}서비스 “{{ _sc.explains }}”가 services.yml에 없습니다.{% endcapture -%}
-{%- elsif _sc.explains and _sc.purpose == "promote" -%}{%- capture _err %}홍보하는 장면은 서비스를 설명할 수 없습니다.{% endcapture -%}
-{%- elsif _sc.explains and _sc.as_of == nil -%}{%- capture _err %}서비스를 설명하는 장면에는 as_of가 필요합니다.{% endcapture -%}
-{%- elsif _shell != "window" and _shell != "terminal" and _shell != "editor" and _shell != "browser" and _shell != "phone" -%}{%- capture _err %}화면 틀 “{{ _shell }}”가 없습니다.{% endcapture -%}
+{%- if _sc == nil -%}{%- capture _err %}There is no scene “{{ include.scene }}”.{% endcapture -%}
+{%- elsif site.data.jca.canvases[_cn] == nil -%}{%- capture _err %}There is no canvas “{{ _cn }}”.{% endcapture -%}
+{%- elsif include.captions and site.data.jca.canvases[_cn].band == nil -%}{%- capture _err %}Canvas “{{ _cn }}” has no room for captions.{% endcapture -%}
+{%- elsif _sc.purpose and _sc.purpose != "explain" and _sc.purpose != "promote" -%}{%- capture _err %}Unknown purpose “{{ _sc.purpose }}”.{% endcapture -%}
+{%- elsif _sc.explains and _sv0 == nil -%}{%- capture _err %}Service “{{ _sc.explains }}” is not in services.yml.{% endcapture -%}
+{%- elsif _sc.explains and _sc.purpose == "promote" -%}{%- capture _err %}A scene that promotes cannot explain a service.{% endcapture -%}
+{%- elsif _sc.explains and _sc.as_of == nil -%}{%- capture _err %}A scene that explains a service needs as_of.{% endcapture -%}
+{%- elsif _shell != "window" and _shell != "terminal" and _shell != "editor" and _shell != "browser" and _shell != "phone" -%}{%- capture _err %}There is no shell “{{ _shell }}”.{% endcapture -%}
 {%- endif -%}
 {%- assign _layout = site.data.jca.canvases[_cn].layout -%}{%- if _shell == "phone" -%}{%- assign _layout = "phone" -%}{%- endif -%}
-{%- comment -%}부품의 첫 상태. _st는 "|id=상태"를 이어 붙인 글이고, 마지막 것이 지금 상태다. _ok는 쓸 수 있는 상태다.{%- endcomment -%}
+{%- comment -%}The first state of each part. _st is a string of "|id=state", where the last one counts. _ok lists the states allowed.{%- endcomment -%}
 {%- assign _side = _sc.side.parts | default: _none -%}{%- assign _main = _sc.main | default: _none -%}{%- assign _over = _sc.over | default: _none -%}
 {%- assign _right = _sc.right.parts | default: _none -%}
 {%- assign _all = _side | concat: _main | concat: _right | concat: _over -%}
@@ -34,12 +34,12 @@ steps  false면 단계 글을 숨긴다(글은 화면 설명에 남는다)
 {%- assign _ok = "|side:open|side:closed|right:open|right:closed|pointer:shown|pointer:hidden|agent:shown|agent:hidden|" -%}
 {%- for _p in _all -%}
   {%- assign _k = site.data.jca.kinds[_p.kind] -%}
-  {%- if _k == nil -%}{%- capture _err %}모르는 부품 종류 “{{ _p.kind }}”가 있습니다.{% endcapture -%}{%- endif -%}
+  {%- if _k == nil -%}{%- capture _err %}Unknown kind of part “{{ _p.kind }}”.{% endcapture -%}{%- endif -%}
   {%- if _p.id -%}
     {%- for _v in _k -%}{%- assign _ok = _ok | append: _p.id | append: ":" | append: _v | append: "|" -%}{%- endfor -%}
     {%- assign _v = _p.state | default: _k[0] -%}{%- assign _st = _st | append: _p.id | append: "=" | append: _v | append: "|" -%}
     {%- capture _t %}|{{ _p.id }}:{{ _v }}|{% endcapture -%}
-    {%- unless _ok contains _t -%}{%- capture _err %}부품 “{{ _p.id }}”에 모르는 상태 “{{ _v }}”가 있습니다.{% endcapture -%}{%- endunless -%}
+    {%- unless _ok contains _t -%}{%- capture _err %}Part “{{ _p.id }}” has the unknown state “{{ _v }}”.{% endcapture -%}{%- endunless -%}
     {%- if _p.kind == "menu" -%}
       {%- for _it in _p.options -%}{%- capture _ok %}{{ _ok }}{{ _p.id }}-choice:{{ _it.id }}|{% endcapture -%}{%- endfor -%}
       {%- capture _st %}{{ _st }}{{ _p.id }}-choice={{ _p.choice | default: _p.options[0].id }}|{% endcapture -%}
@@ -55,24 +55,24 @@ steps  false면 단계 글을 숨긴다(글은 화면 설명에 남는다)
     {%- when "move", "press" -%}
     {%- when "set" -%}
       {%- capture _t %}|{{ _a.target }}:{{ _a.state }}|{% endcapture -%}
-      {%- unless _ok contains _t -%}{%- capture _err %}단계 “{{ _q.name }}”에서 “{{ _a.target }}”를 모르는 상태 “{{ _a.state }}”로 바꿉니다.{% endcapture -%}{%- endunless -%}
+      {%- unless _ok contains _t -%}{%- capture _err %}Step “{{ _q.name }}” sets “{{ _a.target }}” to the unknown state “{{ _a.state }}”.{% endcapture -%}{%- endunless -%}
       {%- unless _found -%}{%- assign _st = _st | append: _a.target | append: "=" | append: _a.state | append: "|" -%}{%- endunless -%}
     {%- when "type" -%}{%- unless _found -%}{%- assign _ty = _ty | append: "|" | append: _a.target | append: "=" | append: _a.text -%}{%- endunless -%}
     {%- when "progress" -%}{%- unless _found -%}{%- assign _pr = _pr | append: _a.target | append: "=" | append: _a.to | append: "|" -%}{%- endunless -%}
     {%- when "stream" -%}{%- if _found -%}{%- assign _wait = _wait | append: _a.target | append: "|" -%}{%- endif -%}
     {%- when "mark" -%}{%- unless _found or _a.spot -%}{%- assign _mk = _mk | append: _a.target | append: "|" -%}{%- endunless -%}
-    {%- else -%}{%- capture _err %}단계 “{{ _q.name }}”에 모르는 동작 “{{ _a.action }}”가 있습니다.{% endcapture -%}
+    {%- else -%}{%- capture _err %}Step “{{ _q.name }}” has the unknown action “{{ _a.action }}”.{% endcapture -%}
     {%- endcase -%}
   {%- endfor -%}
   {%- if _q.name == _still -%}{%- assign _found = true -%}{%- assign _say = _q.label -%}{%- endif -%}
 {%- endfor -%}
-{%- if _err == "" and _found == false -%}{%- capture _err %}장면 “{{ include.scene }}”에 단계 “{{ _still }}”가 없습니다.{% endcapture -%}{%- endif -%}
+{%- if _err == "" and _found == false -%}{%- capture _err %}Scene “{{ include.scene }}” has no step “{{ _still }}”.{% endcapture -%}{%- endif -%}
 {%- if _err != "" -%}
 <p class="jca-error"><strong>jca: {{ _err | escape }}</strong></p>
 {%- else -%}
-{%- assign _lang = include.lang | default: page.lang | default: site.lang | default: "ko" -%}
-{%- assign _lb = site.data.jca.labels[_lang] | default: site.data.jca.labels.ko -%}
-{%- assign _nt = _sv0.notice[_lang] | default: _sv0.notice.ko -%}
+{%- assign _lang = include.lang | default: page.lang | default: site.lang | default: "en" -%}
+{%- assign _lb = site.data.jca.labels[_lang] | default: site.data.jca.labels.en -%}
+{%- assign _nt = _sv0.notice[_lang] | default: _sv0.notice.en -%}
 {%- assign _sv = _st | split: "|side=" | last | split: "|" | first -%}{%- assign _rv = _st | split: "|right=" | last | split: "|" | first -%}{%- assign _pv = _st | split: "|pointer=" | last | split: "|" | first -%}{%- assign _av = _st | split: "|agent=" | last | split: "|" | first -%}
 <figure class="jca" data-jca-scene="{{ include.scene }}" data-jca-canvas="{{ _cn }}" data-jca-shell="{{ _shell }}" data-jca-layout="{{ _layout }}"{% if include.scheme %} data-jca-scheme="{{ include.scheme }}"{% endif %} data-jca-still="{{ _still }}"{% if include.captions %} data-jca-caption{% endif %}{% if _sv0 %} data-jca-notice{% endif %}>
 <div class="jca-frame"><div class="jca-stage" role="img" aria-label="{{ _sc.description | escape }}{% if _sv0 %}. {{ _sv0.name }} {{ _nt | escape }}{% endif %}">

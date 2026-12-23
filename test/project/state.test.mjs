@@ -60,7 +60,7 @@ test("parts fade in and out, fold and unfold; streams and numbers run", () => {
   assert.ok(at(32).parts.think.fold > 0 && at(32).parts.think.fold < 1 && at(32).parts.think.in === 1);
   assert.deepEqual([at(59).parts.think.fold, at(59).number.think, at(59).wave], [0, 20, 0]);
   assert.ok(at(30).wave > 0);
-  const chip = run(act("set", { state: "folded" }), act("set", { state: "hidden" }, 20)); // 접힌 채로 나타나고 사라진다
+  const chip = run(act("set", { state: "folded" }), act("set", { state: "hidden" }, 20)); // appears and disappears folded
   for (const f of [2, 15, 25, 59]) assert.equal(stateAt(chip, f).parts.think.fold, 0, `${f}`);
 });
 

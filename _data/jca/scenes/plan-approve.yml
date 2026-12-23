@@ -1,5 +1,5 @@
-title: 계획을 먼저 보고, 승인한 뒤 맡깁니다
-description: 계획 먼저 방식을 고르고 모임 안내문을 부탁하자 어시스턴트가 세 단계 계획을 내놓고, 진행을 누르면 할 일을 하나씩 마치며 옆 화면에 안내문을 쓰는 화면
+title: Approve a plan
+description: With Plan first chosen, the assistant offers a plan of three steps for a club invitation, and once approved it works through them and writes the page beside the chat
 shell: window
 width: 640
 height: 440
@@ -8,42 +8,42 @@ still: plan
 canvas: portrait
 cursor: [0.6, 0.55]
 
-name: 어시스턴트
+name: Assistant
 main:
-  - {id: greeting, kind: greeting, text: 무엇을 도와드릴까요?}
-  - {id: question, kind: message, state: hidden, text: 모임 안내문 만들어 줘}
+  - {id: greeting, kind: greeting, text: How can I help?}
+  - {id: question, kind: message, state: hidden, text: Write our club invitation}
   - id: plan
     kind: card
     state: hidden
     icon: list-checks
-    title: 이렇게 진행할까요?
-    items: [지난 안내문 읽기, 날짜와 장소 정리, 새 안내문 쓰기]
+    title: Shall I go ahead?
+    items: [Read the last invitation, Confirm date and place, Write the new one]
     buttons:
-      - {id: edit, label: 고치기}
-      - {id: go, label: 진행, main: true}
-    allowed: 승인함
-  - {id: tasks, kind: list, state: hidden, title: 할 일, items: [지난 안내문 읽기, 날짜와 장소 정리, 새 안내문 쓰기]}
+      - {id: edit, label: Edit}
+      - {id: go, label: Go ahead, main: true}
+    allowed: Approved
+  - {id: tasks, kind: list, state: hidden, title: Tasks, items: [Read the last invitation, Confirm date and place, Write the new one]}
   - id: mode
     kind: menu
-    label: 일하는 방식
+    label: How to work
     options:
-      - {id: direct, icon: zap, label: 바로 진행, note: 묻지 않고 끝까지 합니다}
-      - {id: plan, icon: list-checks, label: 계획 먼저, note: 계획을 승인하면 시작합니다}
-  - {id: composer, kind: composer, menu: mode, placeholder: 무엇이든 맡겨 보세요}
+      - {id: direct, icon: zap, label: Go straight, note: Works to the end without asking}
+      - {id: plan, icon: list-checks, label: Plan first, note: Starts once you approve}
+  - {id: composer, kind: composer, menu: mode, placeholder: Hand over a task}
 right:
-  name: 모임 안내문
+  name: Club invitation
   parts:
     - id: doc
       kind: answer
       blocks:
-        - {head: true, text: 독서 모임에 초대합니다}
-        - {text: 읽고 싶은 책을 한 권씩 가져와 이야기를 나눕니다., lines: [2, 2]}
-        - {item: true, text: 첫째 토요일 오후 2시}
-        - {item: true, text: 마을 도서관 2층}
+        - {head: true, text: Join our book club}
+        - {text: Bring one book you love and tell us about it., lines: [2, 2]}
+        - {item: true, text: "First Saturday, 2 PM"}
+        - {item: true, text: "Town library, floor 2"}
 
 sequences:
   - name: mode
-    label: 입력창에서 일하는 방식을 “계획 먼저”로 바꿉니다.
+    label: Switch to “Plan first” in the composer.
     durationInFrames: 96
     focus: [mode, composer]
     actions:
@@ -54,17 +54,17 @@ sequences:
       - {action: press, target: mode-plan, fromFrame: 64, durationInFrames: 12}
       - {action: set, target: mode-choice, state: plan, fromFrame: 70, durationInFrames: 2}
   - name: ask
-    label: 할 일을 적어 보냅니다.
+    label: Type the task and send it.
     durationInFrames: 96
     focus: [composer]
     actions:
       - {action: set, target: mode, state: closed, fromFrame: 0, durationInFrames: 8}
       - {action: set, target: composer, state: ready, fromFrame: 8, durationInFrames: 2}
-      - {action: type, target: composer, text: 모임 안내문 만들어 줘, fromFrame: 12, durationInFrames: 42}
+      - {action: type, target: composer, text: Write our club invitation, fromFrame: 12, durationInFrames: 42}
       - {action: move, target: composer-send, at: [0.6, 0.65], fromFrame: 54, durationInFrames: 16}
       - {action: press, target: composer-send, fromFrame: 74, durationInFrames: 14}
   - name: plan
-    label: 어시스턴트가 시작하기 전에 계획을 보여 줍니다.
+    label: The assistant shows a plan before it starts.
     durationInFrames: 90
     focus: [question, plan]
     actions:
@@ -75,7 +75,7 @@ sequences:
       - {action: set, target: plan, state: waiting, fromFrame: 16, durationInFrames: 10}
       - {action: stream, target: plan, fromFrame: 22, durationInFrames: 40}
   - name: approve
-    label: 계획을 확인하고 “진행”을 누릅니다.
+    label: Check the plan and press “Go ahead”.
     durationInFrames: 66
     focus: [plan]
     actions:
@@ -85,7 +85,7 @@ sequences:
       - {action: set, target: plan, state: allowed, fromFrame: 42, durationInFrames: 2}
       - {action: set, target: composer, state: working, fromFrame: 42, durationInFrames: 2}
   - name: work
-    label: 어시스턴트가 할 일을 하나씩 마칩니다.
+    label: The assistant finishes the steps one by one.
     durationInFrames: 78
     focus: [tasks]
     actions:
@@ -93,7 +93,7 @@ sequences:
       - {action: set, target: tasks, state: shown, fromFrame: 4, durationInFrames: 10}
       - {action: progress, target: tasks, to: 2, fromFrame: 22, durationInFrames: 44}
   - name: result
-    label: 어시스턴트가 옆 화면에 안내문을 씁니다.
+    label: It writes the invitation beside the chat.
     durationInFrames: 126
     focus: [doc]
     actions:

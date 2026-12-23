@@ -1,5 +1,5 @@
 title: jekyll-component-assistant
-description: AI 채팅 화면을 코드로 그리는 Jekyll 키트
-lang: ko
+description: A Jekyll kit that draws AI assistant screens in code
+lang: en
 markdown: kramdown
 exclude: [Gemfile, Gemfile.lock, "*.md", LICENSE, package.json, "*.toml", script, test, dist, vendor, node_modules]

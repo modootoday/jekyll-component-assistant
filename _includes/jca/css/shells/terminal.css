@@ -1,4 +1,4 @@
-/* 터미널: 같은 부품을 줄로 그린다. 입력창은 단추 없는 입력 줄이다. 휴대폰에서는 보통 대화가 된다. */
+/* Terminal: the same parts drawn as lines. The composer is an input line without buttons. On a phone it becomes an ordinary conversation. */
 .jca[data-jca-shell="terminal"]:not([data-jca-layout="phone"]) .jca-camera { font-family: var(--jca-mono); font-size: calc(14 * var(--u)); }
 .jca[data-jca-shell="terminal"]:not([data-jca-layout="phone"]) .jca-bar .jca-icon, .jca[data-jca-shell="terminal"]:not([data-jca-layout="phone"]) .jca-composer b { display: none; }
 .jca[data-jca-shell="terminal"]:not([data-jca-layout="phone"]) .jca-bar { height: calc(34 * var(--u)); background: var(--jca-side); }

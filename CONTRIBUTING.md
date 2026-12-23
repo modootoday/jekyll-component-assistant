@@ -2,7 +2,7 @@
 
 The conventions follow [jekyll-theme-modootoday](https://github.com/modootoday/jekyll-theme-modootoday). What was adopted, changed and left out, and why, is in adr:jca/20261222233348.
 
-English is the canonical language of public documents. `README.ko.md` is a translation: change `README.md` first, then the translation in the same commit. When they differ, English wins. Text a reader sees inside a scene follows the scene's own language.
+Everything is written in English: documents, code comments, messages, tests and the text inside the scenes (adr:jca/20261223074716). `README.ko.md` is a translation: change `README.md` first, then the translation in the same commit. When they differ, English wins. `test/project/language.test.mjs` lists the few other places that hold Korean, such as the labels and notices for Korean pages, and refuses it anywhere else.
 
 [AGENTS.md](AGENTS.md) is the short form of this file. A command or rule that changes here changes there in the same commit.
 
@@ -93,7 +93,7 @@ Every change passes `npm run test:project`, `npm test` and `spec check`, with th
 
 | Change | Files to touch |
 | --- | --- |
-| Scene | `_data/jca/scenes/`; the demo page; `test/check.mjs`, which names the scenes it checks, and `measure.mjs`; look at `dist/sheet.*.png` |
+| Scene | `_data/jca/scenes/`, with a title of at most 20 characters; the demo page; `test/check.mjs`, which names the scenes it checks, and `measure.mjs`; look at `dist/sheet.*.png` |
 | Service | `_data/jca/services.yml`: read the owner's rules and set `checked`; `test/project/services.test.mjs` warns after 90 days |
 | Part or scene layout | `node script/measure.mjs`, and commit `_data/jca/geometry/` |
 | Kind of part | `_data/jca/kinds.yml`, `_includes/jca/parts/`, `_includes/jca/css/`; how it is drawn from a state in `assets/jca/screen.js`; the list in both READMEs |

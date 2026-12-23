@@ -1,4 +1,4 @@
-/* 편집기: 넓은 배치에서 파일 목록, 파일(오른쪽 영역), 대화 순서로 놓고 파일은 늘 보인다. 좁은 배치는 창과 같다. */
+/* Editor: in the wide layout the file list, the file (the right region, always visible) and the conversation, in that order. The narrow layout is the window's. */
 .jca[data-jca-shell="editor"][data-jca-layout="wide"] .jca-side { width: calc(150 * var(--u)); }
 .jca[data-jca-shell="editor"][data-jca-layout="wide"] .jca-brand .jca-icon { display: none; }
 .jca[data-jca-shell="editor"][data-jca-layout="wide"] .jca-brand { height: calc(46 * var(--u)); }

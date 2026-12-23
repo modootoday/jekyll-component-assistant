@@ -1,4 +1,4 @@
-{%- comment -%}입력창 위에 열리는 메뉴. 고른 것은 set으로 id-choice를 바꾼다. 줄마다 id-선택지의 id로 가리킨다.{%- endcomment -%}
+{%- comment -%}The menu that opens above the composer. A set on id-choice changes the choice. A row is addressed as id-<choice id>.{%- endcomment -%}
 {%- capture _t %}|{{ _p.id }}-choice={% endcapture -%}{%- assign _c = _st | split: _t | last | split: "|" | first -%}
 <div class="jca-part jca-menu"{{ _at }}>
 <div class="jca-menu-title">{{ _p.label | escape }}</div>

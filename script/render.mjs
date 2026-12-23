@@ -1,4 +1,4 @@
-// 장면 하나를 MP4, 단계별 이미지, 자막 파일로 뽑는다.
+// Exports one scene as an MP4, an image for each step and a caption file.
 //   node script/render.mjs new-project --canvas vertical --shell phone --scheme dark --size 1080 --captions --master --out dist
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
@@ -12,7 +12,7 @@ const { values: o, positionals } = parseArgs({ allowPositionals: true, options: 
   size: { type: "string" }, captions: { type: "boolean", default: false }, master: { type: "boolean", default: false }, "no-notice": { type: "boolean", default: false }, out: { type: "string", default: join(root, "dist") } } });
 const scene = positionals[0], scale = SIZES[o.size ?? (o.canvas === "wide" ? "4k" : "1080")];
 if (!scenes.includes(scene) || !canvases[o.canvas] || !["window", "phone"].includes(o.shell) || !["light", "dark"].includes(o.scheme) || !scale || (o.captions && !canvases[o.canvas].captions)) {
-  console.error(`사용법: node script/render.mjs <${scenes.join("|")}> [--canvas ${Object.keys(canvases).join("|")}] [--shell window|phone] [--scheme light|dark] [--size ${Object.keys(SIZES).join("|")}] [--captions(card 제외)] [--master] [--no-notice] [--out dist]`);
+  console.error(`usage: node script/render.mjs <${scenes.join("|")}> [--canvas ${Object.keys(canvases).join("|")}] [--shell window|phone] [--scheme light|dark] [--size ${Object.keys(SIZES).join("|")}] [--captions (not card)] [--master] [--no-notice] [--out dist]`);
   process.exit(1);
 }
 
@@ -25,15 +25,15 @@ try {
   const out = resolve(o.out);
   mkdirSync(out, { recursive: true });
   const first = await s.frame(0), size = [first.readUInt32BE(16), first.readUInt32BE(20)];
-  if (size[0] !== s.w * scale || size[1] !== s.h * scale || size.some((n) => n % 2)) throw new Error(`이미지가 ${size.join("×")}입니다. ${s.w * scale}×${s.h * scale}이고 짝수여야 합니다.`);
+  if (size[0] !== s.w * scale || size[1] !== s.h * scale || size.some((n) => n % 2)) throw new Error(`the image is ${size.join("×")}; it must be ${s.w * scale}×${s.h * scale}, in even numbers.`);
   const base = join(out, `${scene}.${o.canvas}${o.shell === "phone" ? ".phone" : ""}.${o.scheme}`);
   await encode(base, { ...s, master: o.master });
   writeFileSync(`${base}.vtt`, vtt(cuesOf(s.ranges, s.fps)));
   for (const r of s.ranges) writeFileSync(`${base}.${r.name}.png`, await s.frame(r.last));
-  console.log(`${base}.mp4 (${size.join("×")}, ${s.total}프레임, ${s.fps}fps)`);
+  console.log(`${base}.mp4 (${size.join("×")}, ${s.total} frames, ${s.fps} fps)`);
   if (o.master) console.log(`${base}.mov`);
   console.log(`${base}.vtt`);
-  for (const r of s.ranges) console.log(`${base}.${r.name}.png${r.last === s.still ? " (대표)" : ""}`);
+  for (const r of s.ranges) console.log(`${base}.${r.name}.png${r.last === s.still ? " (still)" : ""}`);
 } finally {
   await chrome.close();
   site.close();

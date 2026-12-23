@@ -1,5 +1,5 @@
 /*! jekyll-component-assistant 0.1.0 | MIT | https://github.com/modootoday/jekyll-component-assistant */
-// Jekyll이 그린 정지 화면 위에서 움직임만 맡는다. 화면은 프레임 번호만으로 정해지고 시계나 이전 상태를 읽지 않는다.
+// Adds only motion to the still Jekyll drew. The screen follows from the frame number alone; no clock or earlier state is read.
 
 import { Screen } from "./screen.js";
 import { durationInFrames, ranges, stateAt } from "./state.js";
@@ -18,12 +18,12 @@ export class Player {
     this.caption = figure.querySelector(".jca-caption > span");
     this.steps = [...figure.querySelectorAll(".jca-steps > li")];
     this.frame = this.stillFrame;
-    this.untouched = true; // 처음 재생은 정지 화면이 아니라 첫 프레임부터
+    this.untouched = true; // the first play starts at frame 0, not at the still
     this.playing = false;
     this.reduced = matchMedia("(prefers-reduced-motion: reduce)");
     this.#controls();
     this.reduced.addEventListener("change", () => { this.pause(); this.#sync(); });
-    // 재생하다가 인쇄해도 대표 프레임이 나온다
+    // Printing during playback still gives the still
     addEventListener("beforeprint", () => { this.pause(); this.beforePrint = this.frame; this.render(this.stillFrame); });
     addEventListener("afterprint", () => { if (this.beforePrint != null) this.render(this.beforePrint); this.beforePrint = null; });
     players.set(figure, this);
@@ -64,7 +64,7 @@ export class Player {
     this.#sync();
   }
 
-  /** 단계의 마지막 프레임으로 간다 */
+  /** Goes to the last frame of a step */
   goto(step) {
     this.pause();
     this.untouched = false;
@@ -111,8 +111,8 @@ export class Player {
     if (!this.count) return;
     const { labels } = this.scene;
     this.playButton.textContent = this.playing ? labels.pause : labels.play;
-    this.playButton.hidden = this.reduced.matches; // 움직임 줄이기에서는 단계 이동만 남긴다
-    // disabled는 키보드 초점을 잃게 하므로 aria-disabled를 쓴다
+    this.playButton.hidden = this.reduced.matches; // with reduced motion only the step buttons stay
+    // disabled would lose the keyboard focus, so aria-disabled is used
     this.prevButton.setAttribute("aria-disabled", this.step === 0);
     this.nextButton.setAttribute("aria-disabled", this.step === this.ranges.length - 1);
     this.count.textContent = `${this.step + 1}/${this.ranges.length}`;

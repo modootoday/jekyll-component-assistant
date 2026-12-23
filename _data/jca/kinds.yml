@@ -1,22 +1,22 @@
-# 부품 종류마다 쓸 수 있는 상태. 첫 번째가 기본값이다. 여기 없는 상태를 쓰면 빌드한 자리에 오류가 보인다.
-# hidden과 closed는 자리를 차지하지 않고, folded는 속의 줄을 접는다(adr:jca/20261223001006).
+# The states each kind of part can take. The first is the default. Any other state shows an error in the built page.
+# hidden and closed take no room; folded folds the rows inside (adr:jca/20261223001006).
 nav: [shown, hidden]
 greeting: [shown, hidden]
 message: [shown, hidden]
 answer: [shown, hidden]
 activity: [live, folded, open, hidden]
 sources: [folded, open, hidden]
-composer: [idle, ready, working, listening, speaking]   # 뒤의 둘은 voice: true일 때
+composer: [idle, ready, working, listening, speaking]   # the last two with voice: true
 card: [waiting, allowed, denied, hidden]
 list: [shown, hidden]
 command: [live, done, failed, hidden]
-code: [shown, accepted, rejected, hidden]   # 단추가 있으면 받아들이거나 되돌린다
-worker: [live, done, hidden]        # 함께 일하는 에이전트 하나
-media: [working, ready, hidden]     # 만드는 그림
-page: [shown, agent, person, done, hidden]   # 웹 페이지와 그것을 쓰는 쪽
-menu: [closed, open]        # 고른 것은 메뉴의 id에 -choice를 붙인 이름으로 바꾼다
+code: [shown, accepted, rejected, hidden]   # with buttons, it can be accepted or rejected
+worker: [live, done, hidden]        # one of several agents
+media: [working, ready, hidden]     # a picture being made
+page: [shown, agent, person, done, hidden]   # a web page and who is using it
+menu: [closed, open]        # its choice is set under the menu's id with -choice added
 dialog: [closed, open]
-side: [closed, open]        # 왼쪽 메뉴. 넓은 배치에서는 늘 보인다
-right: [closed, open]       # 오른쪽 영역. 좁은 배치에서는 화면을 덮는다
-pointer: [shown, hidden]    # 사람의 커서
-agent: [hidden, shown]      # 어시스턴트의 커서. move에 by: agent를 적어 움직인다
+side: [closed, open]        # the menu on the left, always visible in the wide layout
+right: [closed, open]       # the region on the right; covers the screen in the narrow layout
+pointer: [shown, hidden]    # the person's cursor
+agent: [hidden, shown]      # the assistant's cursor, moved by a move with by: agent

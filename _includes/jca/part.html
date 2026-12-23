@@ -1,6 +1,6 @@
 {%- comment -%}
-부품 하나(_p)의 지금 상태를 골라 종류에 맞는 파일로 그린다. 값은 scene.html이 접어 둔 것을 쓴다.
-_v 상태, _at 부품의 속성, _val 입력한 글, _num 숫자, _empty 아직 흘러나오지 않은 내용인지
+Picks the current state of one part (_p) and draws it with the file for its kind, from the values scene.html has folded.
+_v state, _at attributes of the part, _val typed text, _num number, _empty whether its content has not streamed yet
 {%- endcomment -%}
 {%- assign _v = _p.state | default: site.data.jca.kinds[_p.kind][0] -%}{%- assign _at = "" -%}{%- assign _val = "" -%}{%- assign _num = 0 -%}{%- assign _empty = false -%}
 {%- if _p.id -%}

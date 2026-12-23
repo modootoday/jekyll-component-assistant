@@ -1,4 +1,4 @@
-/* 생각과 도구 사용, 출처. 머리줄과 접을 수 있는 줄(--fold)로 이루어진다. */
+/* Thinking, tools and sources: a head row and rows that fold (--fold). */
 .jca-head, .jca-item, .jca-chip { display: flex; align-items: center; white-space: nowrap; }
 .jca-head { gap: calc(7 * var(--u)); height: calc(24 * var(--u)); color: var(--jca-sub); font-size: calc(14 * var(--u)); font-weight: 600; font-variant-numeric: tabular-nums; }
 .jca-stage .jca-head .jca-icon { width: calc(17 * var(--u)); height: calc(17 * var(--u)); }

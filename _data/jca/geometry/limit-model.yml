@@ -5,7 +5,7 @@ wide:
     points: {}
   choose:
     focus: [0, 150, 480, 230]
-    points: {model-button: [412, 349], model-fast: [415, 291]}
+    points: {model-button: [411, 349], model-fast: [415, 291]}
   retry:
     focus: [11, 85, 458, 187]
     points: {limit-retry: [405, 225]}
@@ -18,7 +18,7 @@ compact:
     points: {}
   choose:
     focus: [0, 250, 320, 230]
-    points: {model-button: [252, 449], model-fast: [255, 391]}
+    points: {model-button: [251, 449], model-fast: [255, 391]}
   retry:
     focus: [0, 85, 320, 187]
     points: {limit-retry: [265, 225]}
@@ -31,7 +31,7 @@ phone:
     points: {}
   choose:
     focus: [0, 400, 320, 240]
-    points: {model-button: [252, 599], model-fast: [255, 541]}
+    points: {model-button: [251, 599], model-fast: [255, 541]}
   retry:
     focus: [0, 115, 320, 187]
     points: {limit-retry: [265, 255]}

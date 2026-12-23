@@ -1,4 +1,4 @@
-/* 창 */
+/* Dialogs */
 .jca-overlay { position: absolute; z-index: 2; inset: 0; }
 .jca-overlay::before { content: ""; position: absolute; inset: 0; background: var(--jca-dim); opacity: var(--in); }
 .jca-dialog { position: absolute; top: calc(36 * var(--u)); left: calc(50 * var(--u)); width: calc(380 * var(--u)); padding: 0 calc(20 * var(--u)) calc(17 * var(--u)); border: 1px solid var(--jca-line); border-radius: calc(16 * var(--u)); background: var(--jca-panel); opacity: min(1, var(--in) * 2); transform: scale(calc(.95 + .05 * var(--in))); }
