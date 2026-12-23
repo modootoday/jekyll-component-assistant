@@ -48,8 +48,15 @@ export async function launch() {
     child.stderr.on("data", (d) => { const m = (log += d).match(/DevTools listening on (ws:\S+)/); if (m) { clearTimeout(timer); ok(m[1]); } });
     child.on("error", no);
   });
-  const ws = new WebSocket(endpoint);
-  await new Promise((ok, no) => { ws.onopen = ok; ws.onerror = no; });
+  // A busy computer sometimes refuses the first connection. Try again, and leave no Chrome behind when it keeps failing.
+  let ws;
+  for (let left = 5; ; ) {
+    ws = new WebSocket(endpoint);
+    await new Promise((ok) => { ws.onopen = ws.onerror = ok; });
+    if (ws.readyState === WebSocket.OPEN) break;
+    if (!--left) { child.kill(); throw new Error("Chrome opened but refused the connection five times"); }
+    await new Promise((ok) => setTimeout(ok, 300));
+  }
   let id = 0;
   const waiting = new Map(), listeners = new Set();
   ws.onmessage = ({ data }) => {
