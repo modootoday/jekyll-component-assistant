@@ -22,10 +22,19 @@ test("Korean is typed letter by letter", () => {
 });
 
 const closed = { state: "closed", from: "closed", in: 0, fold: 1 }, hidden = { state: "hidden", from: "hidden", in: 0, fold: 1 };
-const rest = { press: 0, agent: { x: 240, y: 180, press: 0 }, wave: 0, shown: {}, number: {} };
+const rest = { press: 0, agent: { x: 240, y: 180, press: 0 }, wave: 0, spot: [0, 0, 0, 0, 0], keys: { names: [], in: 0 }, shown: {}, number: {} };
 test("at the last frame of a step every action has its end value", () => {
   assert.deepEqual(stateAt(scene, 59), { ...rest, frame: 59, step: 0, x: 120, y: 70, focus: [100, 50, 200, 100], parts: { dialog: { state: "open", from: "closed", in: 1, fold: 1 }, think: hidden }, typed: {}, mark: { button: 1 } });
   assert.deepEqual(stateAt(scene, 89), { ...rest, frame: 89, step: 1, x: 120, y: 70, focus: [0, 0, 480, 360], parts: { dialog: { ...closed, from: "open" }, think: hidden }, typed: { field: "블로" }, mark: {} });
+});
+
+test("a spotlight and key caps show in their step only", () => {
+  const s = { ...scene, geometry: { wide: { one: { spot: [10, 20, 30, 40], points: {} } } }, sequences: [
+    { name: "one", durationInFrames: 60, actions: [{ action: "mark", target: "button", spot: true, fromFrame: 0, durationInFrames: 10 }, { action: "press", target: "field", key: ["Ctrl", "K"], fromFrame: 20, durationInFrames: 12 }] },
+    { name: "two", durationInFrames: 30, actions: [] }] };
+  assert.deepEqual([5, 59, 60].map((f) => stateAt(s, f).spot), [[10, 20, 30, 40, 0.5], [10, 20, 30, 40, 1], [0, 0, 0, 0, 0]]);
+  assert.deepEqual([19, 21, 26, 32].map((f) => stateAt(s, f).keys), [{ names: [], in: 0 }, { names: ["Ctrl", "K"], in: 0.5 }, { names: ["Ctrl", "K"], in: 1 }, { names: [], in: 0 }]);
+  assert.deepEqual([stateAt(s, 26).press, stateAt(s, 59).mark], [0, {}]);
 });
 
 test("the assistant moves its own pointer", () => {

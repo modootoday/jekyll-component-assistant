@@ -48,6 +48,8 @@ export const measure = (page, scene) => page.evaluate(`(async () => {
       }
       // 코드와 출력은 줄을 바꾸지 않으므로 넘치면 알린다
       for (const el of camera.querySelectorAll(".jca-src, .jca-command .jca-item > span")) if (el.scrollWidth > el.clientWidth + 1) lines.add(layout + ": “" + el.textContent.trim() + "” 줄이 너무 김");
+      const spot = seq.actions?.find((a) => a.spot);
+      if (spot) { const b = box(spot.target); step.spot = [Math.floor(b[0]) - 2, Math.floor(b[1]) - 2, Math.ceil(b[2] - b[0]) + 4, Math.ceil(b[3] - b[1]) + 4]; }
       if (!seq.focus) continue;
       const boxes = seq.focus.map((id) => (step.parts[id] = box(id)));
       if (!items.get("pointer").hasAttribute("data-jca-away")) boxes.push(${JSON.stringify(CURSOR)}.map((d, j) => at.person[j % 2] + d));
@@ -69,7 +71,7 @@ export const measure = (page, scene) => page.evaluate(`(async () => {
 })()`);
 
 const flow = (o) => `{${Object.entries(o).map(([k, v]) => `${k}: [${v.join(", ")}]`).join(", ")}}`;
-const yaml = (layouts) => Object.entries(layouts).map(([layout, steps]) => `${layout}:\n${Object.entries(steps).map(([name, s]) => `  ${name}:\n${s.focus ? `    focus: [${s.focus.join(", ")}]\n` : ""}    points: ${flow(s.points)}\n`).join("")}`).join("");
+const yaml = (layouts) => Object.entries(layouts).map(([layout, steps]) => `${layout}:\n${Object.entries(steps).map(([name, s]) => `  ${name}:\n${s.focus ? `    focus: [${s.focus.join(", ")}]\n` : ""}${s.spot ? `    spot: [${s.spot.join(", ")}]\n` : ""}    points: ${flow(s.points)}\n`).join("")}`).join("");
 
 if (process.argv[1] === import.meta.filename) {
   const scenes = process.argv.slice(2);

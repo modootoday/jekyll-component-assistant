@@ -8,7 +8,7 @@ const MAX_FILES = 12, MAX_LINES = 150, MAX_TEST_LINES = 300;
 const FLAT_OK = new Set([".", ".spec/adr"]); // standard repository files; one dated record per file
 const LONG_OK = {}; // "path": "reason"
 // Measured gzip size plus 10 %, rounded up to 128 bytes. Move a cap in the commit that changes the file.
-const GZIP_CAPS = { "assets/jca/jca.js": 2304, "assets/jca/screen.js": 1408, "assets/jca/state.js": 2432 }; // jca.css is built from its parts; test/check.mjs measures it
+const GZIP_CAPS = { "assets/jca/jca.js": 2304, "assets/jca/screen.js": 1408, "assets/jca/state.js": 2688 }; // jca.css is built from its parts; test/check.mjs measures it
 
 const limit = (f) => (/\.test\.mjs$|^test\/check\.mjs$/.test(f) ? MAX_TEST_LINES : MAX_LINES);
 const code = files.filter((f) => /^(script|assets|test|_includes)\//.test(f) && /\.(m?js|css)$|^script\/hooks\//.test(f));

@@ -15,6 +15,7 @@ export class Player {
     this.ranges = ranges(this.scene);
     this.stillFrame = (this.ranges.find((r) => r.name === this.scene.still) ?? this.ranges.at(-1)).last;
     this.screen = new Screen(figure);
+    this.caption = figure.querySelector(".jca-caption > span");
     this.steps = [...figure.querySelectorAll(".jca-steps > li")];
     this.frame = this.stillFrame;
     this.untouched = true; // 처음 재생은 정지 화면이 아니라 첫 프레임부터
@@ -34,6 +35,7 @@ export class Player {
     this.screen.paint(s);
     this.steps.forEach((li, i) => (i === s.step ? li.setAttribute("aria-current", "step") : li.removeAttribute("aria-current")));
     this.step = s.step;
+    this.caption.textContent = this.scene.sequences[s.step].label;
     this.#sync();
   }
 

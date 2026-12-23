@@ -7,6 +7,6 @@ title: 화면 모양
 {% for s in site.data.jca.scenes %}{% assign scene = s[0] %}{% assign own = s[1].shell %}{% if own == "phone" %}{% assign own = "window" %}{% endif %}{% for c in site.data.jca.canvases %}{% assign name = c[0] %}<section><h2>{{ scene }}, {{ name }}</h2><div class="demo-pair">
 {% for q in s[1].sequences %}{% include jca/scene.html scene=scene canvas=name shell=own still=q.name steps=false %}{% endfor %}
 </div></section>{% endfor %}
-{% assign phones = "wide,vertical" | split: "," %}{% for name in phones %}<section><h2>{{ scene }}, phone, {{ name }}</h2><div class="demo-pair">
-{% for q in s[1].sequences %}{% include jca/scene.html scene=scene canvas=name shell="phone" still=q.name steps=false %}{% endfor %}
+{% assign phones = "wide,vertical" | split: "," %}{% for name in phones %}<section><h2>{{ scene }}, phone, {{ name }}, 자막</h2><div class="demo-pair">
+{% for q in s[1].sequences %}{% include jca/scene.html scene=scene canvas=name shell="phone" captions=true still=q.name steps=false %}{% endfor %}
 </div></section>{% endfor %}{% endfor %}
