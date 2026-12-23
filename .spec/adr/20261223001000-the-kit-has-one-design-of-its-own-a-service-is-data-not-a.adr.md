@@ -21,6 +21,8 @@ It also found that the products share almost all of their structure: sidebar, th
 
 ## Decision
 
+The maintainer chose this on 2026-12-23 over lookalike themes. It replaces the earlier plan of one theme per service (ChatGPT, Claude, Grok, Gemini). The record stays `draft` until the change that implements it.
+
 - The kit draws one interface of its own design. Its themes (`default`, and later ones) are ours and are named for how they look. No theme, class, file or parameter of the kit is named after a service.
 - A scene that explains a service says so in data: `explains: chatgpt`. `_data/jca/services.yml` holds each service's current name, owner, former names, notice, link to its rules and the date they were checked.
 - A scene with `explains` shows a caption with the name and a notice: drawn for explanation, not a screenshot, not affiliated. The caption is part of the still, the print, the images and the last step of the video. An export can leave it out only with an explicit option.
