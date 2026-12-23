@@ -1,7 +1,9 @@
-// Measures where the cursor and the camera go, into _data/jca/geometry/<scene>.yml. Run it again after changing a scene or a part.
-//   node script/measure.mjs [scene ...]
-import { mkdirSync, readdirSync, writeFileSync } from "node:fs";
-import { join } from "node:path";
+// Measures where the cursor and the camera go, into geometry/<scene>.yml beside the scenes. Run it again after changing a scene or a part.
+//   node script/measure.mjs [--scenes <folder>] [--out <folder>] [scene ...]
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join, relative, resolve } from "node:path";
+import { parseArgs } from "node:util";
 import { buildSite, launch, root, serve } from "./browser.mjs";
 
 const PAD = 24, CURSOR = [-3, -3, 18, 18]; // the margin around the box; the cursor drawing measured from its tip (scene units)
@@ -73,23 +75,43 @@ export const measure = (page, scene) => page.evaluate(`(async () => {
 const flow = (o) => `{${Object.entries(o).map(([k, v]) => `${k}: [${v.join(", ")}]`).join(", ")}}`;
 const yaml = (layouts) => Object.entries(layouts).map(([layout, steps]) => `${layout}:\n${Object.entries(steps).map(([name, s]) => `  ${name}:\n${s.focus ? `    focus: [${s.focus.join(", ")}]\n` : ""}${s.spot ? `    spot: [${s.spot.join(", ")}]\n` : ""}    points: ${flow(s.points)}\n`).join("")}`).join("");
 
+/** A site of its own with the kit and the scenes to measure, on one page (adr:jca/20261223105304). */
+function build(dir, from, scenes) {
+  for (const f of ["_data/jca", "_includes/jca", "assets/jca"]) cpSync(join(root, f), join(dir, f), { recursive: true, filter: (p) => !/[\\/]_data[\\/]jca[\\/](scenes|geometry)$/.test(p) });
+  mkdirSync(join(dir, "_data/jca/scenes"));
+  for (const s of scenes) cpSync(join(from, `${s}.yml`), join(dir, `_data/jca/scenes/${s}.yml`));
+  writeFileSync(join(dir, "_config.yml"), "title: measure\n");
+  writeFileSync(join(dir, "index.html"), `---\n---\n<!doctype html><html lang="en"><meta charset="utf-8"><link rel="stylesheet" href="/assets/jca/jca.css"><script type="module" src="/assets/jca/jca.js"></script>\n${scenes.map((s) => `{% include jca/scene.html scene="${s}" %}`).join("\n")}</html>`);
+  // Jekyll comes from the site the tool is run in, or from the kit's own Gemfile
+  const gemfile = [process.env.BUNDLE_GEMFILE, resolve("Gemfile"), join(root, "Gemfile")].find((f) => f && existsSync(f));
+  if (!gemfile) throw new Error("Run this in the folder of your site: Jekyll is started with the Gemfile there.");
+  buildSite(dir, gemfile);
+}
+
 if (process.argv[1] === import.meta.filename) {
-  const scenes = process.argv.slice(2);
-  if (!scenes.length) scenes.push(...readdirSync(join(root, "_data/jca/scenes")).map((f) => f.replace(/\.yml$/, "")));
-  buildSite();
-  const site = await serve(join(root, "_site")), chrome = await launch();
+  const { values, positionals: scenes } = parseArgs({ allowPositionals: true, options: { scenes: { type: "string" }, out: { type: "string" } } });
+  const from = resolve(values.scenes ?? join(root, "_data/jca/scenes")), out = resolve(values.out ?? join(from, "../geometry"));
+  if (!scenes.length) scenes.push(...readdirSync(from).filter((f) => f.endsWith(".yml")).map((f) => f.slice(0, -4)));
+  if (!scenes.length) throw new Error(`There is no scene in ${from}.`);
+  for (const s of scenes) if (!existsSync(join(from, `${s}.yml`))) throw new Error(`There is no scene ${s} in ${from}.`);
+  const dir = mkdtempSync(join(tmpdir(), "jca-measure-"));
+  let site, chrome;
   try {
+    build(dir, from, scenes);
+    [site, chrome] = await Promise.all([serve(join(dir, "_site")), launch()]);
     const page = await chrome.open(`${site.url}/`);
-    mkdirSync(join(root, "_data/jca/geometry"), { recursive: true });
+    const wrong = await page.evaluate(`[...document.querySelectorAll(".jca-error")].map((e) => e.textContent.trim())`);
+    if (wrong.length) throw new Error(wrong.join("\n"));
+    mkdirSync(out, { recursive: true });
     for (const scene of scenes) {
-      const found = await measure(page, scene);
-      if (!found) throw new Error(`The demo's first page has no scene ${scene}.`);
-      writeFileSync(join(root, `_data/jca/geometry/${scene}.yml`), `# Written by script/measure.mjs. Do not edit.\n${yaml(found.layouts)}`);
+      const found = await measure(page, scene), file = join(out, `${scene}.yml`);
+      writeFileSync(file, `# Written by script/measure.mjs. Do not edit.\n${yaml(found.layouts)}`);
       for (const l of found.lines) console.warn(`${scene} ${l}`);
-      console.log(`_data/jca/geometry/${scene}.yml`);
+      console.log(relative(process.cwd(), file).replaceAll("\\", "/"));
     }
   } finally {
-    await chrome.close();
-    site.close();
+    await chrome?.close();
+    site?.close();
+    rmSync(dir, { recursive: true, force: true });
   }
 }
