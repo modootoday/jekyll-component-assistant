@@ -54,6 +54,14 @@ test("the guide builds the scene it shows at the end, and only its own page name
   assert.deepEqual(pages.filter((f) => read(f).includes("scene: real-service")), ["docs/guides/services.md"]);
 });
 
+test("the guide on lessons shows the layout and the styles the site uses, and the text and pictures of its own result", () => {
+  const guide = read("docs/guides/lessons.md"), code = (lang) => guide.match(new RegExp(`^\`\`\`${lang}\n([\\s\\S]*?)\n\`\`\`$`, "m"))[1];
+  assert.equal(code("liquid"), read("docs/_layouts/lesson.html").trimEnd());
+  assert.ok(read("docs/assets/site/site.css").includes(`\n${code("css")}\n`));
+  assert.ok(guide.split("## See the result")[1].startsWith(`\n\n${code("markdown")}\n\n## `));
+  assert.ok(guide.split("\n---\n")[0].includes(`\n${code("yaml")}\n`));
+});
+
 test("the reference covers every action and key of the parts, and films are not committed", () => {
   const data = read("docs/reference/data.md"), kinds = [...read("_data/jca/kinds.yml").matchAll(/^(\w+): \[/gm)].map((m) => m[1]).filter((k) => !["side", "right", "pointer", "agent"].includes(k));
   const actions = new Set(files.filter((f) => f.startsWith("_data/jca/scenes/")).flatMap((f) => [...read(f).matchAll(/action: (\w+)/g)].map((m) => m[1])));

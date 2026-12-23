@@ -3,6 +3,7 @@
   items:
     - {title: Install, url: /guides/install/}
     - {title: Write a scene, url: /guides/scenes/}
+    - {title: Write a lesson, url: /guides/lessons/}
     - {title: Explain a service, url: /guides/services/}
     - {title: Export, url: /guides/export/}
 - title: Components

@@ -69,6 +69,11 @@ try {
       }
       assert.deepEqual(bad, []);
     }),
+    check("a lesson's links become pictures with a caption, and its Markdown twin keeps the links", () => {
+      const page = html("guides/lessons/"), links = [...read("guides/lessons/index.md").split("## See the result")[1].matchAll(/^\[(.+)\]\(#scene-[\w-]+\)$/gm)].map((m) => m[1]);
+      assert.ok(links.length > 1); assert.ok(!page.includes('<a href="#scene-'));
+      assert.deepEqual([...page.matchAll(/<\/figure>\s*<p>(.*?)<\/p>\s*<\/div>/g)].map((m) => m[1]), links);
+    }),
     check("the home page is light and promotes only the kit", () => {
       const home = html(""), size = gzipSync(home, { level: 9 }).length, figures = home.split('<figure class="jca"').length - 1;
       assert.ok(figures >= 1 && figures <= 4, `${figures} figures`);
