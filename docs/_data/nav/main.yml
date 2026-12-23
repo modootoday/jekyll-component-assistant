@@ -15,12 +15,14 @@
     - {title: Answer with sources, url: /scenes/ask-sources/}
     - {title: Make a picture, url: /scenes/make-image/}
     - {title: Ask by voice, url: /scenes/talk/}
+    - {title: Attach files, url: /scenes/attach-files/}
     - {title: Approve a plan, url: /scenes/plan-approve/}
     - {title: Allow or deny, url: /scenes/phone-approve/}
     - {title: Take over a page, url: /scenes/take-over/}
     - {title: Split a task, url: /scenes/many-agents/}
     - {title: Create a project, url: /scenes/new-project/}
     - {title: Switch models, url: /scenes/limit-model/}
+    - {title: Change a setting, url: /scenes/change-setting/}
     - {title: Fix a test, url: /scenes/fix-test/}
     - {title: Review a change, url: /scenes/review-change/}
 - title: Recipes

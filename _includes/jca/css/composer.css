@@ -12,6 +12,17 @@
 .jca-caret { width: calc(1.5 * var(--u)); height: calc(20 * var(--u)); background: var(--jca-fg); }
 .jca-placeholder { margin-inline-start: calc(2 * var(--u)); color: var(--jca-sub); }
 .jca-overlay[data-jca-filled] .jca-placeholder { display: none; }
+/* Attached files are above the text, and the composer grows for them. */
+.jca-attach { display: grid; flex: none; place-items: center; width: calc(30 * var(--u)); height: calc(30 * var(--u)); margin-inline: calc(-8 * var(--u)) calc(4 * var(--u)); border-radius: 50%; }
+.jca-files { display: flex; gap: calc(6 * var(--u)); min-width: 0; max-width: 100%; opacity: var(--in); }
+.jca-list > .jca-files { align-self: flex-end; }
+.jca-composer:has(> .jca-files:not([data-jca-away])) { position: relative; height: calc(86 * var(--u)); padding-top: calc(40 * var(--u)); }
+.jca-composer > .jca-files { position: absolute; top: calc(8 * var(--u)); right: calc(12 * var(--u)); left: calc(12 * var(--u)); }
+.jca-file { display: flex; align-items: center; gap: calc(6 * var(--u)); min-width: 0; height: calc(32 * var(--u)); padding: 0 calc(11 * var(--u)) 0 calc(8 * var(--u)); border-radius: calc(10 * var(--u)); background: var(--jca-soft); font-size: calc(13 * var(--u)); white-space: nowrap; }
+.jca-file > span { overflow: hidden; text-overflow: ellipsis; }
+.jca-stage .jca-file .jca-icon { width: calc(17 * var(--u)); height: calc(17 * var(--u)); color: var(--jca-accent); }
+.jca-composer > .jca-value[data-jca-names] { white-space: pre; }
+.jca-name { color: var(--jca-accent); font-weight: 600; }
 /* Asking and answering aloud. The bars follow the frames left in the step (--wave), so the last frame is always the same. */
 .jca-talk, .jca-bars, .jca-voice { display: flex; align-items: center; }
 .jca-talk { gap: calc(10 * var(--u)); font-weight: 600; }

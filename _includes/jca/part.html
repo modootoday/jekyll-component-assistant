@@ -1,7 +1,10 @@
 {%- comment -%}
 Picks the current state of one part (_p) and draws it with the file for its kind, from the values scene.html has folded.
 _v state, _at attributes of the part, _val typed text, _num number, _empty whether its content has not streamed yet
+A part that another one holds (_hold) is skipped here; the one that holds it draws it through held.html (adr:jca/20261223124827).
 {%- endcomment -%}
+{%- capture _t %}|{{ _p.id }}|{% endcapture -%}{%- assign _skip = false -%}{%- if _p.id and _hold contains _t and include.held == nil -%}{%- assign _skip = true -%}{%- endif -%}
+{%- unless _skip -%}
 {%- assign _v = _p.state | default: site.data.jca.kinds[_p.kind][0] -%}{%- assign _at = "" -%}{%- assign _val = "" -%}{%- assign _num = 0 -%}{%- assign _empty = false -%}
 {%- if _p.id -%}
   {%- capture _t %}|{{ _p.id }}={% endcapture -%}
@@ -13,5 +16,6 @@ _v state, _at attributes of the part, _val typed text, _num number, _empty wheth
   {%- if _wait contains _t -%}{%- assign _empty = true -%}{%- endif -%}
 {%- endif -%}
 {%- capture _at %}{% if _p.id %} data-jca-id="{{ _p.id }}"{% endif %} data-jca-state="{{ _v }}"{% if _v == "hidden" or _v == "closed" %} data-jca-away{% endif %}{% if _val != "" %} data-jca-filled{% endif %}{% if _p.id and _mk contains _t %} data-jca-mark{% endif %}{% endcapture -%}
-{%- assign _file = _p.kind -%}{%- if _file == "code" or _file == "command" -%}{%- assign _file = _file | prepend: "code/" -%}{%- elsif _file == "media" or _file == "worker" or _file == "page" -%}{%- assign _file = _file | prepend: "work/" -%}{%- endif -%}
+{%- assign _file = _p.kind -%}{%- if _file == "code" or _file == "command" -%}{%- assign _file = _file | prepend: "code/" -%}{%- elsif _file == "media" or _file == "worker" or _file == "page" or _file == "setting" -%}{%- assign _file = _file | prepend: "work/" -%}{%- endif -%}
 {% include jca/parts/{{ _file }}.html %}
+{%- endunless -%}

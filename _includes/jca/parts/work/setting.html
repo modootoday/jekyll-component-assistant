@@ -1,0 +1,3 @@
+{%- comment -%}A setting that is active or not, with its switch (id-switch).{%- endcomment -%}
+{%- capture _t %}|{{ _p.id }}-switch|{% endcapture -%}
+<div class="jca-part jca-setting"{{ _at }}><div><p data-jca-lines="1">{{ _p.label | escape }}</p>{% if _p.note %}<p class="jca-note" data-jca-lines="{{ _p.lines | join: ' ' | default: 1 }}">{{ _p.note | escape }}</p>{% endif %}</div><span class="jca-switch" data-jca-id="{{ _p.id }}-switch"{% if _mk contains _t %} data-jca-mark{% endif %}></span></div>

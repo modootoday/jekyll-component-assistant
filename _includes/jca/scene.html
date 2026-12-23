@@ -34,6 +34,7 @@ The numbers of the cursor and the camera are in _includes/jca/css/data.css, for 
 {%- assign _side = _sc.side.parts | default: _none -%}{%- assign _main = _sc.main | default: _none -%}{%- assign _over = _sc.over | default: _none -%}
 {%- assign _right = _sc.right.parts | default: _none -%}
 {%- assign _all = _side | concat: _main | concat: _right | concat: _over -%}
+{%- assign _hold = "|" -%}{%- assign _need = "" -%}{%- assign _typed = "" -%}{%- assign _ty = "" -%}{%- assign _top = false -%}
 {%- capture _st %}|side={{ _sc.side.state | default: "closed" }}|right={{ _sc.right.state | default: "closed" }}|pointer={{ _sc.pointer | default: "shown" }}|agent=hidden|{% endcapture -%}
 {%- assign _ok = "|side:open|side:closed|right:open|right:closed|pointer:shown|pointer:hidden|agent:shown|agent:hidden|" -%}
 {%- for _p in _all -%}
@@ -45,13 +46,28 @@ The numbers of the cursor and the camera are in _includes/jca/css/data.css, for 
     {%- capture _t %}|{{ _p.id }}:{{ _v }}|{% endcapture -%}
     {%- unless _ok contains _t -%}{%- capture _err %}Part “{{ _p.id }}” has the unknown state “{{ _v }}”.{% endcapture -%}{%- endunless -%}
     {%- if _p.kind == "menu" -%}
-      {%- for _it in _p.options -%}{%- capture _ok %}{{ _ok }}{{ _p.id }}-choice:{{ _it.id }}|{% endcapture -%}{%- endfor -%}
+      {%- for _it in _p.options -%}{%- capture _ok %}{{ _ok }}{{ _p.id }}-choice:{{ _it.id }}|{% endcapture -%}{%- endfor -%}{%- capture _ok %}{{ _ok }}{{ _p.id }}-choice:none|{% endcapture -%}
       {%- capture _st %}{{ _st }}{{ _p.id }}-choice={{ _p.choice | default: _p.options[0].id }}|{% endcapture -%}
+      {%- if _p.place == "top" -%}{%- assign _top = true -%}{%- elsif _p.place and _p.place != "left" -%}{%- capture _err %}Menu “{{ _p.id }}” has the unknown place “{{ _p.place }}”.{% endcapture -%}{%- endif -%}
     {%- endif -%}
   {%- endif -%}
+  {%- comment -%}The parts another one holds, and the values fields have from the start{%- endcomment -%}
+  {%- case _p.kind -%}
+  {%- when "composer" -%}{%- if _p.menu -%}{%- assign _need = _p.menu | append: "|" | prepend: _need -%}{%- endif -%}{%- if _p.files -%}{%- assign _hold = _hold | append: _p.files | append: "|" -%}{%- endif -%}
+  {%- when "dialog" -%}{%- if _p.menu -%}{%- assign _hold = _hold | append: _p.menu | append: "|" -%}{%- endif -%}
+  {%- when "nav" -%}{%- for _it in _p.items -%}{%- for _b in _it.buttons -%}{%- if _b.menu -%}{%- assign _hold = _hold | append: _b.menu | append: "|" -%}{%- endif -%}{%- endfor -%}{%- endfor -%}
+  {%- when "page" -%}
+    {%- for _it in _p.settings -%}{%- assign _hold = _hold | append: _it | append: "|" -%}{%- endfor -%}
+    {%- for _it in _p.fields -%}{%- if _it.value -%}
+      {%- capture _t %}{{ _p.id }}-{{ _it.id }}{% endcapture -%}{%- assign _v = _it.value | append: "" -%}{%- assign _ty = _ty | append: "|" | append: _t | append: "=" | append: _v -%}
+      {%- capture _typed %}{{ _typed }}{% if _typed != "" %},{% endif %}{{ _t | jsonify }}:{{ _v | jsonify }}{% endcapture -%}
+    {%- endif -%}{%- endfor -%}
+  {%- endcase -%}
 {%- endfor -%}
+{%- assign _need = _need | append: _hold | split: "|" -%}
+{%- for _it in _need -%}{%- capture _t %}|{{ _it }}={% endcapture -%}{%- unless _it == "" or _st contains _t -%}{%- capture _err %}There is no part “{{ _it }}” to hold.{% endcapture -%}{%- endunless -%}{%- endfor -%}
 {%- assign _first = _st | remove_first: "|" | split: "|" -%}
-{%- assign _ty = "" -%}{%- assign _pr = "|" -%}{%- assign _mk = "|" -%}{%- assign _wait = "|" -%}{%- assign _n = 0 -%}{%- assign _n1 = 0 -%}{%- assign _n2 = 0 -%}{%- assign _found = false -%}
+{%- assign _pr = "|" -%}{%- assign _mk = "|" -%}{%- assign _wait = "|" -%}{%- assign _n = 0 -%}{%- assign _n1 = 0 -%}{%- assign _n2 = 0 -%}{%- assign _found = false -%}
 {%- for _q in _sc.sequences -%}
   {%- if _q.name == _from -%}{%- assign _n1 = forloop.index -%}{%- endif -%}{%- if _q.name == _to -%}{%- assign _n2 = forloop.index -%}{%- endif -%}
   {%- unless _found -%}{%- assign _mk = "|" -%}{%- assign _n = forloop.index -%}{%- endunless -%}
@@ -88,14 +104,15 @@ The numbers of the cursor and the camera are in _includes/jca/css/data.css, for 
 {%- assign _sv = _st | split: "|side=" | last | split: "|" | first -%}{%- assign _rv = _st | split: "|right=" | last | split: "|" | first -%}{%- assign _pv = _st | split: "|pointer=" | last | split: "|" | first -%}{%- assign _av = _st | split: "|agent=" | last | split: "|" | first -%}
 <figure class="jca" data-jca-scene="{{ include.scene }}" data-jca-canvas="{{ _cn }}" data-jca-shell="{{ _shell }}" data-jca-layout="{{ _layout }}"{% if include.scheme %} data-jca-scheme="{{ include.scheme }}"{% endif %} data-jca-still="{{ _still }}"{% if include.controls and include.controls != "over" %} data-jca-controls="{{ include.controls }}"{% endif %}{% if include.captions %} data-jca-caption{% endif %}{% if _sv0 %} data-jca-notice{% endif %}>
 <div class="jca-frame"><div class="jca-stage" role="img" aria-label="{{ _sc.description | escape }}{% if _sv0 %}. {{ _sv0.name }} {{ _nt | escape }}{% endif %}">
-<div class="jca-camera{% if _sc.side %} jca-has-side{% endif %}{% if _sc.right %} jca-has-right{% endif %}">
+<div class="jca-camera{% if _sc.side %} jca-has-side{% endif %}{% if _sc.right %} jca-has-right{% endif %}{% if _top %} jca-has-top{% endif %}">
 {% if _sc.side %}<div class="jca-part jca-side" data-jca-id="side" data-jca-state="{{ _sv }}"{% if _sv == "closed" %} data-jca-away{% endif %}>
 <div class="jca-brand"><b>{{ _sc.side.name | default: _sc.name | escape }}</b>{% include jca/icon.html name="chevron-down" %}<i></i>{% include jca/icon.html name="search" %}{% include jca/icon.html name="panel-left" %}</div>
 {% for _p in _side %}{% include jca/part.html %}{% endfor %}</div>{% endif %}
 <div class="jca-body"><div class="jca-main">
-<div class="jca-bar">{% include jca/icon.html name="menu" %}<b>{{ _sc.name | escape }}</b><i></i>{% include jca/icon.html name="square-pen" %}</div>
+<div class="jca-bar">{% include jca/icon.html name="menu" %}<b>{{ _sc.name | escape }}</b><i></i>{% include jca/icon.html name="square-pen" %}
+{%- for _p in _main %}{% if _p.place == "top" %}{% capture _t %}|{{ _p.id }}-button|{% endcapture %}{% assign _i = _p.icon | default: "ellipsis" %}<span class="jca-add" data-jca-id="{{ _p.id }}-button"{% if _mk contains _t %} data-jca-mark{% endif %}>{% include jca/icon.html name=_i %}</span>{% include jca/part.html %}{% endif %}{% endfor %}</div>
 <div class="jca-thread"><div class="jca-list">{% for _p in _main %}{% if _p.kind != "composer" and _p.kind != "menu" %}{% include jca/part.html %}{% endif %}{% endfor %}</div></div>
-<div class="jca-dock">{% for _p in _main %}{% if _p.kind == "composer" or _p.kind == "menu" %}{% include jca/part.html %}{% endif %}{% endfor %}</div>
+<div class="jca-dock">{% for _p in _main %}{% if _p.kind == "composer" or _p.kind == "menu" %}{% unless _p.place == "top" %}{% include jca/part.html %}{% endunless %}{% endif %}{% endfor %}</div>
 </div>
 {% if _sc.right %}<div class="jca-part jca-right" data-jca-id="right" data-jca-state="{{ _rv }}"{% if _rv == "closed" %} data-jca-away{% endif %}><div class="jca-right-in">
 <div class="jca-bar"><b>{{ _sc.right.name | escape }}</b><i></i>{% include jca/icon.html name="x" %}</div>
@@ -110,6 +127,6 @@ The numbers of the cursor and the camera are in _includes/jca/css/data.css, for 
 {%- for _q in _sc.sequences %}{% if forloop.index >= _n1 and forloop.index <= _n2 %}<li{% if forloop.index == _n %} aria-current="step"{% endif %}>{{ _q.label | escape }}</li>{% endif %}{% endfor -%}
 </ol>{% endunless %}
 <template data-jca-icons>{% include jca/icon.html name="play" %}{% include jca/icon.html name="pause" %}{% include jca/icon.html name="maximize" %}{% include jca/icon.html name="minimize" %}</template>
-<script type="application/json" data-jca-data>{"fps":{{ _sc.fps }},"layouts":{"wide":[{{ _sc.width }},{{ _sc.height }}],"compact":{{ site.data.jca.layouts.compact | jsonify }},"phone":{{ site.data.jca.layouts.phone | jsonify }}},"from":{{ _from | jsonify }},"to":{{ _to | jsonify }},"still":{{ _still | jsonify }},"cursor":{{ _sc.cursor | jsonify }},"states":{ {%- for _v in _first %}{% assign _t = _v | split: "=" %}{{ _t[0] | jsonify }}:{{ _t[1] | jsonify }}{% unless forloop.last %},{% endunless %}{% endfor -%} },"geometry":{{ site.data.jca.geometry[include.scene] | jsonify }},"sequences":{{ _sc.sequences | jsonify }},"labels":{{ _lb | jsonify }}}</script>
+<script type="application/json" data-jca-data>{"fps":{{ _sc.fps }},"layouts":{"wide":[{{ _sc.width }},{{ _sc.height }}],"compact":{{ site.data.jca.layouts.compact | jsonify }},"phone":{{ site.data.jca.layouts.phone | jsonify }}},"from":{{ _from | jsonify }},"to":{{ _to | jsonify }},"still":{{ _still | jsonify }},"cursor":{{ _sc.cursor | jsonify }},"states":{ {%- for _v in _first %}{% assign _t = _v | split: "=" %}{{ _t[0] | jsonify }}:{{ _t[1] | jsonify }}{% unless forloop.last %},{% endunless %}{% endfor -%} },"typed":{ {{- _typed -}} },"geometry":{{ site.data.jca.geometry[include.scene] | jsonify }},"sequences":{{ _sc.sequences | jsonify }},"labels":{{ _lb | jsonify }}}</script>
 </figure>
 {%- endif -%}

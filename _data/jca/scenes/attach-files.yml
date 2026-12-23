@@ -1,0 +1,78 @@
+title: Attach files
+description: Two files go into the composer, the person calls a helper by its name, and the answer is made from the files
+shell: window
+width: 480
+height: 380
+fps: 30
+still: mention
+canvas: portrait
+cursor: [0.6, 0.55]
+
+name: Assistant
+main:
+  - {id: hello, kind: greeting, text: What are we working on?}
+  - id: sent
+    kind: files
+    state: hidden
+    items: [{label: spring-notes.pdf}, {icon: image, label: garden.jpg}]
+  - {id: question, kind: message, state: hidden, text: "@Gardener what goes in first?"}
+  - id: answer
+    kind: answer
+    state: hidden
+    blocks:
+      - {text: "Your notes and the photo say:"}
+      - {item: true, text: "Peas now, by the sunny wall"}
+      - {item: true, text: "Tomatoes after the last frost"}
+  - id: add
+    kind: menu
+    place: left            # above the plus button
+    choice: none           # commands, so nothing is ticked
+    options:
+      - {id: file, icon: file-text, label: Add files}
+      - {id: folder, icon: folder, label: Choose a project}
+  - id: attached           # drawn inside the composer, which names it in files
+    kind: files
+    state: hidden
+    items: [{label: spring-notes.pdf}, {icon: image, label: garden.jpg}]
+  - id: composer
+    kind: composer
+    files: attached
+    names: ["@Gardener"]
+    placeholder: Ask anything
+
+sequences:
+  - name: attach
+    label: Press + and choose “Add files”.
+    durationInFrames: 102
+    focus: [add, composer]
+    actions:
+      - {action: move, target: composer-add, at: [0.7, 0.75], fromFrame: 4, durationInFrames: 24}
+      - {action: press, target: composer-add, fromFrame: 32, durationInFrames: 12}
+      - {action: set, target: add, state: open, fromFrame: 38, durationInFrames: 8}
+      - {action: move, target: add-file, at: [0.75, 0.7], fromFrame: 52, durationInFrames: 18}
+      - {action: press, target: add-file, fromFrame: 74, durationInFrames: 14}
+  - name: mention
+    label: The files are in. Call a helper with @ and ask.
+    durationInFrames: 126
+    focus: [composer]
+    actions:
+      - {action: set, target: add, state: closed, fromFrame: 0, durationInFrames: 6}
+      - {action: set, target: attached, state: shown, fromFrame: 4, durationInFrames: 10}
+      - {action: set, target: composer, state: ready, fromFrame: 14, durationInFrames: 2}
+      - {action: type, target: composer, text: "@Gardener what goes in first?", fromFrame: 20, durationInFrames: 66}
+      - {action: move, target: composer-send, at: [0.7, 0.75], fromFrame: 84, durationInFrames: 20}
+      - {action: press, target: composer-send, fromFrame: 108, durationInFrames: 14}
+  - name: answer
+    label: The answer uses both files.
+    durationInFrames: 108
+    focus: [sent, question, answer]
+    actions:
+      - {action: set, target: hello, state: hidden, fromFrame: 0, durationInFrames: 2}
+      - {action: set, target: attached, state: hidden, fromFrame: 0, durationInFrames: 2}
+      - {action: set, target: composer, state: working, fromFrame: 0, durationInFrames: 2}
+      - {action: set, target: pointer, state: hidden, fromFrame: 0, durationInFrames: 8}
+      - {action: set, target: sent, state: shown, fromFrame: 2, durationInFrames: 8}
+      - {action: set, target: question, state: shown, fromFrame: 4, durationInFrames: 8}
+      - {action: set, target: answer, state: shown, fromFrame: 24, durationInFrames: 2}
+      - {action: stream, target: answer, fromFrame: 26, durationInFrames: 54}
+      - {action: set, target: composer, state: idle, fromFrame: 82, durationInFrames: 2}

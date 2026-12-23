@@ -10,7 +10,7 @@
 .jca-field { position: relative; height: calc(44 * var(--u)); border: calc(1.5 * var(--u)) solid var(--jca-focus); border-radius: calc(12 * var(--u)); font-size: calc(16 * var(--u)); white-space: nowrap; }
 .jca-field-icon { display: grid; place-items: center; width: calc(42 * var(--u)); height: 100%; margin-inline-end: calc(12 * var(--u)); border-inline-end: 1px solid var(--jca-line); }
 .jca-hint { gap: calc(12 * var(--u)); margin-top: calc(14 * var(--u)); padding: calc(14 * var(--u)); border-radius: calc(12 * var(--u)); background: var(--jca-soft); color: var(--jca-fg); font-size: calc(13 * var(--u)); line-height: 1.5; }
-.jca-dialog-foot { height: calc(40 * var(--u)); margin-top: calc(17 * var(--u)); font-size: calc(14 * var(--u)); font-weight: 600; }
+.jca-dialog-foot { position: relative; height: calc(40 * var(--u)); margin-top: calc(17 * var(--u)); font-size: calc(14 * var(--u)); font-weight: 600; }
 .jca-option { gap: calc(4 * var(--u)); }
 .jca-stage .jca-option .jca-icon { width: calc(15 * var(--u)); height: calc(15 * var(--u)); }
 .jca-submit { padding: 0 calc(16 * var(--u)); border-radius: calc(19 * var(--u)); background: var(--jca-soft); color: var(--jca-sub); line-height: calc(38 * var(--u)); }

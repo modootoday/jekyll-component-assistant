@@ -1,10 +1,10 @@
 {%- comment -%}
-A web page. A field is addressed as id-<field id> and filled by type. A button is id-<button id>.
+A web page. A field is addressed as id-<field id> and filled by type, or by its value from the start; lines is for its name. settings are the ids of the settings it holds. A button is id-<button id>.
 agent means the assistant is using it, person that the person is, done that it is finished. The text of the same name says who.
 {%- endcomment -%}
 <div class="jca-part jca-page"{{ _at }}>
 <div class="jca-page-title"><b>{{ _p.title | escape }}</b><i></i><span class="jca-has-agent">{{ _p.agent | escape }}</span><span class="jca-has-person">{{ _p.person | escape }}</span><span class="jca-has-done">{% include jca/icon.html name="check" %}{{ _p.done | escape }}</span></div>
 {%- for _it in _p.fields %}{% capture _t %}|{{ _p.id }}-{{ _it.id }}={% endcapture %}{% capture _u %}|{{ _p.id }}-{{ _it.id }}|{% endcapture %}
-<div class="jca-blank" data-jca-id="{{ _p.id }}-{{ _it.id }}"{% if _mk contains _u %} data-jca-mark{% endif %}><span>{{ _it.label | escape }}</span><span class="jca-value" data-jca-value="{{ _p.id }}-{{ _it.id }}">{% if _ty contains _t %}{{ _ty | split: _t | last | split: "|" | first | escape }}{% endif %}</span></div>
+<div class="jca-blank" data-jca-id="{{ _p.id }}-{{ _it.id }}"{% if _mk contains _u %} data-jca-mark{% endif %}><span data-jca-lines="{{ _it.lines | join: ' ' | default: 1 }}">{{ _it.label | escape }}</span><span class="jca-value" data-jca-value="{{ _p.id }}-{{ _it.id }}">{% if _ty contains _t %}{{ _ty | split: _t | last | split: "|" | first | escape }}{% endif %}</span></div>
 {%- endfor %}
-<div class="jca-card-foot">{% for _it in _p.buttons %}{% capture _t %}|{{ _p.id }}-{{ _it.id }}|{% endcapture %}<span class="jca-button{% if _it.main %} jca-main-button{% endif %}" data-jca-id="{{ _p.id }}-{{ _it.id }}"{% if _mk contains _t %} data-jca-mark{% endif %}>{{ _it.label | escape }}</span>{% endfor %}</div></div>
+{% for _it in _p.settings %}{% include jca/held.html id=_it %}{% endfor %}{% if _p.buttons %}<div class="jca-card-foot">{% for _it in _p.buttons %}{% capture _t %}|{{ _p.id }}-{{ _it.id }}|{% endcapture %}<span class="jca-button{% if _it.main %} jca-main-button{% endif %}" data-jca-id="{{ _p.id }}-{{ _it.id }}"{% if _mk contains _t %} data-jca-mark{% endif %}>{{ _it.label | escape }}</span>{% endfor %}</div>{% endif %}</div>

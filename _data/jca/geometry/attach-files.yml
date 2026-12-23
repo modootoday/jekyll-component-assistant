@@ -1,0 +1,31 @@
+# Written by script/measure.mjs. Do not edit.
+wide:
+  attach:
+    focus: [0, 198, 480, 182]
+    points: {composer-add: [44, 351], add-file: [183, 256]}
+  mention:
+    focus: [0, 256, 480, 124]
+    points: {composer-send: [448, 351]}
+  answer:
+    focus: [11, 33, 458, 226]
+    points: {}
+compact:
+  attach:
+    focus: [0, 298, 320, 182]
+    points: {composer-add: [44, 451], add-file: [183, 356]}
+  mention:
+    focus: [0, 356, 320, 124]
+    points: {composer-send: [288, 451]}
+  answer:
+    focus: [0, 33, 320, 226]
+    points: {}
+phone:
+  attach:
+    focus: [0, 448, 320, 192]
+    points: {composer-add: [44, 601], add-file: [183, 506]}
+  mention:
+    focus: [0, 506, 320, 134]
+    points: {composer-send: [288, 601]}
+  answer:
+    focus: [0, 63, 320, 226]
+    points: {}

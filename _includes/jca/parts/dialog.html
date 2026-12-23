@@ -1,9 +1,9 @@
-{%- comment -%}A dialog that asks for a name. Places inside: id-title, id-label, id-field, id-submit{%- endcomment -%}
+{%- comment -%}A dialog that asks for a name. Places inside: id-title, id-label, id-field, id-submit. menu is the id of the menu it holds, opened by the option at the foot.{%- endcomment -%}
 {%- capture _t %}|{{ _p.id }}-field|{% endcapture -%}
 <div class="jca-part jca-overlay"{{ _at }}><div class="jca-dialog">
 <div class="jca-dialog-title"><b data-jca-id="{{ _p.id }}-title">{{ _p.title | escape }}</b><i></i>{% include jca/icon.html name="x" %}</div>
 <div class="jca-label"><span data-jca-id="{{ _p.id }}-label">{{ _p.label | escape }}</span></div>
 <div class="jca-field" data-jca-id="{{ _p.id }}-field"{% if _mk contains _t %} data-jca-mark{% endif %}><span class="jca-field-icon">{% include jca/icon.html name="folder" %}</span><span class="jca-value" data-jca-value="{{ _p.id }}-field">{{ _val | escape }}</span><span class="jca-caret"></span><span class="jca-placeholder">{{ _p.placeholder | escape }}</span></div>
 <div class="jca-hint">{% include jca/icon.html name="lightbulb" %}<p data-jca-lines="{{ _p.lines | join: ' ' | default: 1 }}">{{ _p.hint | escape }}</p></div>
-<div class="jca-dialog-foot"><span class="jca-option">{{ _p.option | escape }}{% include jca/icon.html name="chevron-down" %}</span><i></i><span class="jca-submit" data-jca-id="{{ _p.id }}-submit">{{ _p.submit | escape }}</span></div>
+<div class="jca-dialog-foot">{% if _p.menu %}{% include jca/choice.html menu=_p.menu %}{% else %}<span class="jca-option">{{ _p.option | escape }}{% include jca/icon.html name="chevron-down" %}</span>{% endif %}<i></i><span class="jca-submit" data-jca-id="{{ _p.id }}-submit">{{ _p.submit | escape }}</span>{% if _p.menu %}{% include jca/held.html id=_p.menu %}{% endif %}</div>
 </div></div>

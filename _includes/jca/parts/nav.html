@@ -1,6 +1,8 @@
-{%- comment -%}A group of menu items. With a label it draws a head row (id-head) and a plus button (id-add).{%- endcomment -%}
+{%- comment -%}A group of menu items. With a label it draws a head row (id-head) and a plus button (id-add). An item with an id is addressed as id-<item id>, and its buttons as id-<item id>-<button id>; a button can hold a menu.{%- endcomment -%}
 {%- capture _t %}|{{ _p.id }}-add|{% endcapture -%}
 <div class="jca-part jca-nav"{{ _at }}>
 {%- if _p.label %}<div class="jca-section" data-jca-id="{{ _p.id }}-head"><span>{{ _p.label | escape }}</span><i></i>{% include jca/icon.html name="sliders-horizontal" %}{% if _p.add %}<span class="jca-add" data-jca-id="{{ _p.id }}-add"{% if _mk contains _t %} data-jca-mark{% endif %}>{% include jca/icon.html name="plus" %}</span>{% endif %}</div>{% endif -%}
-{%- for _it in _p.items %}<div class="jca-row{% if _it.now %} jca-here{% endif %}">{% include jca/icon.html name=_it.icon %}<span>{{ _it.label | escape }}</span>{% if _it.add %}<i></i>{% include jca/icon.html name="plus" %}{% endif %}</div>{% endfor -%}
+{%- for _it in _p.items %}<div class="jca-row{% if _it.now %} jca-here{% endif %}"{% if _it.id %} data-jca-id="{{ _p.id }}-{{ _it.id }}"{% capture _t %}|{{ _p.id }}-{{ _it.id }}|{% endcapture %}{% if _mk contains _t %} data-jca-mark{% endif %}{% endif %}>{% include jca/icon.html name=_it.icon %}<span>{{ _it.label | escape }}</span>{% if _it.add or _it.buttons %}<i></i>{% endif %}{% if _it.add %}{% include jca/icon.html name="plus" %}{% endif %}
+{%- for _b in _it.buttons %}{% capture _t %}|{{ _p.id }}-{{ _it.id }}-{{ _b.id }}|{% endcapture %}<span class="jca-add" data-jca-id="{{ _p.id }}-{{ _it.id }}-{{ _b.id }}"{% if _mk contains _t %} data-jca-mark{% endif %}>{% include jca/icon.html name=_b.icon %}</span>{% endfor -%}
+{%- for _b in _it.buttons %}{% if _b.menu %}{% include jca/held.html id=_b.menu %}{% endif %}{% endfor %}</div>{% endfor -%}
 </div>

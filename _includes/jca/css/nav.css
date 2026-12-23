@@ -1,6 +1,10 @@
 /* Groups of menu items */
 .jca-row, .jca-section { display: flex; align-items: center; }
-.jca-row { gap: calc(9 * var(--u)); height: calc(38 * var(--u)); padding: 0 calc(16 * var(--u)); white-space: nowrap; }
+.jca-row { position: relative; gap: calc(9 * var(--u)); height: calc(38 * var(--u)); padding: 0 calc(16 * var(--u)); white-space: nowrap; }
+.jca-row[data-jca-id] > span:not(.jca-add) { overflow: hidden; min-width: 0; text-overflow: ellipsis; }
 .jca-here { background: var(--jca-soft); font-weight: 600; }
 .jca-section { gap: calc(6 * var(--u)); height: calc(36 * var(--u)); margin: calc(13 * var(--u)) 0 calc(2 * var(--u)); padding: 0 calc(10 * var(--u)) 0 calc(16 * var(--u)); color: var(--jca-sub); font-weight: 600; }
 .jca-add { display: grid; place-items: center; width: calc(32 * var(--u)); height: calc(32 * var(--u)); border-radius: calc(8 * var(--u)); color: var(--jca-fg); }
+.jca-row > .jca-add, .jca-bar > .jca-add { flex: none; margin-inline-start: calc(-9 * var(--u)); }
+:is(.jca-row, .jca-bar) > .jca-add:last-of-type { margin-inline-end: calc(-6 * var(--u)); }
+.jca-stage .jca-row > .jca-add .jca-icon { width: calc(17 * var(--u)); height: calc(17 * var(--u)); }

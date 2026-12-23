@@ -27,6 +27,9 @@
 .jca[data-jca-layout="wide"] .jca-side { display: block; }
 .jca[data-jca-layout="wide"] .jca-has-side .jca-body { left: calc(252 * var(--u)); }
 .jca[data-jca-layout="wide"] .jca-has-side .jca-main .jca-bar { display: none; }
+/* A menu at the top needs the bar there. The button for the side menu stays away. */
+.jca[data-jca-layout="wide"] .jca-has-top .jca-main .jca-bar { display: flex; }
+.jca[data-jca-layout="wide"] .jca-has-side.jca-has-top .jca-main .jca-bar > .jca-icon-menu { display: none; }
 .jca:not([data-jca-layout="wide"]) .jca-side { width: calc(264 * var(--u)); box-shadow: 0 0 0 calc(640 * var(--u)) var(--jca-dim); opacity: var(--in); transform: translateX(calc((var(--in) - 1) * 40 * var(--u))); }
 
 /* Phone: the narrow layout with a frame and a status bar. */

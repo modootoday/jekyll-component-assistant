@@ -1,0 +1,2 @@
+{%- comment -%}Draws the part with this id inside the part that holds it. It sets _v, _at, _val, _num and _empty again, so the part that holds it uses its own before.{%- endcomment -%}
+{%- for _p in _all -%}{%- if _p.id == include.id -%}{% include jca/part.html held=true %}{%- endif -%}{%- endfor -%}

@@ -5,6 +5,7 @@ sections:
   - {name: greeting, visual: example, part: greeting, scene: make-image, still: ask}
   - {name: message, visual: example, part: message, scene: ask-sources, still: think}
   - {name: composer, visual: example, part: composer, scene: ask-sources, still: ask}
+  - {name: files, visual: example, part: files, scene: attach-files, still: answer}
   - {name: activity, visual: example, part: activity, scene: ask-sources, still: think}
   - {name: answer, visual: example, part: answer, scene: ask-sources, still: answer}
   - {name: sources, visual: example, part: sources, scene: ask-sources, still: sources}
@@ -16,6 +17,7 @@ sections:
   - {name: code, visual: example, part: code, scene: review-change, still: change}
   - {name: media, visual: example, part: media, scene: make-image, still: ready}
   - {name: page, visual: example, part: page, scene: take-over, still: person}
+  - {name: setting, visual: example, part: setting, scene: change-setting, still: turn-off}
   - {name: dialog, visual: example, part: dialog, scene: new-project, still: type-name}
   - {name: nav, visual: example, part: nav, scene: new-project, still: press-add}
   - frame
@@ -36,7 +38,11 @@ What the person sent.
 
 ## Composer
 
-The field where the person types. It can be `idle`, `ready` for typing or `working`. With `voice: true` it also listens and speaks.
+The field where the person types. It can be `idle`, `ready` for typing or `working`. With `voice: true` it also listens and speaks. It can hold attached files, and colour the `names` of helpers called with @.
+
+## Files
+
+Attached files, above the text in the composer or beside what was sent.
 
 ## Activity
 
@@ -52,7 +58,7 @@ The pages an answer rests on, folded into one button until someone opens it.
 
 ## Menu
 
-Choices that open above the composer, such as a model or a way of working.
+Choices, such as a model or a way of working, or commands with `choice: none`. It opens above the composer, at the top right, in a dialog, or at a button of a row in the menu on the left.
 
 ## Card
 
@@ -82,13 +88,17 @@ A picture the assistant makes, first in progress and then finished. The drawing 
 
 A web page with fields. It says who is using it, the assistant or the person.
 
+## Setting
+
+A name, a note and a switch. A page holds as many as you list in `settings`.
+
 ## Dialog
 
 A window over the conversation that asks for a name.
 
 ## Navigation
 
-Groups of items in the menu on the left, with an optional heading and plus button.
+Groups of items in the menu on the left, with an optional heading and plus button. An item can have buttons of its own, such as a pencil or three dots.
 
 ## Frames and cursors
 

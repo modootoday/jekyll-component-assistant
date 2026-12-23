@@ -8,7 +8,7 @@ AI 서비스가 어떻게 작동하는지 강의자료, 문서, 영상에서 설
 
 ChatGPT, Codex, Gemini, Antigravity, Grok 같은 서비스의 생김새를 베끼지 않습니다. 그 서비스들이 하는 일을 설명할 수 있는 부품을 갖춥니다. 각 AI 서비스 회사와 관계없으며, 회사의 로고, 전용 글꼴, 공식 아이콘, 서비스 코드나 CSS를 넣지 않습니다. 아이콘은 [Lucide](https://lucide.dev)를 씁니다.
 
-장면은 열한 개이고, [기능 표](.spec/plan/20261223001010-build-the-ui-kit-in-seven-pull-request-series.plan.md)의 모든 줄에 장면이 있습니다. `ask-sources`(묻고, 생각하고, 출처와 함께 답하기), `limit-model`(한도에 닿아 모델 바꾸기), `plan-approve`(계획을 승인하고 맡기기), `phone-approve`(휴대폰에서 허락하거나 거절하기), `take-over`(웹 페이지를 맡기고 넘겨받기), `many-agents`(여러 에이전트가 함께 일하기), `fix-test`(터미널에서 실패한 테스트 고치기), `review-change`(편집기에서 바꾼 코드 살펴보기), `make-image`(그림 만들기), `talk`(말로 묻기), `new-project`입니다. 1.0.0 전에는 마이너 버전에서 장면 형식이 바뀔 수 있으며, 그때는 [변경 기록](CHANGELOG.md)에 옮기는 방법을 적습니다.
+장면은 열세 개이고, [기능 표](.spec/plan/20261223001010-build-the-ui-kit-in-seven-pull-request-series.plan.md)의 모든 줄에 장면이 있습니다. `ask-sources`(묻고, 생각하고, 출처와 함께 답하기), `limit-model`(한도에 닿아 모델 바꾸기), `plan-approve`(계획을 승인하고 맡기기), `phone-approve`(휴대폰에서 허락하거나 거절하기), `take-over`(웹 페이지를 맡기고 넘겨받기), `many-agents`(여러 에이전트가 함께 일하기), `fix-test`(터미널에서 실패한 테스트 고치기), `review-change`(편집기에서 바꾼 코드 살펴보기), `make-image`(그림 만들기), `talk`(말로 묻기), `attach-files`(파일을 붙이고 도우미를 이름으로 부르기), `change-setting`(오른쪽 위 메뉴와 켜고 끄는 설정), `new-project`입니다. 1.0.0 전에는 마이너 버전에서 장면 형식이 바뀔 수 있으며, 그때는 [변경 기록](CHANGELOG.md)에 옮기는 방법을 적습니다.
 
 ## 쓰기
 
@@ -82,11 +82,12 @@ sequences:                  # 단계. 앞 단계가 끝나면 다음 단계가 �
 
 | 부품 | 상태. 첫 번째가 기본값 |
 |---|---|
-| `nav`, `greeting`, `message`, `answer` | `shown`, `hidden` |
+| `nav`, `greeting`, `message`, `answer`, `files`(파일), `pointer`(사람의 커서) | `shown`, `hidden` |
 | `activity`(생각, 검색, 도구 사용) | `live`, `folded`, `open`, `hidden` |
 | `sources`(출처) | `folded`, `open`, `hidden` |
 | `composer`(입력창) | `idle`, `ready`(입력하는 중), `working`. `voice: true`면 `listening`, `speaking`도 씁니다 |
-| `menu`(입력창이 여는 메뉴) | `closed`, `open`. 고른 것은 `<id>-choice`로 바꿉니다 |
+| `menu`(입력창이나 오른쪽 위, 다른 부품의 메뉴) | `closed`, `open`. 고른 것은 `<id>-choice`로 바꿉니다 |
+| `setting`(이름과 스위치) | `inactive`, `active`, `hidden` |
 | `card`(계획, 권한 요청. `buttons`가 없으면 한도나 오류 알림) | `waiting`, `allowed`, `denied`, `hidden` |
 | `list`(할 일) | `shown`, `hidden`. 숫자가 끝난 개수입니다 |
 | `command`(명령과 출력) | `live`, `done`, `failed`, `hidden` |
@@ -95,10 +96,9 @@ sequences:                  # 단계. 앞 단계가 끝나면 다음 단계가 �
 | `media`(만드는 그림) | `working`, `ready`, `hidden`. `picture`에 그림 이름을 적습니다 |
 | `page`(칸이 있는 웹 페이지) | `shown`, `agent`, `person`, `done`, `hidden`. 누가 쓰는 중인지 나타냅니다 |
 | `dialog`(창), `side`(메뉴), `right`(오른쪽 영역) | `closed`, `open` |
-| `pointer`(사람의 커서) | `shown`, `hidden` |
 | `agent`(어시스턴트의 커서) | `hidden`, `shown` |
 
-부품 안의 자리는 `composer-send`처럼 부품의 id 뒤에 이름을 붙입니다. 줄이 바뀔 수 있는 글에는 줄 수를 `lines: [1, 2]`(넓은 배치, 좁은 배치)처럼 적습니다. 모자라면 `measure.mjs`가 알려 줍니다. 코드는 줄이 바뀌지 않습니다. 좁은 배치에서 한 줄에 27자쯤 들어가고, 더 길면 `measure.mjs`가 알려 줍니다.
+부품 안의 자리는 `composer-send`처럼 부품의 id 뒤에 이름을 붙입니다. 부품은 id를 적어 다른 부품을 품을 수 있습니다. 입력창의 파일, 페이지의 설정, 창이나 메뉴 항목 버튼의 메뉴가 그렇습니다([장면 데이터](docs/reference/data.md)). 줄이 바뀔 수 있는 글에는 줄 수를 `lines: [1, 2]`(넓은 배치, 좁은 배치)처럼 적습니다. 모자라면 `measure.mjs`가 알려 줍니다. 코드는 줄이 바뀌지 않습니다. 좁은 배치에서 한 줄에 27자쯤 들어가고, 더 길면 `measure.mjs`가 알려 줍니다.
 
 `fromFrame`은 단계의 첫 프레임을 0으로 셉니다. 동작은 단계가 끝나기 전에 마칩니다. 단계의 정지 화면은 그 단계의 마지막 프레임입니다.
 

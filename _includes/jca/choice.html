@@ -1,0 +1,3 @@
+{%- comment -%}The button that opens a menu and shows its choice, addressed as id-button.{%- endcomment -%}
+{%- assign _m = _all | where: "id", include.menu | first %}{% capture _u %}|{{ include.menu }}-choice={% endcapture %}{% assign _c = _st | split: _u | last | split: "|" | first %}{% capture _u %}|{{ include.menu }}-button|{% endcapture %}<span class="jca-mode" data-jca-id="{{ include.menu }}-button"{% if _mk contains _u %} data-jca-mark{% endif %}>
+{%- for _it in _m.options %}<span data-jca-choice="{{ include.menu }}" data-jca-option="{{ _it.id }}"{% if _it.id == _c %} data-jca-chosen{% endif %}>{{ _it.label | escape }}</span>{% endfor %}{% include jca/icon.html name="chevron-down" %}</span>
