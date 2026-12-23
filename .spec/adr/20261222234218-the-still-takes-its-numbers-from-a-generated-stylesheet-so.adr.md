@@ -17,7 +17,7 @@ The still needs numbers from the scene data: the size of the screen, where the c
 ## Decision
 
 - The kit runs under `default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; require-trusted-types-for 'script'`. No `style` attributes, `<style>` elements, inline scripts or event handlers, and no HTML string sinks in `jca.js`. The scene JSON stays in a `<script type="application/json">`, which is data that never runs and that a policy does not block.
-- `assets/jca/scenes.css` is a Liquid file. Jekyll writes into it, for each scene, the size, and for each step the cursor and camera at its last frame, selected by `data-jca-scene` and `data-jca-still` on the figure. The steps of a scene are a finite list, so every still that can be asked for has a rule. A page links it beside `jca.css`.
+- `assets/jca/scenes.css` is a Liquid file. Jekyll writes into it, for each canvas its shape, for each scene the size, and for each step the cursor and camera at its last frame, selected by `data-jca-scene` and `data-jca-still` on the figure. The steps of a scene are a finite list, so every still that can be asked for has a rule. A page links it beside `jca.css`.
 - Values that do not depend on the scene (`--click`, `--open`, `--hl`) have their still value in `jca.css`.
 - The script keeps setting properties through `element.style.setProperty`, which a policy allows. It sets them on the cursor, the camera and the marked elements, below the figure, so they win over the inherited ones.
 - The test server sends this policy with every page, so every browser check and every export runs under it.

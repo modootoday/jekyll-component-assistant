@@ -74,7 +74,7 @@ A commit that touches shipped files (`_data/jca/`, `_includes/jca/`, `assets/jca
 A decision lives in an ADR under `.spec/adr/`, not in a commit message or a chat. Write one when a change:
 
 - sets or moves a rule, a limit or an exception;
-- changes what sites rely on: include parameters, the scene data format, action names, `data-jca-*` attributes, `--jca-*` properties, exports of `jca.js`;
+- changes what sites rely on: include parameters, the scene data format, action names, `data-jca-*` attributes, `--jca-*` properties, exports of `jca.js` and `state.js`;
 - changes how the project is built, tested or released;
 - picks one of several reasonable designs that a later contributor could undo without knowing why.
 
@@ -94,8 +94,10 @@ Every change passes `npm run test:project`, `npm test` and `spec check`, with th
 | Change | Files to touch |
 | --- | --- |
 | Scene | `_data/jca/scenes/`; the demo page; `test/check.mjs`, which names the scenes it checks |
-| Theme | `_data/jca/themes/`, its colours in `jca.css`; `THEMES` in `test/check.mjs` (contrast, equal frames) |
-| Action | `stateAt` in `jca.js` and the same fold in `_includes/jca/scene.html` or, for the cursor and the camera, `assets/jca/scenes.css`; the action table in both READMEs; an ADR when it changes the format |
+| Part or scene layout | `node script/measure.mjs`, and commit `_data/jca/geometry/` |
+| Canvas | `_data/jca/canvases.yml`; `CANVASES` in `test/check.mjs`; the list in both READMEs |
+| Icon | `node script/icons.mjs <name>`; never edit `_data/jca/icons.yml` by hand |
+| Action | `stateAt` in `state.js` and the same fold in `_includes/jca/scene.html` or, for the cursor and the camera, `assets/jca/scenes.css`; the action table in both READMEs; an ADR when it changes the format |
 | Include parameter | `_includes/jca/scene.html`; the parameter table in both READMEs |
 | File in `assets/jca/` | its cap in `test/project/layout.test.mjs`: measured gzip size plus 10 %, rounded up to 128 bytes |
 | Rule, limit or exception | an ADR; `AGENTS.md` and this file; the test that enforces it |

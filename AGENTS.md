@@ -2,7 +2,7 @@
 
 The short entry point for coding agents and contributors. [CONTRIBUTING.md](CONTRIBUTING.md) is the long form and wins where they differ. `CLAUDE.md` imports this file.
 
-`jekyll-component-assistant` (`jca`) is a Jekyll kit that draws AI chat screens from scene data: one YAML file gives the still, the web playback, the printed page, the MP4 and the PNGs. It builds on GitHub Pages (`github-pages` 232, `--safe`, no custom plugins). Sites copy it; it is not a gem or an npm package.
+`jekyll-component-assistant` (`jca`) is a Jekyll kit that has one assistant interface of its own for explaining how AI services work; one YAML scene gives the still, the web playback, the printed page, the MP4 and the PNGs. It builds on GitHub Pages (`github-pages` 232, `--safe`, no custom plugins). Sites copy it; it is not a gem or an npm package.
 
 ## Read order
 
@@ -17,7 +17,8 @@ bundle install
 npm run test:project
 npm test
 bundle exec jekyll serve
-node script/render.mjs new-project --theme chatgpt --scheme dark
+node script/render.mjs new-project --canvas vertical --scheme dark
+node script/measure.mjs
 node script/commit-check.mjs
 script/hooks/pre-push
 ```
@@ -31,6 +32,7 @@ script/hooks/pre-push
 - A frame is a function of its number: `stateAt` reads no clock, no earlier frame and no randomness. `_includes/jca/scene.html` and `assets/jca/scenes.css` fold the actions by the same rules, so a new action changes both sides in one commit.
 - Without JavaScript the still is complete.
 - The kit runs under `script-src 'self'; style-src 'self'`: no `style` attributes, inline scripts or HTML string sinks.
+- One design: no themes, nothing named after a service. A part is judged by what it can explain (adr:jca/20261223001000). Icons only from Lucide, through `script/icons.mjs`.
 - No company logos, brand fonts, official icons, service code or CSS. Service names only say which service is explained.
 - `assets/jca/` files have gzip caps in `test/project/layout.test.mjs`, changed in the same diff.
 - Caps: code at most 150 lines, tests 300, directories 12 files, `README*.md` 150 lines, this file 4096 bytes.

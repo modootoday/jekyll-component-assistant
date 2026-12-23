@@ -1,5 +1,5 @@
 name: Feature request
-description: A scene, theme, action or option you need.
+description: A scene, part, action or option you need.
 labels: [enhancement]
 body:
   - type: textarea

@@ -110,7 +110,8 @@ jobs:
       - name: Export every scene
         run: |
           for scene in _data/jca/scenes/*.yml; do
-            node script/render.mjs "$(basename "$scene" .yml)" --scale 2
+            node script/render.mjs "$(basename "$scene" .yml)" --canvas wide --scale 2
+            node script/render.mjs "$(basename "$scene" .yml)" --canvas vertical --scale 2
           done
       # A reviewer watches the result without building the kit.
       - uses: actions/upload-artifact@v7
