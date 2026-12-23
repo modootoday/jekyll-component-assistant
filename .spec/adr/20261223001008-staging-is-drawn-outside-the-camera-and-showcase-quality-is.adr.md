@@ -37,12 +37,12 @@ For every scene, canvas and scheme, on every step's last frame:
 3. the step's text is at or above the canvas's floor;
 4. the pointer does not cover the step's text, except on its own target; typed text is never covered;
 5. the step's text is not cut at the edge of the canvas or of the screen;
-6. contrast, read from the pixels of the image, is at least 4.5:1 for the step's text and 3:1 for its icons and outlines;
+6. contrast, read from the pixels of the image, is at least 4.5:1 for the step's text and 3:1 for its icons and for outlines that say something: a mark, the field in use, a card that waits for an answer. The hairline `--jca-line` only groups and is not measured;
 7. the still without JavaScript equals the playback frame, and drawing order does not change a frame;
 8. the camera moves for at most 40 % of a step, and each move lasts at least half a second;
 9. nothing is blocked by the CSP, and the gzip caps hold.
 
-*The step's text* is the text in the parts named by `focus` and by `move`, `press`, `mark` and `type`. The rest of the screen is context: the camera may cut it, and it may be small. A `set` target does not count, because it is often a whole dialog. Captions and callouts join 3 to 6 when they are built.
+*The step's text* is the text in the parts named by `focus` and by `move`, `press`, `mark` and `type`. The rest of the screen is context: the camera may cut it, and it may be small. The target of `set` or `progress` does not count: the first is often a whole dialog, the second may run on behind another region. What is hidden or folded away is not measured. Captions and callouts join 3 to 6 when they are built.
 
 The floors, in canvas units (a third of an export pixel), come from research:jca/20261222235749: 12 for `wide` and `classic`, which is 18 pt on a slide; 11.1 for the 360-unit canvases, which is 12 CSS px on a phone 390 wide; 9.6 for `card`, which is 12 CSS px in a link preview 500 wide. The phone and preview widths are assumptions. `wide` seen in an upright phone feed is below the floor, so `vertical` or `square` is the shape for that.
 
@@ -52,6 +52,6 @@ Alternatives: 1080p by default (faster, but coloured code suffers); HDR and 60 f
 
 ## Consequences
 
-- The checks grow with scenes × canvases. They run side by side in one job while the whole run stays short, and are split into jobs per canvas when it does not. Every pull request checks every scene.
+- The checks grow with scenes × canvases. They run side by side in one job while the whole run stays short, and are split into jobs when it does not: page behaviour, frame order, and stills. Every pull request checks every scene.
 - An 8K minute takes about 12 minutes to capture, so CI exports 1080p only.
 - The computer's fonts still decide the letter shapes. Pinning an open font for export is left to a later decision with its own licence check.
