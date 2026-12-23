@@ -119,7 +119,7 @@ explains: chatgpt           # a name in services.yml
 as_of: 2026-12-23           # the day you checked how the service works
 ```
 
-A scene with these lines shows the service's name and says that the picture is drawn for explanation, is not a screenshot and is not affiliated with the owner. The band stays in the still, the print and every frame. Without `as_of`, or with a service that is not in the list, the build shows an error instead. `purpose: promote` is for adverts of your own product: such a scene or film cannot explain a service, and the build or the export refuses it. `render.mjs --no-notice` leaves the band out when the text around the picture says the same.
+The kit's own scenes name no service, so they carry no notice. Add these lines only when a scene of yours says which product it is about. The scene then shows the service's name and says that the picture is drawn for explanation, is not a screenshot and is not affiliated with the owner. The band stays in the still, the print and every frame. Without `as_of`, or with a service that is not in the list, the build shows an error instead. `purpose: promote` is for adverts of your own product: such a scene or film cannot explain a service, and the build or the export refuses it. `render.mjs --no-notice` leaves the band out when the text around the picture says the same.
 
 The notice lowers the risk of confusion; it is not legal advice and settles nothing by itself. Read the owner's rules, linked in `services.yml`, before publishing. Google, for one, asks for real, unaltered screenshots when its products are shown.
 

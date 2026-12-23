@@ -1,7 +1,5 @@
 title: Ask by voice
 description: Asked aloud whether tomorrow needs an umbrella, the assistant speaks the answer and leaves the same words in the chat
-explains: chatgpt      # voice runs inside the chat and the answer also appears as text
-as_of: 2026-12-23
 shell: window
 width: 480
 height: 360

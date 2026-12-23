@@ -19,14 +19,7 @@ test("every service has a name, an owner, its rules and a notice that names the 
   }
 });
 
-test("a scene that explains a service names a known one and its date, and does not promote", () => {
-  const named = Object.entries(scenes).filter(([, s]) => field(s, "explains"));
-  assert.ok(named.length, "no scene shows the notice, so nothing tests it");
-  for (const [name, s] of named) {
-    assert.ok(services[field(s, "explains")], name);
-    assert.match(field(s, "as_of") ?? "", /^\d{4}-\d{2}-\d{2}$/, name);
-    assert.notEqual(field(s, "purpose"), "promote", name);
-  }
-  for (const f of files.filter((f) => f.startsWith("_data/jca/films/") && field(read(f), "purpose") === "promote"))
-    assert.deepEqual(named.map(([n]) => n).filter((n) => new RegExp(`scene: ${n}\\b`).test(read(f))), [], f);
+// Sites add explains to scenes of their own. test/small.mjs builds such scenes and checks the notice and the refusals.
+test("the kit's own scenes name no service", () => {
+  for (const [name, s] of Object.entries(scenes)) for (const k of ["explains", "as_of"]) assert.equal(field(s, k), undefined, `${name}: ${k}`);
 });

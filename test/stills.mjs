@@ -41,13 +41,12 @@ export async function stills({ site, heavy, SCHEMES }) {
     try {
       const page = await own.open(`${site.url}/canvases.html`, VIEW);
       const at = (scene) => page.evaluate(`[...document.querySelectorAll("figure.jca")].findIndex((f) => f.dataset.jcaScene === "${scene}")`);
-      const first = await at("new-project"), last = first + 2, named = await at("talk"); // press-add and type-name on wide
+      const first = await at("new-project"), last = first + 2; // press-add and type-name on wide
       const cases = [
         ["size", last, ".jca-frame.pin { width: 638px }"], ["focus", first, ".jca-camera { --tx: 200 !important }"], ["focus", first, ".jca-camera { --s: .2 !important }"],
         ["text", last, ".jca-dialog-title { font-size: 6px !important }"], ["cover", last, ".jca-cursor { --x: 90 !important; --y: 60 !important }"], ["cover", last, ".jca-cursor { --x: 160 !important; --y: 140 !important }"],
         ["cut", last, ".jca-dialog-title b { margin-left: -90px }"], ["contrast", last, ".jca-dialog-title { color: #999 }"], ["contrast", first, ".jca-section .jca-icon { color: #bbb }"], ["contrast", first, ".jca { --jca-mark: #f0b0a0 !important }"],
-        ["cut", first, ".jca { --band: 40 !important } .jca-caption { display: grid !important; font-size: 40px } .jca-caption span { font-size: 60px !important; line-height: 1.3 !important }"],
-        ["text", named, ".jca-notice > span { font-size: 7px !important }"], ["cut", named, ".jca-notice > span { line-height: 60px !important; font-size: 40px !important }"]];
+        ["cut", first, ".jca { --band: 40 !important } .jca-caption { display: grid !important; font-size: 40px } .jca-caption span { font-size: 60px !important; line-height: 1.3 !important }"]];
       for (const [rule, i, css] of cases) { const { bad } = await examine(page, i, css); assert.ok(bad.some(([r]) => r === rule), `the ${rule} check missed ${css}: ${bad}`); }
       return `${cases.length} cases`;
     } finally { await own.close(); }
