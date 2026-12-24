@@ -35,6 +35,8 @@
 .jca-status { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
 @media print {
+  /* Without it Chrome draws a strip of the screen again between the figure and the end of the page. The stage has a height of its own, so it keeps its size. */
+  .jca-stage { contain: strict; }
   .jca { max-width: min(var(--jca-print-width, 100mm), calc(var(--jca-print-height, 110mm) * var(--cw) / var(--ch))); margin: 4mm 0; break-inside: avoid; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
   .jca-frame { break-inside: avoid; }
   .jca-controls { display: none; }
