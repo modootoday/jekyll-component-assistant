@@ -105,7 +105,7 @@ The part inside keeps its own states, so an action sets it by its own id.
 - {id: composer, kind: composer, files: files, names: ["@Gardener"], placeholder: Ask anything}
 ```
 
-A menu that no part holds opens above the composer. `place: left` puts it over the plus button, and `place: top` at the top right, under a button of its own. `choice: none` ticks nothing, for a menu of commands. The composer colours each of its `names` once it is complete in the text.
+A menu that no part holds opens above the composer. `place: left` puts it over the plus button, and `place: top` at the top right, under a button of its own. `choice: none` ticks nothing, for a menu of commands. A text longer than its field shows its end, where the caret is. The composer colours each of its `names` once it is complete in the text; `--jca-name` sets the colour, and `--jca-accent` when it is left out.
 
 ## Places inside a part
 
