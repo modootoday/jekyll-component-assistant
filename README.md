@@ -22,8 +22,8 @@ It has thirteen scenes, one or more for each thing in the [coverage table](.spec
 | `still` | the step shown as the still; the scene's `still` when left out |
 | `scheme` | `light` or `dark` to fix the colour scheme; follows the page when left out |
 | `controls` | `below` puts the bar under the picture, `button` leaves only a Play button there; over the picture when left out |
-| `from`, `to` | the first and the last step to play, for showing one part of a scene; the still is then the step `to` names |
-| `steps` | `false` hides the step list below the screen |
+| `from`, `to` | the first and the last step to play, for showing one part of a scene; the still is then the step `to` names, and the texts of these steps describe the picture |
+| `steps` | `false` hides the step list below the screen; `description` sets other words for people who cannot see the picture |
 | `captions` | `true` also shows the step as a caption inside the picture; not for `card` |
 | `lang` | `en` or `ko` for the buttons and the notice; the page's or the site's `lang` when left out |
 

@@ -84,9 +84,11 @@ layout: doc
     {%- assign lesson_close = lesson_link | append: '</p>' -%}
     {%- assign pic = page.pictures[lesson_name] -%}
     {%- assign lesson_scene = pic.scene | default: lesson_name -%}
+    {%- assign lesson_text = lesson_words[0] | remove_first: lesson_open -%}
+    {%- assign lesson_plain = lesson_text | strip_html -%}
 <div class="lesson-picture">
-{% include jca/scene.html scene=lesson_scene canvas=pic.canvas still=pic.still from=pic.from to=pic.to controls=pic.controls steps=false %}
-<p>{{ lesson_words[0] | remove_first: lesson_open }}</p>
+{% include jca/scene.html scene=lesson_scene canvas=pic.canvas still=pic.still from=pic.from to=pic.to controls=pic.controls steps=false description=lesson_plain %}
+<p>{{ lesson_text }}</p>
 </div>
 {{- lesson_part | remove_first: lesson_close -}}
   {%- else -%}
@@ -95,7 +97,7 @@ layout: doc
 {%- endfor -%}
 ```
 
-It looks for paragraphs that hold only such a link, draws the scene there and puts the words of the link under it. All other links stay as they are.
+It looks for paragraphs that hold only such a link, draws the scene there and puts the words of the link under it. A screen reader reads them as the description of the picture. All other links stay as they are.
 
 ## Style it
 
