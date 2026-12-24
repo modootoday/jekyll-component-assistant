@@ -3,6 +3,18 @@
 Generated from the commits by git-cliff (`npm run changelog`); do not edit by hand. The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [SemVer](https://semver.org/).
 
 
+## [0.3.0] - 2026-12-24
+
+### Added
+
+- Publish the showcase site from main and check its public address (adr:jca/20261223213125)
+- With `from` or `to` a picture is described by the texts of its steps, and `description` sets other words for people who cannot see it. (adr:jca/20261224000652) Upgrade: a lesson layout copied from the guide can pass the words of the link as `description`.
+- A text longer than its field shows its end, in the composer, a dialog and a page; three short file names fit in the narrow composer, `measure.mjs` names files whose names are cut, and `--jca-name` colours the `names`. (adr:jca/20261224000652)
+
+### Fixed
+
+- Keep strips of the screen out of the paper below a figure (adr:jca/20261224000652)
+
 ## [0.2.0] - 2026-12-23
 
 ### Added

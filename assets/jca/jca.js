@@ -1,4 +1,4 @@
-/*! jekyll-component-assistant 0.2.0 | MIT | https://github.com/modootoday/jekyll-component-assistant */
+/*! jekyll-component-assistant 0.3.0 | MIT | https://github.com/modootoday/jekyll-component-assistant */
 // Adds only motion to the still Jekyll drew. The screen follows from the frame number alone; no clock or earlier state is read.
 
 import { Bar } from "./bar.js";
