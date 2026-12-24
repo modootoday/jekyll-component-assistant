@@ -31,6 +31,7 @@
 .jca-blank > span:first-child { min-width: calc(62 * var(--u)); padding-inline-end: calc(10 * var(--u)); color: var(--jca-sub); white-space: normal; }
 .jca-stage .jca-blank > [data-jca-lines] { display: grid; align-items: center; }
 .jca-blank > .jca-value { overflow: hidden; min-width: 0; text-overflow: ellipsis; }
+.jca-blank > .jca-typed { justify-self: start; max-width: 100%; }
 .jca-setting { display: flex; align-items: center; gap: calc(12 * var(--u)); padding: calc(7 * var(--u)) 0; border-top: 1px solid var(--jca-line); font-size: calc(14 * var(--u)); }
 .jca-setting > div { flex: 1; min-width: 0; }
 .jca-setting .jca-note { color: var(--jca-sub); font-size: calc(13 * var(--u)); }

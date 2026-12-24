@@ -50,6 +50,11 @@ export const measure = (page, scene) => page.evaluate(`(async () => {
       }
       // Code and output do not wrap, so report what overflows
       for (const el of camera.querySelectorAll(".jca-src, .jca-command .jca-item > span")) if (el.scrollWidth > el.clientWidth + 1) lines.add(layout + ": “" + el.textContent.trim() + "” is too long for one line");
+      // A file name is cut as soon as it lacks a fraction of a pixel, which scrollWidth rounds away
+      for (const el of camera.querySelectorAll(".jca-file > span")) {
+        const r = document.createRange(); r.selectNodeContents(el);
+        if (r.getBoundingClientRect().width > el.getBoundingClientRect().width + 0.02) lines.add(layout + ": the file name “" + el.textContent + "” is cut");
+      }
       const spot = seq.actions?.find((a) => a.spot);
       if (spot) { const b = box(spot.target); step.spot = [Math.floor(b[0]) - 2, Math.floor(b[1]) - 2, Math.ceil(b[2] - b[0]) + 4, Math.ceil(b[3] - b[1]) + 4]; }
       if (!seq.focus) continue;

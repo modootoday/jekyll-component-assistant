@@ -14,7 +14,7 @@ main:
   - id: sent
     kind: files
     state: hidden
-    items: [{label: spring-notes.pdf}, {icon: image, label: garden.jpg}]
+    items: [{label: notes.pdf}, {icon: image, label: garden.jpg}]
   - {id: question, kind: message, state: hidden, text: "@Gardener what's first?"}
   - id: answer
     kind: answer
@@ -33,7 +33,7 @@ main:
   - id: attached           # drawn inside the composer, which names it in files
     kind: files
     state: hidden
-    items: [{label: spring-notes.pdf}, {icon: image, label: garden.jpg}]
+    items: [{label: notes.pdf}, {icon: image, label: garden.jpg}]
   - id: composer
     kind: composer
     files: attached
