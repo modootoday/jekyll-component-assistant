@@ -8,6 +8,7 @@ import { root, serve } from "../script/browser.mjs";
 import { canvases } from "../script/canvases.mjs";
 import { measure } from "../script/measure.mjs";
 import { MISTAKES, PAGES } from "./embed.mjs";
+import { LESSON, LESSON_PAGES } from "./lesson.mjs";
 import { FILES } from "./numbers.mjs";
 import { PLACES, SCENES } from "./places.mjs";
 import { VIEW, captioned, examine } from "./quality.mjs";
@@ -45,12 +46,13 @@ export async function smallSite() {
     const add = (name, text, from) => { put(`_data/jca/scenes/${name}.yml`, text); cpSync(join(root, `_data/jca/geometry/${from}.yml`), join(dir, `_data/jca/geometry/${name}.yml`)); };
     put("_data/jca/scenes/places.yml", SCENES.places[0]); put("places.html", PLACES);
     add("korean", KOREAN, "new-project");
+    for (const [name, text] of Object.entries(LESSON)) name.endsWith("files") ? add(name, text, "attach-files") : put(`_data/jca/scenes/${name}.yml`, text);
     for (const id of SERVICES) add(`on-${id}`, named(id), "talk");
     put("notices.html", `---\n---\n<!doctype html><html lang="en"><meta charset="utf-8"><link rel="stylesheet" href="/assets/jca/jca.css">${SERVICES.flatMap((id) => Object.keys(canvases).map((c) => `{% include jca/scene.html scene="on-${id}" canvas="${c}" %}`)).join("\n")}</html>`);
     for (const name of ["on-chatgpt", ...Object.keys(CASES)]) put(`${name}.html`, `---\n---\n{% include jca/scene.html scene="${name}" %}`);
     put("korean.html", `---\nlang: ko\n---\n<!doctype html><html lang="ko"><meta charset="utf-8"><link rel="stylesheet" href="/assets/jca/jca.css"><script type="module" src="/assets/jca/jca.js"></script>
 {% include jca/scene.html scene="korean" %}{% include jca/scene.html scene="on-chatgpt" %}</html>`);
-    for (const [name, text] of Object.entries({ ...PAGES, ...Object.fromEntries(Object.entries(MISTAKES).map(([n, [t]]) => [n, `---\n---\n${t}`])) })) put(`${name}.html`, text);
+    for (const [name, text] of Object.entries({ ...PAGES, ...LESSON_PAGES, ...Object.fromEntries(Object.entries(MISTAKES).map(([n, [t]]) => [n, `---\n---\n${t}`])) })) put(`${name}.html`, text);
     for (const [name, text] of Object.entries(FILES)) put(name, text);
     // Other checks run meanwhile, so waiting must not block them. The command is a fixed string.
     // CI keeps its gems where the repository's .bundle/config says, so Bundler gets the repository's Gemfile.
