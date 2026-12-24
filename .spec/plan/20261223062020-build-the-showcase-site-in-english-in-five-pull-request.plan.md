@@ -1,12 +1,14 @@
 ---
 id: plan:jca/20261223062020
 title: "Build the showcase site in English, in five pull request series"
-status: active
+status: archived
 created: 2026-12-23T06:20:20Z
-updated: 2026-12-23T07:48:11Z
+updated: 2026-12-24T00:04:29Z
 ---
 
 # Build the showcase site in English, in five pull request series
+
+**Finished on 2026-12-24.** All five series are merged and the site is public. What the site holds today is in `docs/`; the text below is the plan as it was carried out, so some of its numbers and formats are older.
 
 ## Goal
 
