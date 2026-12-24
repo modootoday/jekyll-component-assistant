@@ -8,8 +8,9 @@ still  the step shown as the still; when left out, the step `to` names, or the s
 from   the first step to play, to  the last one; the steps before are folded into the first frame
 controls  below puts the bar under the picture, button leaves only a Play button there; over the picture when left out
 scheme light or dark to fix it; follows the page when left out
+description  what the picture shows, for people who cannot see it; the texts of the steps when from or to is set, or the scene's description
 captions true also shows the step text as a caption at the bottom of the screen
-steps  false hides the step text (it stays in the description of the picture)
+steps  false hides the step text
 The still is the last frame of the still step. Actions are folded in order by the same rules as stateAt in state.js.
 The numbers of the cursor and the camera are in _includes/jca/css/data.css, for every scene in jca.css or for the scenes a page names (adr:jca/20261223110919). No style attributes: a strict CSP blocks them.
 {%- endcomment -%}
@@ -100,10 +101,11 @@ The numbers of the cursor and the camera are in _includes/jca/css/data.css, for 
 {%- else -%}
 {%- assign _lang = include.lang | default: page.lang | default: site.lang | default: "en" -%}
 {%- assign _lb = site.data.jca.labels[_lang] | default: site.data.jca.labels.en -%}
+{%- capture _alt -%}{%- if include.description -%}{{ include.description }}{%- elsif include.from or include.to -%}{%- for _q in _sc.sequences -%}{%- if forloop.index >= _n1 and forloop.index <= _n2 -%}{{ _q.label }}{{ " " }}{%- endif -%}{%- endfor -%}{%- else -%}{{ _sc.description }}{%- endif -%}{%- endcapture -%}{%- assign _alt = _alt | strip -%}{%- assign _v = _alt | slice: -1 -%}
 {%- assign _nt = _sv0.notice[_lang] | default: _sv0.notice.en -%}
 {%- assign _sv = _st | split: "|side=" | last | split: "|" | first -%}{%- assign _rv = _st | split: "|right=" | last | split: "|" | first -%}{%- assign _pv = _st | split: "|pointer=" | last | split: "|" | first -%}{%- assign _av = _st | split: "|agent=" | last | split: "|" | first -%}
 <figure class="jca" data-jca-scene="{{ include.scene }}" data-jca-canvas="{{ _cn }}" data-jca-shell="{{ _shell }}" data-jca-layout="{{ _layout }}"{% if include.scheme %} data-jca-scheme="{{ include.scheme }}"{% endif %} data-jca-still="{{ _still }}"{% if include.controls and include.controls != "over" %} data-jca-controls="{{ include.controls }}"{% endif %}{% if include.captions %} data-jca-caption{% endif %}{% if _sv0 %} data-jca-notice{% endif %}>
-<div class="jca-frame"><div class="jca-stage" role="img" aria-label="{{ _sc.description | escape }}{% if _sv0 %}. {{ _sv0.name }} {{ _nt | escape }}{% endif %}">
+<div class="jca-frame"><div class="jca-stage" role="img" aria-label="{{ _alt | escape_once }}{% if _sv0 %}{% unless _v == "." or _v == "?" or _v == "!" %}.{% endunless %} {{ _sv0.name }} {{ _nt | escape }}{% endif %}">
 <div class="jca-camera{% if _sc.side %} jca-has-side{% endif %}{% if _sc.right %} jca-has-right{% endif %}{% if _top %} jca-has-top{% endif %}">
 {% if _sc.side %}<div class="jca-part jca-side" data-jca-id="side" data-jca-state="{{ _sv }}"{% if _sv == "closed" %} data-jca-away{% endif %}>
 <div class="jca-brand"><b>{{ _sc.side.name | default: _sc.name | escape }}</b>{% include jca/icon.html name="chevron-down" %}<i></i>{% include jca/icon.html name="search" %}{% include jca/icon.html name="panel-left" %}</div>

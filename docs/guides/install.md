@@ -72,6 +72,7 @@ Only `scene` is required.
 | `controls` | `below` puts the bar under the picture, `button` leaves only a Play button there | Over the picture |
 | `from`, `to` | The names of the first and the last step to play | The whole scene |
 | `steps` | `false` hides the list of steps | Shown |
+| `description` | What the picture shows, for people who cannot see it | The texts of the steps with `from` or `to`, else the scene's description |
 | `captions` | `true` draws the step inside the picture, except on `card` | Not drawn |
 | `lang` | `en`, `ko` for buttons and notices | The language of the page or site |
 
