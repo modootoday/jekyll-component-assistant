@@ -10,6 +10,7 @@ import { measure } from "../script/measure.mjs";
 import { canvases, scenes } from "../script/canvases.mjs";
 import { calm } from "./quality.mjs";
 import { bars, elsewhere, paper, parts } from "./embed.mjs";
+import { names, strips, typed, words } from "./lesson.mjs";
 import { numbers } from "./numbers.mjs";
 import { places } from "./places.mjs";
 import { korean, notices, refusals, smallSite } from "./small.mjs";
@@ -119,6 +120,10 @@ try {
       await check("under the picture the bar covers nothing", () => bars(small, b));
       await check("one scene plays other steps in each place", () => parts(small, b));
       await check("a printed figure is not split, and its size can be set", () => paper(small, b));
+      await check("no strip of the screen is printed beside a figure", () => strips(small, b));
+      await check("a picture says what it shows", () => words(small, b));
+      await check("three short file names are whole, and longer ones are reported", () => names(small, b));
+      await check("a long text shows its end in the field where it is typed", () => typed(small, b));
       await check("a page can load the numbers of its own scenes only", () => numbers(small, b));
       await check("parts hold other parts, and menus open in every place", () => places(small, b));
       await check("the notice of every service can be read on every canvas", () => notices(small, b));

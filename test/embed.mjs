@@ -91,7 +91,7 @@ export async function parts({ dir }, chrome) {
 }
 
 /** The drawing on each page of a PDF Chrome made */
-function drawn(pdf) {
+export function drawn(pdf) {
   const text = pdf.toString("latin1"), stream = (n) => { const at = text.search(new RegExp(`(^|\\n)${n} 0 obj`)), from = text.indexOf("stream", at), start = from + (text[from + 6] === "\r" ? 8 : 7); return inflateSync(pdf.subarray(start, text.indexOf("endstream", start))).toString("latin1"); };
   return [...text.matchAll(/\/Type \/Page\b(?!s)[\s\S]*?endobj/g)].map(([page]) => stream(page.match(/\/Contents (\d+)/)[1]));
 }
@@ -103,7 +103,7 @@ export async function paper({ dir }, chrome) {
     const page = await chrome.open(`${site.url}/paper.html`);
     await page.evaluate(`(() => { window.s = new CSSStyleSheet(); document.adoptedStyleSheets.push(s); })()`);
     const print = async (css) => { await page.evaluate(`s.replaceSync(${JSON.stringify(`@page { size: A4; margin: 15mm } .gap { height: 200mm } ${css}`)})`); return drawn(Buffer.from((await page.call("Page.printToPDF", { preferCSSPageSize: true, printBackground: false })).data, "base64")); };
-    const [alone] = await print(".jca { display: none }"), whole = await print(""), split = await print(".jca, .jca-frame { break-inside: auto !important }");
+    const [alone] = await print(".jca { display: none }"), whole = await print(""), split = await print(".jca, .jca-frame { break-inside: auto !important } .jca-stage { contain: none !important }");
     assert.equal(whole.length, 2); assert.ok(whole[0].length < alone.length * 1.5 + 200, `page 1 has ${whole[0].length}, the text alone ${alone.length}`);
     assert.ok(split[0].length > whole[0].length * 2, "the check does not see a split figure"); // broken on purpose
     const print2 = await chrome.open(`${site.url}/paper.html`, { media: "print" });
